@@ -58,7 +58,7 @@
 
   /* ============ ESTADO LOCAL ============ */
   var bingoStudent = { uid: null, nombre: "", grupo: "" };
-  var bingoSession = null;      // ultimo snapshot de bingoSessions/current
+  var bingoSession = null;      // ultimo snapshot de la sala de MI grupo (bingoSessions/{id del grupo})
   var bingoPlayers = {};        // uid -> datos del jugador (roster completo)
   var bingoMyPlayer = null;     // mi propio documento de jugador (si ya me uni)
   var bingoUnsubSession = null;
@@ -80,7 +80,13 @@
     return !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
-  function bingoSessionRef() { return db.collection("bingoSessions").doc("current"); }
+  /* Cada grupo tiene su propia sala: el id del documento sale del nombre del grupo.
+     (El panel del profesor usa esta misma funcion; el "%" se cambia por "~" porque
+     los ids de Firestore no pueden llevar "/" y asi nunca los llevan.) */
+  function bingoRoomIdForGroup(grupo) {
+    return "g-" + encodeURIComponent(String(grupo || "").trim()).replace(/%/g, "~");
+  }
+  function bingoSessionRef() { return db.collection("bingoSessions").doc(bingoRoomIdForGroup(bingoStudent.grupo)); }
   function bingoPlayersRef() { return bingoSessionRef().collection("players"); }
   function bingoMyPlayerRef() { return bingoPlayersRef().doc(bingoStudent.uid); }
 
@@ -707,6 +713,7 @@
 
   function setupBingoListeners() {
     teardownBingoListeners();
+    if (!String(bingoStudent.grupo || "").trim()) { renderScreen(); return; } // sin grupo no hay sala que escuchar
     bingoUnsubSession = bingoSessionRef().onSnapshot(function (doc) {
       bingoSession = doc.exists ? doc.data() : null;
       renderScreen();

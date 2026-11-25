@@ -36,3 +36,17 @@
 @media (max-width: 560px){
   .bingo-host-card{ padding: 20px 16px; }
 }
+
+/* Pestanas de salas (una por grupo) */
+.bingo-host-rooms{ display:flex; flex-wrap:wrap; gap:8px; margin: 0 0 14px; }
+.bingo-room-tab{
+  display:inline-flex; align-items:center; gap:8px; padding: 8px 14px; border-radius: 999px;
+  border: 1px solid var(--border, #d7deea); background: transparent; color: var(--text-secondary);
+  font: inherit; font-weight: 600; cursor: pointer;
+}
+.bingo-room-tab small{ font-weight: 500; opacity: .8; }
+.bingo-room-tab:hover{ border-color: var(--blue); color: var(--blue); }
+.bingo-room-tab.active{ border-color: var(--blue); color: var(--blue); background: rgba(12,78,184,.08); }
+.bingo-room-dot{ width: 8px; height: 8px; border-radius: 50%; background: #9aa6b8; }
+.bingo-room-dot.status-playing{ background: #0C9C61; }
+.bingo-room-dot.status-paused{ background: #f2c230; }

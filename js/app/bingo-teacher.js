@@ -3,19 +3,21 @@
    admin-shell, en la pestana "Bingo". El profesor elige UN grupo,
    abre la sala, y desde ahi controla el cantador (reproducir/pausar,
    velocidad, cantar siguiente) mientras ve en tiempo real quien se ha
-   unido (avatares) y quien va ganando la ronda. Solo puede haber una
-   sala activa a la vez (documento unico bingoSessions/current). */
+   unido (avatares) y quien va ganando la ronda. Puede haber una
+   sala por grupo al mismo tiempo (bingoSessions/{id del grupo}); el panel muestra una
+   pestana por sala abierta y cada sala tiene su propio cantador. */
 
   function bt$(id) { return document.getElementById(id); }
 
   var BT_CALL_INTERVALS = { slow: 7000, normal: 5000, fast: 3000 };
-  var btTimer = null;
-  var btSession = null;   // ultimo snapshot de bingoSessions/current
-  var btPlayers = {};     // uid -> jugador
-  var btUnsubSession = null;
-  var btUnsubPlayers = null;
-  var btCallDeck = [];
-  var btCallIndex = -1;
+  var btRooms = {};       // id de sala -> { id, session, players, timer, deck, index, unsubPlayers }
+  var btActiveId = null;  // sala que se ve en el panel
+  var btNewMode = false;  // true cuando el profesor eligio "+ New room"
+  var btWantId = null;    // sala recien abierta que debe quedar seleccionada
+  var btGroups = [];      // grupos existentes (para el selector)
+  var btUnsubSessions = null;
+  var btSession = null;   // sala activa (se sincroniza en renderHostPanel)
+  var btPlayers = {};     // jugadores de la sala activa: uid -> jugador
   // Estado visual (solo animaciones)
   var btLastCallShown = null;
   var btLastHistoryTop = null;
@@ -24,8 +26,9 @@
     return !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   }
 
-  function btSessionRef() { return db.collection("bingoSessions").doc("current"); }
-  function btPlayersRef() { return btSessionRef().collection("players"); }
+  function btRoom() { return btRooms[btActiveId] || null; }
+  function btSessionRef(id) { return db.collection("bingoSessions").doc(id); }
+  function btPlayersRef(id) { return btSessionRef(id).collection("players"); }
 
   /* ============ PESTANAS DEL PANEL DE ADMIN ============ */
   function initAdminTabs() {
@@ -48,30 +51,42 @@
   }
 
   /* ============ SELECTOR DE GRUPO ============ */
-  function loadGroupOptions() {
+  /* Solo ofrece los grupos que todavia no tienen una sala abierta. */
+  function btFillGroupSelect() {
     var sel = bt$("bingo-host-group-select");
     if (!sel) return;
+    var busy = {};
+    Object.keys(btRooms).forEach(function (id) { busy[btRooms[id].session.grupo] = true; });
+    var free = btGroups.filter(function (g) { return !busy[g]; });
+    var current = sel.value;
+    sel.innerHTML = free.length
+      ? free.map(function (g) { return '<option value="' + escapeHtmlBt(g) + '">' + escapeHtmlBt(g) + "</option>"; }).join("")
+      : '<option value="">' + (btGroups.length ? "All groups already have an open room" : "No groups created yet") + "</option>";
+    if (free.indexOf(current) !== -1) sel.value = current;
+  }
+
+  function loadGroupOptions() {
+    if (!bt$("bingo-host-group-select")) return;
     db.collection("students").get().then(function (snap) {
       var set = {};
       snap.forEach(function (doc) {
         var g = (doc.data().grupo || "").trim();
         if (g) set[g] = true;
       });
-      var groups = Object.keys(set).sort();
-      var current = sel.value;
-      sel.innerHTML = groups.length
-        ? groups.map(function (g) { return '<option value="' + g + '">' + g + "</option>"; }).join("")
-        : '<option value="">No groups created yet</option>';
-      if (groups.indexOf(current) !== -1) sel.value = current;
+      btGroups = Object.keys(set).sort();
+      btFillGroupSelect();
     }).catch(function () {});
   }
 
   /* ============ ABRIR / CERRAR SALA ============ */
   function openRoomForGroup(grupo, modo) {
     if (!grupo) return;
+    var id = bingoRoomIdForGroup(grupo);
     modo = (typeof bingoNormalizeMode === "function") ? bingoNormalizeMode(modo) : "mixed";
-    btCallDeck = []; btCallIndex = -1; // la baraja del cantador depende del tipo de partida
-    btSessionRef().set({
+    var old = btRooms[id];
+    if (old) { clearTimeout(old.timer); old.deck = []; old.index = -1; } // la baraja depende del tipo de partida
+    btNewMode = false; btWantId = id; // al llegar la sala, queda seleccionada
+    btSessionRef(id).set({
       grupo: grupo,
       modo: modo,
       status: "lobby",
@@ -83,56 +98,63 @@
       hostEmail: (auth.currentUser && auth.currentUser.email) || "",
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }).then(function () {
-      return btPlayersRef().get();
+      return btPlayersRef(id).get();
     }).then(function (snap) {
       var batch = db.batch();
       snap.forEach(function (doc) { batch.delete(doc.ref); });
       return batch.commit();
     }).catch(function () {
+      btWantId = null;
       setBtHint("Could not open the room. Check your connection.");
     });
   }
 
-  function closeRoom() {
-    clearTimeout(btTimer);
-    btSessionRef().update({
+  /* Las acciones siguientes trabajan sobre la sala activa (o la que se les pase). */
+  function closeRoom(room) {
+    room = room || btRoom();
+    if (!room) return;
+    clearTimeout(room.timer);
+    btSessionRef(room.id).update({
       status: "ended",
       currentCall: null,
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }).catch(function () {});
   }
 
-  function newRound() {
-    clearTimeout(btTimer);
-    if (!btSession) return;
-    btSessionRef().update({
+  function newRound(room) {
+    room = room || btRoom();
+    if (!room || !room.session) return;
+    clearTimeout(room.timer);
+    btSessionRef(room.id).update({
       status: "lobby",
-      round: (btSession.round || 1) + 1,
+      round: (room.session.round || 1) + 1,
       currentCall: null,
       calledOrder: [],
       updatedAt: firebase.firestore.FieldValue.serverTimestamp()
     }).catch(function () {});
   }
 
-  /* ============ CANTADOR (corre en el navegador del profesor) ============ */
-  function bingoPoolForHost() {
-    var modo = (btSession && btSession.modo) || "mixed";
+  /* ============ CANTADOR (corre en el navegador del profesor, uno por sala) ============ */
+  function bingoPoolForHost(room) {
+    var modo = (room && room.session && room.session.modo) || "mixed";
     return (typeof bingoEntryPool === "function") ? bingoEntryPool(modo) : [];
   }
 
-  function ensureCallDeck() {
-    if (btCallDeck.length && btCallIndex < btCallDeck.length - 1) return;
-    btCallDeck = shuffleArray(bingoPoolForHost().slice());
-    btCallIndex = -1;
+  function ensureCallDeck(room) {
+    if (room.deck.length && room.index < room.deck.length - 1) return;
+    room.deck = shuffleArray(bingoPoolForHost(room).slice());
+    room.index = -1;
   }
 
-  function callNext() {
-    if (!btSession || btSession.status === "ended") return;
-    ensureCallDeck();
-    btCallIndex++;
-    var entry = btCallDeck[btCallIndex];
-    var calledOrder = (btSession.calledOrder || []).concat([entry.key]);
-    btSessionRef().update({
+  function callNext(room) {
+    room = room || btRoom();
+    if (!room || !room.session || room.session.status === "ended") return;
+    ensureCallDeck(room);
+    room.index++;
+    var entry = room.deck[room.index];
+    if (!entry) return;
+    var calledOrder = (room.session.calledOrder || []).concat([entry.key]);
+    btSessionRef(room.id).update({
       currentCall: entry.key,
       calledOrder: calledOrder,
       status: "playing",
@@ -140,31 +162,35 @@
     }).catch(function () {});
   }
 
-  function scheduleNextCall() {
-    clearTimeout(btTimer);
-    if (!btSession || btSession.status !== "playing") return;
-    var speed = btSession.speed || "normal";
-    btTimer = setTimeout(function () {
-      callNext();
-      scheduleNextCall();
+  function scheduleNextCall(room) {
+    room = room || btRoom();
+    if (!room) return;
+    clearTimeout(room.timer);
+    if (!room.session || room.session.status !== "playing") return;
+    var speed = room.session.speed || "normal";
+    room.timer = setTimeout(function () {
+      callNext(room);
+      scheduleNextCall(room);
     }, BT_CALL_INTERVALS[speed] || BT_CALL_INTERVALS.normal);
   }
 
-  function setPlaying(playing) {
-    if (!btSession) return;
+  function setPlaying(playing, room) {
+    room = room || btRoom();
+    if (!room || !room.session) return;
     if (playing) {
-      btSessionRef().update({ status: "playing", updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
-        .then(function () { callNext(); scheduleNextCall(); });
+      btSessionRef(room.id).update({ status: "playing", updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
+        .then(function () { callNext(room); scheduleNextCall(room); });
     } else {
-      clearTimeout(btTimer);
-      btSessionRef().update({ status: "paused", updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+      clearTimeout(room.timer);
+      btSessionRef(room.id).update({ status: "paused", updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
     }
   }
 
-  function changeSpeed(speed) {
-    if (!btSession) return;
-    btSessionRef().update({ speed: speed, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
-      .then(function () { if (btSession.status === "playing") scheduleNextCall(); })
+  function changeSpeed(speed, room) {
+    room = room || btRoom();
+    if (!room || !room.session) return;
+    btSessionRef(room.id).update({ speed: speed, updatedAt: firebase.firestore.FieldValue.serverTimestamp() })
+      .then(function () { if (room.session && room.session.status === "playing") scheduleNextCall(room); })
       .catch(function () {});
   }
 
@@ -189,12 +215,34 @@
     return winner;
   }
 
+  /* Pestanas: una por sala abierta, mas "+ New room". */
+  function renderRoomTabs() {
+    var wrap = bt$("bingo-host-rooms");
+    if (!wrap) return;
+    var ids = Object.keys(btRooms).sort(function (a, b) {
+      return (btRooms[a].session.grupo || "").localeCompare(btRooms[b].session.grupo || "");
+    });
+    if (!ids.length) { wrap.hidden = true; wrap.innerHTML = ""; return; }
+    var labels = { lobby: "Waiting", playing: "Calling", paused: "Paused" };
+    wrap.hidden = false;
+    wrap.innerHTML = ids.map(function (id) {
+      var s = btRooms[id].session;
+      return '<button type="button" class="bingo-room-tab' + (id === btActiveId ? " active" : "") + '" data-room="' + escapeHtmlBt(id) + '">' +
+        '<span class="bingo-room-dot status-' + escapeHtmlBt(s.status) + '"></span>' + escapeHtmlBt(s.grupo) +
+        " <small>" + escapeHtmlBt(labels[s.status] || s.status) + "</small></button>";
+    }).join("") + '<button type="button" class="bingo-room-tab bingo-room-new' + (btActiveId === null ? " active" : "") + '" data-room="__new__">+ New room</button>';
+  }
+
   function renderHostPanel() {
     var openCard = bt$("bingo-host-open-card");
     var liveCard = bt$("bingo-host-live-card");
     if (!openCard || !liveCard) return;
 
-    var hasOpenRoom = (typeof bingoSessionIsLive === "function") ? bingoSessionIsLive(btSession) : !!(btSession && btSession.status !== "ended");
+    var room = btRoom();
+    btSession = room ? room.session : null;
+    btPlayers = room ? room.players : {};
+    renderRoomTabs();
+    var hasOpenRoom = !!room;
 
     if (!hasOpenRoom) {
       btLastCallShown = null; btLastHistoryTop = null; btKnownPlayers = null;
@@ -287,24 +335,55 @@
   }
 
   /* ============ SUSCRIPCIONES ============ */
+  function btAddRoom(id) {
+    var room = { id: id, session: null, players: {}, timer: null, deck: [], index: -1, unsubPlayers: null };
+    room.unsubPlayers = btPlayersRef(id).onSnapshot(function (snap) {
+      var next = {};
+      snap.forEach(function (d) { var v = d.data(); v.uid = d.id; next[d.id] = v; });
+      room.players = next;
+      if (btActiveId === id) renderHostPanel();
+    }, function () {});
+    btRooms[id] = room;
+    return room;
+  }
+
+  function btDropRoom(id) {
+    var room = btRooms[id];
+    if (!room) return;
+    clearTimeout(room.timer);
+    if (room.unsubPlayers) room.unsubPlayers();
+    delete btRooms[id];
+  }
+
   function teardownHostListeners() {
-    if (btUnsubSession) { btUnsubSession(); btUnsubSession = null; }
-    if (btUnsubPlayers) { btUnsubPlayers(); btUnsubPlayers = null; }
-    clearTimeout(btTimer);
+    if (btUnsubSessions) { btUnsubSessions(); btUnsubSessions = null; }
+    Object.keys(btRooms).forEach(function (id) { btDropRoom(id); });
+    btActiveId = null; btNewMode = false; btWantId = null;
   }
 
   function setupHostListeners() {
     teardownHostListeners();
-    btUnsubSession = btSessionRef().onSnapshot(function (doc) {
-      btSession = doc.exists ? doc.data() : null;
+    btUnsubSessions = db.collection("bingoSessions").onSnapshot(function (snap) {
+      var live = {};
+      snap.forEach(function (doc) {
+        if (doc.id === "current") return; // sala unica de la version anterior: se ignora
+        var data = doc.data();
+        var isLive = (typeof bingoSessionIsLive === "function") ? bingoSessionIsLive(data) : data.status !== "ended";
+        if (isLive) live[doc.id] = data;
+      });
+      Object.keys(btRooms).forEach(function (id) { if (!live[id]) btDropRoom(id); }); // cerradas
+      Object.keys(live).forEach(function (id) {
+        var room = btRooms[id] || btAddRoom(id);
+        room.session = live[id];
+      });
+      if (btWantId && btRooms[btWantId]) { btActiveId = btWantId; btWantId = null; btNewMode = false; }
+      if (!btRooms[btActiveId]) {
+        var ids = Object.keys(btRooms);
+        btActiveId = (!btNewMode && ids.length) ? ids[0] : null;
+      }
+      btFillGroupSelect();
       renderHostPanel();
-    });
-    btUnsubPlayers = btPlayersRef().onSnapshot(function (snap) {
-      var next = {};
-      snap.forEach(function (d) { var v = d.data(); v.uid = d.id; next[d.id] = v; });
-      btPlayers = next;
-      renderHostPanel();
-    });
+    }, function () {});
   }
 
   /* ============ INIT (llamado por auth.js al iniciar sesion el profesor) ============ */
@@ -350,4 +429,16 @@
   var closeRoomBtnEl = bt$("bingo-host-close-btn");
   if (closeRoomBtnEl) closeRoomBtnEl.addEventListener("click", function () {
     if (confirm("Close the Bingo room? Students will return to the waiting screen.")) closeRoom();
+  });
+
+  /* Pestanas de sala: cambiar de sala o abrir una nueva */
+  var roomsWrapEl = bt$("bingo-host-rooms");
+  if (roomsWrapEl) roomsWrapEl.addEventListener("click", function (e) {
+    var btn = e.target.closest(".bingo-room-tab");
+    if (!btn) return;
+    var id = btn.dataset.room;
+    btLastCallShown = null; btLastHistoryTop = null; btKnownPlayers = null; // reinicia las animaciones
+    if (id === "__new__") { btNewMode = true; btActiveId = null; }
+    else if (btRooms[id]) { btNewMode = false; btActiveId = id; }
+    renderHostPanel();
   });
