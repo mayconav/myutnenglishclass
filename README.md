@@ -47,6 +47,8 @@ js/
     grammar-adverbs-content.js  → tema "Adverbs" (guía: 3 módulos + 2 quizzes)
     grammar-prepositions-content.js → tema "Prepositions" (guía: 3 módulos + 2 quizzes)
     grammar-interjections-content.js → tema "Interjections" (guía: 4 módulos + 1 quiz)
+    grammar-passive-voice-content.js → tema "Passive Voice" (guía: 4 módulos + 3 quizzes)
+    grammar-reported-speech-content.js → tema "Reported Speech" (guía: 5 módulos + 3 quizzes)
   app/
     home-dashboard.js           → portada del estudiante: próxima lección en el hero + franja Today (racha, XP, rango, meta diaria);
                                   body.is-student alterna entre esa portada y la bienvenida de invitado

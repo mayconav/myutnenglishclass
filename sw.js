@@ -8,7 +8,7 @@
    - Firestore y el resto de dominios externos no se tocan. */
 
 /* BUILD:START (generado por scripts/build.js; no editar a mano) */
-const CACHE = 'myutn-7c54e52d';
+const CACHE = 'myutn-7cd15ddd';
 const CORE = [
   "/",
   "/index.html",
@@ -64,6 +64,7 @@ const EXTRA = [
   "/js/data/grammar-main-verbs-content.js",
   "/js/data/grammar-modals-content.js",
   "/js/data/grammar-participles-content.js",
+  "/js/data/grammar-passive-voice-content.js",
   "/js/data/grammar-past-continuous-content.js",
   "/js/data/grammar-past-perfect-content.js",
   "/js/data/grammar-past-perfect-continuous-content.js",
@@ -73,6 +74,7 @@ const EXTRA = [
   "/js/data/grammar-present-perfect-content.js",
   "/js/data/grammar-present-perfect-continuous-content.js",
   "/js/data/grammar-present-simple-content.js",
+  "/js/data/grammar-reported-speech-content.js",
   "/js/data/grammar-verbs-content.js",
   "/js/data/levels-lessons.js",
   "/js/data/skills-content.js",
