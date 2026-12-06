@@ -520,3 +520,88 @@
       ]
     }
   ];
+
+  GRAMMAR_CONTENT.phrasaldefinition.practice = [
+  {
+      id: "phrasal-definition-quiz",
+      short: "Definition",
+      type: "mc",
+      title: "Quiz — Phrasal Verbs: Definition",
+      instructions: "Choose the correct answer (A, B, C, or D).",
+      questions: [
+        { text: "A phrasal verb is formed with...", options: ["Verb + Particle", "Noun + Verb", "Adjective + Verb", "Two nouns"], correct: 0, explain: "Verb + Particle (an adverb or a preposition)." },
+        { text: "\"Look after\" means...", options: ["mirar", "cuidar", "olvidar", "romper"], correct: 1, explain: "Look after = cuidar." },
+        { text: "Which one is a three-word phrasal verb?", options: ["wake up", "turn off", "put up with", "sit down"], correct: 2, explain: "Put up with = verb + two particles." },
+        { text: "Which particle often suggests removal, discovery or exhaustion?", options: ["UP", "OUT", "ON", "DOWN"], correct: 1, explain: "OUT: find out, run out, work out, take out." },
+        { text: "\"Look at the picture\" is an example of a...", options: ["phrasal verb", "prepositional verb", "phrasal-prepositional verb", "modal verb"], correct: 1, explain: "A prepositional verb takes a preposition that introduces its complement." }
+      ]
+    }
+  ];
+
+  GRAMMAR_CONTENT.phrasalseparable.practice = [
+  {
+      id: "phrasal-separable-quiz",
+      short: "Separable",
+      type: "mc",
+      title: "Quiz — Separable Phrasal Verbs",
+      instructions: "Choose the correct answer (A, B, C, or D).",
+      questions: [
+        { text: "Choose the correct sentence.", options: ["Pick up it.", "Pick it up.", "Up pick it.", "Pick it to up."], correct: 1, explain: "With a pronoun, the object goes between the verb and the particle." },
+        { text: "Which sentence is NOT correct?", options: ["Turn the light off.", "Turn off the light.", "Turn it off.", "Turn off it."], correct: 3, explain: "A pronoun cannot go after the particle of a separable phrasal verb." },
+        { text: "I need to fill out this form. → I need to fill _____ out.", options: ["it", "them", "they", "its"], correct: 0, explain: "Form is singular, so the pronoun is it." },
+        { text: "Put on your jacket. → Put your jacket _____.", options: ["on", "up", "at", "to"], correct: 0, explain: "Put your jacket on." },
+        { text: "I picked up the kids. → I picked _____ up.", options: ["them", "they", "their", "it"], correct: 0, explain: "Kids is plural, so the pronoun is them." }
+      ]
+    }
+  ];
+
+  GRAMMAR_CONTENT.phrasalinseparable.practice = [
+  {
+      id: "phrasal-inseparable-quiz",
+      short: "Inseparable",
+      type: "mc",
+      title: "Quiz — Inseparable Phrasal Verbs",
+      instructions: "Choose the correct answer (A, B, C, or D).",
+      questions: [
+        { text: "She _____ her coworkers.", options: ["gets along with", "gets with along", "gets along", "gets on with along"], correct: 0, explain: "Get along with is a three-word inseparable phrasal verb." },
+        { text: "Choose the correct sentence.", options: ["I ran into her.", "I ran her into.", "I ran into she.", "I into ran her."], correct: 0, explain: "Inseparable: the object goes after the whole phrasal verb." },
+        { text: "We need to come up _____ a plan.", options: ["for", "with", "at", "to"], correct: 1, explain: "Come up with = idear." },
+        { text: "He looks down _____ people who don't study.", options: ["at", "on", "in", "to"], correct: 1, explain: "Look down on = menospreciar." },
+        { text: "Study every day to keep up _____ the class.", options: ["with", "for", "on", "at"], correct: 0, explain: "Keep up with = mantener el ritmo de." }
+      ]
+    }
+  ];
+
+  GRAMMAR_CONTENT.phrasaltransitive.practice = [
+  {
+      id: "phrasal-transitive-quiz",
+      short: "Transitive",
+      type: "mc",
+      title: "Quiz — Transitive Phrasal Verbs",
+      instructions: "Choose the correct answer (A, B, C, or D).",
+      questions: [
+        { text: "In \"She turned off the computer\", the object is...", options: ["She", "turned off", "the computer", "computer off"], correct: 2, explain: "Turned off what? The computer." },
+        { text: "Which phrasal verb needs an object?", options: ["wake up", "sit down", "pick up", "show up"], correct: 2, explain: "Pick up + something or someone." },
+        { text: "Choose the correct sentence.", options: ["He gave up smoking.", "He gave up to smoke.", "He gave smoking up to.", "He gave up smoke."], correct: 0, explain: "Give up + gerund." },
+        { text: "Which question helps you find the object?", options: ["What? or Whom?", "When?", "Where?", "Why?"], correct: 0, explain: "Ask What? or Whom? after the phrasal verb." },
+        { text: "Which sentence has a transitive phrasal verb?", options: ["The plane took off.", "My car broke down.", "Look after the children.", "They grew up."], correct: 2, explain: "Look after needs an object: the children." }
+      ]
+    }
+  ];
+
+  GRAMMAR_CONTENT.phrasalintransitive.practice = [
+  {
+      id: "phrasal-intransitive-quiz",
+      short: "Intransitive",
+      type: "mc",
+      title: "Quiz — Intransitive Phrasal Verbs",
+      instructions: "Choose the correct answer (A, B, C, or D).",
+      questions: [
+        { text: "Which phrasal verb does not take an object?", options: ["pick up", "break down", "fill out", "look after"], correct: 1, explain: "My car broke down. There is no object." },
+        { text: "Choose the correct sentence.", options: ["My car broke down it.", "My car broke down.", "My broke car down.", "Down my car broke."], correct: 1, explain: "Do not add an object after an intransitive phrasal verb." },
+        { text: "Please _____. The class is starting.", options: ["sit down", "sit down it", "sit it down", "sit up it"], correct: 0, explain: "Sit down is intransitive." },
+        { text: "She _____ at six every morning.", options: ["wakes up", "wakes it up", "wakes up it", "wake it"], correct: 0, explain: "Wake up is intransitive here." },
+        { text: "We were late because he didn't _____.", options: ["show up", "show up us", "show it up", "shows up"], correct: 0, explain: "Show up = aparecer, with no object." }
+      ]
+    }
+  ];

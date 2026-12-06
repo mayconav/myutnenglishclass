@@ -463,3 +463,58 @@
       }
     ]
   };
+
+  GRAMMAR_CONTENT.verbgerund.practice = [
+  {
+      id: "verb-gerund-quiz",
+      short: "Verb + Gerund",
+      type: "mc",
+      title: "Quiz — Verb + Gerund",
+      instructions: "Choose the correct answer (A, B, C, or D).",
+      questions: [
+        { text: "She avoids _____ junk food.", options: ["eat", "to eat", "eating", "ate"], correct: 2, explain: "Avoid is followed by a gerund." },
+        { text: "He finished _____ his homework.", options: ["do", "to do", "doing", "done"], correct: 2, explain: "Finish is followed by a gerund." },
+        { text: "Thank you for _____ me.", options: ["help", "to help", "helping", "helped"], correct: 2, explain: "After a preposition we use a gerund." },
+        { text: "They talked about _____ abroad.", options: ["to move", "moving", "move", "moved"], correct: 1, explain: "After a preposition we use a gerund." },
+        { text: "_____ vegetables is beneficial.", options: ["Eat", "To eating", "Eating", "Ate"], correct: 2, explain: "A gerund can be the subject of a sentence." },
+        { text: "I look forward to _____ you.", options: ["see", "seeing", "saw", "seen"], correct: 1, explain: "In look forward to, to is a preposition, so a gerund follows." }
+      ]
+    }
+  ];
+
+  GRAMMAR_CONTENT.verbinfinitive.practice = [
+  {
+      id: "verb-infinitive-quiz",
+      short: "Verb + Infinitive",
+      type: "mc",
+      title: "Quiz — Verb + Infinitive",
+      instructions: "Choose the correct answer (A, B, C, or D).",
+      questions: [
+        { text: "They hope _____ the game.", options: ["winning", "to win", "win", "won"], correct: 1, explain: "Hope is followed by a to-infinitive." },
+        { text: "She went to the supermarket _____ food.", options: ["buy", "buying", "to buy", "bought"], correct: 2, explain: "The to-infinitive expresses purpose." },
+        { text: "It is important _____ every day.", options: ["study", "studying", "to study", "studied"], correct: 2, explain: "Adjective + to-infinitive." },
+        { text: "I don't know what _____.", options: ["do", "to do", "doing", "did"], correct: 1, explain: "Question word + to-infinitive." },
+        { text: "She is old enough _____.", options: ["driving", "drive", "to drive", "drove"], correct: 2, explain: "Adjective + enough + to-infinitive." },
+        { text: "They must _____ now.", options: ["to leave", "leaving", "leave", "left"], correct: 2, explain: "After a modal verb we use the bare infinitive." }
+      ]
+    }
+  ];
+
+  GRAMMAR_CONTENT.meaningchanges.practice = [
+  {
+      id: "meaning-changes-quiz",
+      short: "Meaning Changes",
+      type: "mc",
+      title: "Quiz — Meaning Changes",
+      instructions: "Choose the correct answer (A, B, C, or D).",
+      questions: [
+        { text: "My uncle stopped _____ last year, and his health improved.", options: ["to smoke", "smoking", "smoke", "smoked"], correct: 1, explain: "Stop + gerund = quit an activity." },
+        { text: "Don't forget _____ the door when you leave.", options: ["locking", "to lock", "lock", "locked"], correct: 1, explain: "Forget + infinitive = fail to perform a task." },
+        { text: "I'll never forget _____ the ocean for the first time.", options: ["to see", "seeing", "see", "saw"], correct: 1, explain: "Forget + gerund = a memory of a past action." },
+        { text: "The Wi-Fi is not working. As an experiment, try _____ the router.", options: ["restarting", "to restart", "restart", "restarted"], correct: 0, explain: "Try + gerund = experiment with a method." },
+        { text: "We regret _____ you that the flight is cancelled.", options: ["informing", "to inform", "inform", "informed"], correct: 1, explain: "Regret + infinitive = a formal way to announce bad news." },
+        { text: "She didn't mean _____ your feelings. She didn't intend it.", options: ["hurting", "to hurt", "hurt", "hurts"], correct: 1, explain: "Mean + infinitive = intend." },
+        { text: "She finished the introduction and went on _____ the main results. (a new activity)", options: ["presenting", "to present", "present", "presented"], correct: 1, explain: "Go on + infinitive = move to another activity." }
+      ]
+    }
+  ];

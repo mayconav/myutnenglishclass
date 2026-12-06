@@ -16,6 +16,10 @@
     ["Third", "Unreal past / regret", "Past Perfect", "Would have + past participle"]
   ];
 
+  var CONDITIONALS_SUMMARY_MIXED = CONDITIONALS_SUMMARY.concat([
+    ["Mixed", "Past condition with a present result, or present condition with a past result", "Past Perfect / Past Simple", "Would + base verb / would have + past participle"]
+  ]);
+
   /* ---------------------------------------------------------------- ZERO */
   GRAMMAR_CONTENT.zeroconditional = {
     label: "Zero Conditional",
@@ -109,7 +113,9 @@
       questions: [
         { text: "If you heat ice, it _____.", options: ["melted", "melts", "will melted", "would melt"], correct: 1, explain: "Zero Conditional: Present Simple in both clauses." },
         { text: "If people eat too much, they _____ weight.", options: ["gain", "will gained", "would gain", "gained"], correct: 0, explain: "General truth, so we use the Present Simple: they gain." },
-        { text: "If you don't water plants, they _____.", options: ["died", "will have died", "would die", "die"], correct: 3, explain: "General truth, so we use the Present Simple: they die." }
+        { text: "If you don't water plants, they _____.", options: ["died", "will have died", "would die", "die"], correct: 3, explain: "General truth, so we use the Present Simple: they die." },
+        { text: "If you mix red and white, you _____ pink.", options: ["got", "get", "will got", "would get"], correct: 1, explain: "Zero Conditional: Present Simple in both clauses." },
+        { text: "Choose the correct sentence.", options: ["If I feel tired, I will went to bed early.", "If I feel tired, I go to bed early.", "If I felt tired, I go to bed early.", "If I feel tired, I would go to bed early."], correct: 1, explain: "Habit that is always true: Present Simple + Present Simple." }
       ]
     }
   ];
@@ -212,7 +218,10 @@
       instructions: "Choose the correct answer (A, B, C, or D).",
       questions: [
         { text: "If I see Peter tomorrow, I _____ him your message.", options: ["would give", "gave", "will give", "had given"], correct: 2, explain: "First Conditional: If + Present Simple, will + base verb." },
-        { text: "If it rains this afternoon, we _____ the match.", options: ["cancelled", "would cancel", "will cancel", "had cancelled"], correct: 2, explain: "Realistic future possibility, so we use will + base verb." }
+        { text: "If it rains this afternoon, we _____ the match.", options: ["cancelled", "would cancel", "will cancel", "had cancelled"], correct: 2, explain: "Realistic future possibility, so we use will + base verb." },
+        { text: "If you don't hurry, you _____ the bus.", options: ["miss", "missed", "will miss", "would miss"], correct: 2, explain: "Realistic future consequence: will + base verb." },
+        { text: "Which sentence is correct?", options: ["If it will rain, I will stay home.", "If it rains, I will stay home.", "If it rained, I will stay home.", "If it would rain, I stay home."], correct: 1, explain: "Use the Present Simple in the if-clause, not will." },
+        { text: "If you finish your work, you _____ go home.", options: ["can", "to can", "cans", "canning"], correct: 0, explain: "The result clause can also use can: If you finish your work, you can go home." }
       ]
     }
   ];
@@ -318,7 +327,10 @@
       instructions: "Choose the correct answer (A, B, C, or D).",
       questions: [
         { text: "If I _____ a million dollars, I would buy a house.", options: ["have", "will have", "had", "had had"], correct: 2, explain: "Second Conditional: If + Past Simple, would + base verb." },
-        { text: "If I _____ you, I would apologize.", options: ["am", "were", "will be", "had been"], correct: 1, explain: "In hypothetical situations we use were with all subjects." }
+        { text: "If I _____ you, I would apologize.", options: ["am", "were", "will be", "had been"], correct: 1, explain: "In hypothetical situations we use were with all subjects." },
+        { text: "If she lived in London, she _____ English every day.", options: ["will speak", "would speak", "speaks", "would have spoken"], correct: 1, explain: "Second Conditional: If + Past Simple, would + base verb." },
+        { text: "Choose the correct sentence.", options: ["If I would have money, I would travel.", "If I had money, I would travel.", "If I have had money, I would travel.", "If I will have money, I would travel."], correct: 1, explain: "Do not use would in the if-clause." },
+        { text: "If I were the president, I _____ education.", options: ["will improve", "improved", "would improve", "had improved"], correct: 2, explain: "Imaginary situation: would + base verb." }
       ]
     }
   ];
@@ -413,7 +425,119 @@
       questions: [
         { text: "If she had studied, she _____ the exam.", options: ["will pass", "would pass", "would have passed", "passed"], correct: 2, explain: "Third Conditional: If + Past Perfect, would have + past participle." },
         { text: "They would have arrived on time if they _____ earlier.", options: ["leave", "left", "had left", "would leave"], correct: 2, explain: "The if-clause of the Third Conditional uses the Past Perfect: had left." },
-        { text: "If he had taken a taxi, he _____ the flight.", options: ["would catch", "will catch", "would have caught", "caught"], correct: 2, explain: "Unreal past situation: would have + past participle." }
+        { text: "If he had taken a taxi, he _____ the flight.", options: ["would catch", "will catch", "would have caught", "caught"], correct: 2, explain: "Unreal past situation: would have + past participle." },
+        { text: "If I _____ harder, I would have passed the exam.", options: ["study", "studied", "had studied", "would study"], correct: 2, explain: "Third Conditional: If + Past Perfect, would have + past participle." },
+        { text: "If she hadn't forgotten her passport, she _____.", options: ["would travel", "would have traveled", "will travel", "traveled"], correct: 1, explain: "Unreal past situation: would have + past participle." }
+      ]
+    }
+  ];
+
+  /* --------------------------------------------------------------- MIXED */
+  /* Tema redactado por Claude (la guia del profesor no lo incluye), con el mismo formato que los otros cuatro. */
+  GRAMMAR_CONTENT.mixedconditionals = {
+    label: "Mixed Conditionals",
+    eyebrowPrefix: "Conditionals",
+    definitionTitle: "Mixed Conditionals",
+    definition: "A <strong>Mixed Conditional</strong> combines two different time references in the same sentence. The most common type imagines a <strong>different past</strong> that would change the <strong>present</strong>. The other type imagines a <strong>different present situation</strong> that would have changed a <strong>past</strong> result.",
+    definitionExamples: [
+      "If I <strong>had studied</strong> medicine, I <strong>would be</strong> a doctor now.",
+      "If she <strong>weren't</strong> so shy, she <strong>would have asked</strong> him out.",
+      "If we <strong>had left</strong> earlier, we <strong>wouldn't be</strong> stuck in traffic."
+    ],
+    modules: [
+      {
+        title: "Mixed Conditionals",
+        objectives: [
+          "Recognize sentences that mix a past condition with a present result, or the reverse.",
+          "Form Mixed Conditionals with the right tenses in each clause.",
+          "Use time clues such as now, today, still and yesterday.",
+          "Tell Mixed Conditionals apart from the Second and Third Conditional."
+        ],
+        rules: [
+          {
+            number: 1,
+            title: "Purpose of Mixed Conditionals",
+            desc: "Use a Mixed Conditional when the <strong>condition</strong> and the <strong>result</strong> belong to <strong>different times</strong>.",
+            tableHead: ["Type", "Condition", "Result"],
+            table: [
+              ["A. Past &rarr; present", "An unreal situation in the past", "Its imaginary effect now"],
+              ["B. Present &rarr; past", "An unreal or permanent present situation", "Its imaginary effect in the past"]
+            ]
+          },
+          {
+            number: 2,
+            title: "Type A: Past Condition, Present Result",
+            desc: "The <strong>if-clause</strong> is Third Conditional (Past Perfect); the <strong>main clause</strong> is Second Conditional (would + base verb).",
+            structure: "If + Past Perfect, would + base verb",
+            tableHead: ["If-clause (past)", "Main clause (present)"],
+            table: [
+              ["If I had studied medicine,", "I would be a doctor now."],
+              ["If they had saved money,", "they would be rich today."],
+              ["If we had left earlier,", "we wouldn't be stuck in traffic."]
+            ],
+            examples: [
+              "Reality: I didn't study medicine, so I am not a doctor.",
+              "If she had taken the job, she would live in Canada now."
+            ]
+          },
+          {
+            number: 3,
+            title: "Type B: Present Condition, Past Result",
+            desc: "The <strong>if-clause</strong> is Second Conditional (Past Simple or <em>were</em>); the <strong>main clause</strong> is Third Conditional (would have + past participle).",
+            structure: "If + Past Simple, would have + past participle",
+            tableHead: ["If-clause (present)", "Main clause (past)"],
+            table: [
+              ["If I weren't afraid of flying,", "I would have taken that job abroad."],
+              ["If he were more responsible,", "he wouldn't have lost his keys yesterday."],
+              ["If she spoke French,", "she would have understood the guide."]
+            ],
+            examples: [
+              "Reality: I am afraid of flying, so I didn't take the job.",
+              "If he were more careful, he wouldn't have broken the phone."
+            ]
+          },
+          {
+            number: 4,
+            title: "Time Clues",
+            desc: "Words that show which part of the sentence refers to the present and which to the past.",
+            tableHead: ["Reference", "Clues"],
+            table: [
+              ["Present", "now, today, at the moment, still, these days"],
+              ["Past", "yesterday, last year, in 2020, back then, at that time"]
+            ],
+            tip: "Ask two questions: <strong>when is the condition?</strong> and <strong>when is the result?</strong> If the answers are different, it is a Mixed Conditional."
+          }
+        ],
+        commonMistakes: [
+          ["If I would have studied medicine, I would be a doctor now.", "If I had studied medicine, I would be a doctor now."],
+          ["If I studied medicine, I would have been a doctor now.", "If I had studied medicine, I would be a doctor now."]
+        ],
+        commonMistakesNote: "Never use <em>would</em> in the if-clause. Use <em>had + past participle</em> for an unreal past condition and the Past Simple (or <em>were</em>) for an unreal present condition.",
+        quickReference: CONDITIONALS_SUMMARY_MIXED,
+        quickReferenceHead: CONDITIONALS_SUMMARY_HEAD,
+        memoryTipsTitle: "Easy Way to Remember",
+        memoryTips: [
+          "<strong>Type A:</strong> <em>had + V3</em> in the if-clause, <em>would + base</em> in the result (past &rarr; now).",
+          "<strong>Type B:</strong> <em>Past Simple / were</em> in the if-clause, <em>would have + V3</em> in the result (now &rarr; past).",
+          "Different times in the two clauses = Mixed Conditional."
+        ]
+      }
+    ]
+  };
+
+  GRAMMAR_CONTENT.mixedconditionals.practice = [
+  {
+      id: "conditionals-mixed-quiz",
+      short: "Mixed Conditionals",
+      type: "mc",
+      title: "Quiz — Mixed Conditionals",
+      instructions: "Choose the correct answer (A, B, C, or D).",
+      questions: [
+        { text: "If I had studied medicine, I _____ a doctor now.", options: ["would be", "will be", "would have been", "am"], correct: 0, explain: "Type A: If + Past Perfect, would + base verb (past condition, present result)." },
+        { text: "If she weren't so shy, she _____ him out last year.", options: ["would ask", "would have asked", "will ask", "asks"], correct: 1, explain: "Type B: If + Past Simple / were, would have + past participle (present condition, past result)." },
+        { text: "Which structure is a Mixed Conditional (past condition, present result)?", options: ["If + Past Simple, would + base verb", "If + Past Perfect, would + base verb", "If + Present Simple, will + base verb", "If + Past Perfect, would have + past participle"], correct: 1, explain: "The if-clause refers to the past (Past Perfect) and the result to the present (would + base verb)." },
+        { text: "If I _____ the bus, I wouldn't be late now.", options: ["had caught", "caught", "catch", "would catch"], correct: 0, explain: "The condition is in the past, so we use the Past Perfect." },
+        { text: "If he were more responsible, he _____ his keys yesterday.", options: ["wouldn't lose", "wouldn't have lost", "won't lose", "didn't lose"], correct: 1, explain: "Present condition (were), past result: would have + past participle." }
       ]
     }
   ];
