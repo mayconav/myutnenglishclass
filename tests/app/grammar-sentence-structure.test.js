@@ -6,8 +6,8 @@ const assert = require("node:assert");
 const { loadApp } = require("../helpers/load-app");
 
 const TOPICS = [
-  { slug: "sentencecomponents", quizzes: [] },
-  { slug: "clauses", quizzes: [] },
+  { slug: "sentencecomponents", quizzes: ["sentence-quiz-components"] },
+  { slug: "clauses", quizzes: ["sentence-quiz-clauses"] },
   { slug: "simplesentence", quizzes: ["sentence-quiz-simple"] },
   { slug: "compoundsentence", quizzes: ["sentence-quiz-compound"] },
   { slug: "complexsentence", quizzes: ["sentence-quiz-complex"] },

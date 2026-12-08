@@ -4,6 +4,7 @@
    (partials/recursos.html, atributo data-topic):
      sentencecomponents (secc. 1) · clauses (secc. 2) · simplesentence (secc. 4 y 9) ·
      compoundsentence (secc. 5 y 9) · complexsentence (secc. 6 y 9) · compoundcomplex (secc. 7 y 9).
+   Components y Clauses traen un quiz propio de 6 preguntas (redactado aparte; la guia no los trae).
    La seccion 3 (las 4 estructuras) y la 8 (comparacion) se reparten como tabla de referencia rapida.
    El quiz de 10 preguntas de la seccion 10 se reparte por tema segun su respuesta
    (Simple: 1, 5, 9 · Compound: 2, 6 · Complex: 3, 7 · Compound-complex: 4, 8, 10) y ademas queda completo
@@ -108,6 +109,23 @@
           "<strong>Modifiers</strong> (like <em>carefully</em> or <em>every morning</em>) add information but are not always required."
         ]
       }
+    ],
+    practice: [
+      {
+        id: "sentence-quiz-components",
+        short: "Components",
+        type: "mc",
+        title: "Quiz — Sentence Components",
+        instructions: "Choose the correct answer for each question, then check your results.",
+        questions: [
+          { text: "What are the two main parts of a sentence?", options: ["Subject and predicate", "Noun and adjective", "Clause and phrase"], correct: 0 },
+          { text: "What is the predicate of “The students study English”?", options: ["The students", "study English", "English"], correct: 1 },
+          { text: "Which group of words is a complete sentence?", options: ["Because she was tired", "The students completed their assignments", "Every morning at home"], correct: 1 },
+          { text: "In “Maria carefully studies English every morning”, which word is the object?", options: ["Maria", "studies", "English", "carefully"], correct: 2 },
+          { text: "In the same sentence, which word is a modifier?", options: ["carefully", "Maria", "English"], correct: 0 },
+          { text: "What does the predicate always contain?", options: ["A verb", "An object", "A modifier"], correct: 0 }
+        ]
+      }
     ]
   };
 
@@ -166,6 +184,23 @@
           "Every clause has a <strong>subject + verb</strong>.",
           "Independent = can be a sentence by itself. Dependent = starts with a word like <em>because, although, when, if</em> and needs help.",
           "Understanding clauses is the key to the <strong>four sentence structures</strong>: simple, compound, complex, and compound-complex."
+        ]
+      }
+    ],
+    practice: [
+      {
+        id: "sentence-quiz-clauses",
+        short: "Clauses",
+        type: "mc",
+        title: "Quiz — Independent and Dependent Clauses",
+        instructions: "Choose the correct answer for each question, then check your results.",
+        questions: [
+          { text: "What does every clause contain?", options: ["A subject and a verb", "Only a verb", "An object and a complement"], correct: 0 },
+          { text: "Which one is an independent clause?", options: ["Because she was tired", "She works", "Although he studied hard"], correct: 1 },
+          { text: "Which one is a dependent clause?", options: ["They play soccer", "When the class finished", "My brother is intelligent"], correct: 1 },
+          { text: "Why can “If you need help” not stand alone as a sentence?", options: ["It has no subject", "It does not express a complete thought", "It has no verb"], correct: 1 },
+          { text: "Which option turns “Although he studied hard” into a complete sentence?", options: ["Although he studied hard, he failed the exam.", "Although he studied hard and the exam.", "Although he studied hard very much."], correct: 0 },
+          { text: "Which words usually begin a dependent clause?", options: ["because, although, when, if", "and, but, or", "the, a, an"], correct: 0 }
         ]
       }
     ]
