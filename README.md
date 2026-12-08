@@ -50,6 +50,7 @@ js/
     grammar-passive-voice-content.js → tema "Passive Voice" (guía: 4 módulos + 3 quizzes)
     grammar-reported-speech-content.js → tema "Reported Speech" (guía: 5 módulos + 3 quizzes)
     grammar-sentence-structure-content.js → temas "Sentence Components", "Clauses", "Simple", "Compound", "Complex" y "Compound-Complex" (guía del profesor Aguilar: 6 temas + 5 quizzes)
+    grammar-sentence-elements-content.js → temas "Subject", "Verb", "Object", "Complement" y "Modifier" (5 temas + 5 quizzes)
   app/
     home-dashboard.js           → portada del estudiante: próxima lección en el hero + franja Today (racha, XP, rango, meta diaria);
                                   body.is-student alterna entre esa portada y la bienvenida de invitado
