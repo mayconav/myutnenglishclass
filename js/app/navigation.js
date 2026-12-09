@@ -16,6 +16,9 @@
   };
   var lastGroupView = { aprender: "niveles", recursos: "gramatica", juegos: "bingo" };
 
+  /* Orden de las pantallas (igual que la barra inferior): decide hacia donde se desliza la nueva */
+  var VIEW_ORDER = ["inicio", "niveles", "leccion", "habilidades", "bingo", "crucigrama", "sopa", "memorama", "repaso", "progreso", "gramatica", "material"];
+
   function groupOf(view) {
     for (var g in GROUPS) {
       if (GROUPS[g].indexOf(view) !== -1) return g;
@@ -48,7 +51,18 @@
       }
     } catch (e) {}
 
-    views.forEach(function (v) { v.hidden = v.dataset.view !== target; });
+    var curEl = document.querySelector(".view:not([hidden])");
+    var prevView = curEl && curEl.dataset.view;
+    var dir = null;
+    if (prevView && prevView !== target) {
+      var ia = VIEW_ORDER.indexOf(prevView), ib = VIEW_ORDER.indexOf(target);
+      if (ia !== -1 && ib !== -1) dir = ib > ia ? "fwd" : "back";
+    }
+    views.forEach(function (v) {
+      v.hidden = v.dataset.view !== target;
+      /* data-dir dispara la animacion de entrada (CSS): desde la derecha al avanzar, desde la izquierda al volver */
+      if (!v.hidden && dir) v.setAttribute("data-dir", dir); else v.removeAttribute("data-dir");
+    });
 
     navLinks.forEach(function (a) {
       a.classList.toggle("active", a.dataset.nav === (activeGroup || target));
