@@ -2,26 +2,65 @@
 (function(){
   var el = function(tag, cls, text){ var n = document.createElement(tag); n.className = cls || ""; if(text) n.textContent = text; return n; };
   var history = [], busy = false;
-  /* Avatar "copiloto": sprite SVG definido una sola vez y reutilizado con <use>. */
+  /* Avatar "copiloto" animado. Estados (data-mood): idle, thinking, happy, wink, reading, spin.
+     Los trazos viven en el CSS (chat.css); aqui solo se cambia el estado. */
   var SVGNS = "http://www.w3.org/2000/svg";
-  var sprite = document.createElementNS(SVGNS, "svg");
-  sprite.setAttribute("width", "0"); sprite.setAttribute("height", "0"); sprite.setAttribute("aria-hidden", "true");
-  sprite.style.position = "absolute";
-  sprite.innerHTML = '<symbol id="utn-copilot" viewBox="0 0 64 64"><defs><clipPath id="utn-cp-c"><circle cx="32" cy="32" r="29"/></clipPath><clipPath id="utn-cp-cap"><path d="M17.5 31C17.5 14 46.5 14 46.5 31Z"/></clipPath></defs><circle cx="32" cy="32" r="30" fill="#061B45"/><g clip-path="url(#utn-cp-c)"><ellipse cx="32" cy="34" rx="27" ry="10" fill="none" stroke="#3B74D6" stroke-opacity=".55" stroke-width="1.6" transform="rotate(-24 32 34)"/><path d="M8 66C9 52 19 49 32 49S55 52 56 66Z" fill="#0C4EB8"/><path d="M13 57.5h7M44 57.5h7" stroke="#E8B93A" stroke-width="2" stroke-linecap="round"/><circle cx="32" cy="38" r="13.5" fill="#F4F7FF"/><circle cx="25.2" cy="42" r="2.4" fill="#F2585D" fill-opacity=".45"/><circle cx="38.8" cy="42" r="2.4" fill="#F2585D" fill-opacity=".45"/><circle cx="27.3" cy="38.5" r="2" fill="#061B45"/><circle cx="36.7" cy="38.5" r="2" fill="#061B45"/><circle cx="27.9" cy="37.8" r=".6" fill="#fff"/><circle cx="37.3" cy="37.8" r=".6" fill="#fff"/><path d="M28 43.2Q32 46.8 36 43.2" fill="none" stroke="#061B45" stroke-width="1.8" stroke-linecap="round"/><path d="M17.5 31C17.5 14 46.5 14 46.5 31Z" fill="#0C4EB8"/><rect x="17" y="25.8" width="30" height="4.4" fill="#E8B93A" clip-path="url(#utn-cp-cap)"/><path d="M15.5 30.2H48.5Q48.5 34 44.5 34H19.5Q15.5 34 15.5 30.2Z" fill="#083A8A"/><circle cx="32" cy="21" r="2.6" fill="#E8B93A"/><path d="M29.2 21.4L22.5 19.6 24 23.2ZM34.8 21.4L41.5 19.6 40 23.2Z" fill="#E8B93A"/></g><circle cx="32" cy="32" r="29" fill="none" stroke="#E8B93A" stroke-width="2.4"/></symbol>';
-  document.body.appendChild(sprite);
-  function avatar(){
-    var s = document.createElementNS(SVGNS, "svg");
-    s.setAttribute("class", "chat-avatar"); s.setAttribute("viewBox", "0 0 64 64"); s.setAttribute("aria-hidden", "true"); s.setAttribute("focusable", "false");
-    var u = document.createElementNS(SVGNS, "use"); u.setAttribute("href", "#utn-copilot"); s.appendChild(u);
-    return s;
+  var calm = window.matchMedia ? matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+  var defs = document.createElementNS(SVGNS, "svg");
+  defs.setAttribute("width", "0"); defs.setAttribute("height", "0"); defs.setAttribute("aria-hidden", "true"); defs.style.position = "absolute";
+  defs.innerHTML = '<defs><clipPath id="utn-cp-c"><circle cx="32" cy="32" r="29"/></clipPath><clipPath id="utn-cp-cap"><path d="M17.5 31C17.5 14 46.5 14 46.5 31Z"/></clipPath></defs>';
+  document.body.appendChild(defs);
+  var FACE = '<circle cx="32" cy="32" r="30" fill="#061B45"/><g clip-path="url(#utn-cp-c)">'
+    + '<ellipse class="av-orbit" cx="32" cy="34" rx="27" ry="10" fill="none" stroke="#3B74D6" stroke-opacity=".55" stroke-width="1.6"/>'
+    + '<path d="M8 66C9 52 19 49 32 49S55 52 56 66Z" fill="#0C4EB8"/><path d="M13 57.5h7M44 57.5h7" stroke="#E8B93A" stroke-width="2" stroke-linecap="round"/>'
+    + '<g class="av-bob"><g class="av-head"><circle cx="32" cy="38" r="13.5" fill="#F4F7FF"/>'
+    + '<circle cx="25.2" cy="42" r="2.4" fill="#F2585D" fill-opacity=".45"/><circle cx="38.8" cy="42" r="2.4" fill="#F2585D" fill-opacity=".45"/>'
+    + '<g class="av-eyes"><g class="av-eye av-eye-l"><circle cx="27.3" cy="38.5" r="2" fill="#061B45"/><circle cx="27.9" cy="37.8" r=".6" fill="#fff"/></g>'
+    + '<g class="av-eye av-eye-r"><circle cx="36.7" cy="38.5" r="2" fill="#061B45"/><circle cx="37.3" cy="37.8" r=".6" fill="#fff"/></g></g>'
+    + '<g class="av-happy" fill="none" stroke="#061B45" stroke-width="1.8" stroke-linecap="round"><path d="M25.4 39.6Q27.3 36.6 29.2 39.6"/><path d="M34.8 39.6Q36.7 36.6 38.6 39.6"/></g>'
+    + '<path class="av-smile" d="M28 43.2Q32 46.8 36 43.2" fill="none" stroke="#061B45" stroke-width="1.8" stroke-linecap="round"/>'
+    + '<path class="av-hmm" d="M29.5 44.4H34.5" fill="none" stroke="#061B45" stroke-width="1.8" stroke-linecap="round"/>'
+    + '<path d="M17.5 31C17.5 14 46.5 14 46.5 31Z" fill="#0C4EB8"/><rect x="17" y="25.8" width="30" height="4.4" fill="#E8B93A" clip-path="url(#utn-cp-cap)"/>'
+    + '<path d="M15.5 30.2H48.5Q48.5 34 44.5 34H19.5Q15.5 34 15.5 30.2Z" fill="#083A8A"/><circle cx="32" cy="21" r="2.6" fill="#E8B93A"/>'
+    + '<path class="av-wing av-wing-l" d="M29.2 21.4L22.5 19.6 24 23.2Z" fill="#E8B93A"/><path class="av-wing av-wing-r" d="M34.8 21.4L41.5 19.6 40 23.2Z" fill="#E8B93A"/>'
+    + '</g></g></g><circle cx="32" cy="32" r="29" fill="none" stroke="#E8B93A" stroke-width="2.4"/>';
+  function avatar(live){
+    var a = document.createElementNS(SVGNS, "svg");
+    a.setAttribute("class", "chat-avatar" + (live ? " chat-avatar--live" : "")); a.setAttribute("viewBox", "0 0 64 64");
+    a.setAttribute("aria-hidden", "true"); a.setAttribute("focusable", "false"); a.setAttribute("data-mood", "idle");
+    a.innerHTML = FACE; return a;
   }
+  function mood(a, m, ms){
+    if(!a) return;
+    clearTimeout(a._t); a.setAttribute("data-mood", m);
+    ["--ex", "--ey", "--tilt"].forEach(function(v){ a.style.removeProperty(v); });
+    if(ms) a._t = setTimeout(function(){ if(a.getAttribute("data-mood") === m) mood(a, "idle"); }, ms);
+  }
+  /* Los ojos siguen el cursor (solo avatares en reposo y visibles). */
+  var px = 0, py = 0, raf = 0;
+  function track(){
+    raf = 0;
+    document.querySelectorAll('.chat-avatar[data-mood="idle"]').forEach(function(a){
+      var r = a.getBoundingClientRect();
+      if(!r.width || r.bottom < 0 || r.top > innerHeight) return;
+      var dx = px - (r.left + r.width / 2), dy = py - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1, k = Math.min(1, d / 140);
+      a.style.setProperty("--ex", (dx / d * k * 1.5).toFixed(2));
+      a.style.setProperty("--ey", (dy / d * k * 1.2).toFixed(2));
+      a.style.setProperty("--tilt", (dx / d * k * 4).toFixed(2));
+    });
+  }
+  document.addEventListener("pointermove", function(e){
+    if(calm.matches || e.pointerType === "touch") return;
+    px = e.clientX; py = e.clientY; if(!raf) raf = requestAnimationFrame(track);
+  }, { passive: true });
   var fab = el("button", "chat-fab"), box = el("section", "chat-box");
-  fab.append(avatar(), el("span", "", "Help"));
+  var fabAv = avatar(true), headAv = avatar(true);
+  fab.append(fabAv, el("span", "", "Help"));
   fab.type = "button"; fab.hidden = box.hidden = true; box.setAttribute("aria-label", "Help assistant");
   var head = el("header", "chat-head"), close = el("button", "", "✕");
   var who = el("div", "chat-who"), names = el("div", "chat-names");
   names.append(el("strong", "", "UTN Assistant"), el("small", "", "Your English copilot"));
-  who.append(avatar(), names); head.appendChild(who);
+  who.append(headAv, names); head.appendChild(who);
   close.type = "button"; close.setAttribute("aria-label", "Close"); head.appendChild(close);
   var log = el("div", "chat-log"); log.setAttribute("aria-live", "polite");
   var chips = el("div", "chat-chips"), form = el("form", "chat-form"), input = el("input"), send = el("button", "", "Send");
@@ -32,18 +71,19 @@
 
   function say(cls, text){
     var m = el("p", "chat-msg " + cls, text), row = m;
-    if(cls === "bot"){ row = el("div", "chat-row"); row.append(avatar(), m); }
+    if(cls === "bot"){ row = el("div", "chat-row"); m._av = avatar(); row.append(m._av, m); }
     log.appendChild(row); log.scrollTop = log.scrollHeight; return m;
   }
   function reset(){ history = []; log.textContent = ""; chips.hidden = false; say("bot", "Hi! Ask me about the app or about English. You can write in English or Spanish."); }
-  function toggle(open){ box.hidden = !open; if(open) input.focus(); else fab.focus(); }
+  function toggle(open){ box.hidden = !open; if(open){ clearTimeout(nudgeT); mood(headAv, "wink", 900); input.focus(); } else fab.focus(); }
 
   async function ask(text){
     text = text.trim();
     if(!text || busy || !auth.currentUser) return;
     busy = send.disabled = true; chips.hidden = true; input.value = "";
     say("me", text);
-    var wait = say("bot", "Typing…"), uid = auth.currentUser.uid;
+    var wait = say("bot", "Typing…"), uid = auth.currentUser.uid, failed = false;
+    [fabAv, headAv, wait._av].forEach(function(a){ mood(a, "thinking"); });
     var messages = history.concat({ role: "user", text: text });
     try{
       var token = await auth.currentUser.getIdToken();
@@ -52,18 +92,32 @@
       if(!r.ok) throw new Error(data.error);
       if(auth.currentUser && auth.currentUser.uid === uid){ wait.textContent = data.reply; history = messages.concat({ role: "model", text: data.reply }); }
     }catch(e){
+      failed = true;
       wait.textContent = !navigator.onLine ? "You are offline. The assistant needs an internet connection." : (e instanceof SyntaxError || e instanceof TypeError ? "Could not reach the assistant. Please try again." : e.message);
       input.value = text;
     }
+    [fabAv, headAv, wait._av].forEach(function(a){ mood(a, failed ? "idle" : "happy", failed ? 0 : 1300); });
     busy = send.disabled = false; log.scrollTop = log.scrollHeight;
   }
 
   ["How do I earn XP?", "When do I use a / an?", "How does bingo work?"].forEach(function(q){
     var b = el("button", "", q); b.type = "button"; b.onclick = function(){ ask(q); }; chips.appendChild(b);
   });
+  /* Interaccion: lee mientras escribes, travesuras al tocarlo, y un saludo discreto en el boton. */
+  function look(){
+    if(headAv.getAttribute("data-mood") !== "reading") return;
+    headAv.style.setProperty("--ex", (Math.min(input.value.length, 28) / 28 * 3 - 1.5).toFixed(2)); headAv.style.setProperty("--ey", "1.5");
+  }
+  input.addEventListener("focus", function(){ if(headAv.getAttribute("data-mood") === "idle"){ mood(headAv, "reading"); look(); } });
+  input.addEventListener("input", function(){ if(headAv.getAttribute("data-mood") === "idle") mood(headAv, "reading"); look(); });
+  input.addEventListener("blur", function(){ if(headAv.getAttribute("data-mood") === "reading") mood(headAv, "idle"); });
+  var tricks = ["wink", "happy", "spin"], trick = 0;
+  headAv.addEventListener("click", function(){ mood(headAv, tricks[trick++ % tricks.length], 900); });
+  var nudgeT, nudges = 0;
+  function nudge(){ if(!box.hidden || fab.hidden || nudges >= 2) return; nudges++; mood(fabAv, "happy", 1200); nudgeT = setTimeout(nudge, 45000); }
   fab.onclick = function(){ toggle(box.hidden); };
   close.onclick = function(){ toggle(false); };
   box.addEventListener("keydown", function(e){ if(e.key === "Escape") toggle(false); });
   form.onsubmit = function(e){ e.preventDefault(); ask(input.value); };
-  auth.onAuthStateChanged(function(user){ fab.hidden = !user; box.hidden = true; reset(); });
+  auth.onAuthStateChanged(function(user){ fab.hidden = !user; box.hidden = true; reset(); clearTimeout(nudgeT); nudges = 0; if(user) nudgeT = setTimeout(nudge, 7000); });
 })();

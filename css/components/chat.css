@@ -18,17 +18,55 @@
   .chat-box{ right:12px; bottom:calc(140px + env(safe-area-inset-bottom, 0px)); height:min(480px, calc(100dvh - 220px)); }
 }
 
-/* Avatar "copiloto" del asistente */
-.chat-avatar{ flex:none; width:34px; height:34px; display:block; }
+/* Avatar "copiloto" del asistente (animado; los estados los pone chat.js con data-mood) */
+.chat-avatar{ --ex:0; --ey:0; --tilt:0; flex:none; width:34px; height:34px; display:block; }
 .chat-fab .chat-avatar{ width:34px; height:34px; filter:drop-shadow(0 2px 4px rgba(6,27,69,.35)); }
 .chat-who{ display:flex; align-items:center; gap:10px; min-width:0; }
-.chat-who .chat-avatar{ width:42px; height:42px; }
+.chat-who .chat-avatar{ width:42px; height:42px; cursor:pointer; }
 .chat-names{ display:flex; flex-direction:column; line-height:1.15; min-width:0; }
 .chat-names strong{ font:700 15px var(--font-display); }
 .chat-names small{ font:500 11.5px var(--font-display); color:#E8B93A; letter-spacing:.02em; }
 .chat-row{ display:flex; align-items:flex-end; gap:8px; margin:0 0 10px; }
 .chat-row .chat-msg{ margin:0; max-width:calc(85% - 42px); }
+
+.chat-avatar .av-head{ transform-origin:32px 48px; transform:translate(calc(var(--ex) * .4px), calc(var(--ey) * .3px)) rotate(calc(var(--tilt) * 1deg)); transition:transform .25s ease-out; }
+.chat-avatar .av-eyes{ transform:translate(calc(var(--ex) * 1px), calc(var(--ey) * 1px)); transition:transform .14s ease-out; }
+.chat-avatar .av-orbit{ transform-origin:32px 34px; transform:rotate(-24deg); }
+.chat-avatar .av-wing-l{ transform-origin:29.2px 21.4px; }
+.chat-avatar .av-wing-r{ transform-origin:34.8px 21.4px; }
+.chat-avatar .av-happy, .chat-avatar .av-hmm{ display:none; }
+
+/* Reposo "vivo" (boton y encabezado): respira, parpadea y la orbita gira despacio */
+.chat-avatar--live .av-bob{ animation:av-bob 3.6s ease-in-out infinite; }
+.chat-avatar--live .av-orbit{ animation:av-orbit var(--orbit-dur, 16s) linear infinite; }
+.chat-avatar--live .av-eye{ transform-box:fill-box; transform-origin:center; animation:av-blink 5s infinite; }
+.chat-avatar--live .av-eye-r{ animation-delay:.05s; }
+@keyframes av-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-1.6px); } }
+@keyframes av-orbit{ from{ transform:rotate(-24deg); } to{ transform:rotate(336deg); } }
+@keyframes av-blink{ 0%,92%,100%{ transform:scaleY(1); } 95.5%{ transform:scaleY(.08); } }
+@keyframes av-flap-l{ 0%,100%{ transform:rotate(0); } 50%{ transform:rotate(-30deg); } }
+@keyframes av-flap-r{ 0%,100%{ transform:rotate(0); } 50%{ transform:rotate(30deg); } }
+@keyframes av-hop{ 0%{ transform:translateY(0); } 35%{ transform:translateY(-5px) scale(1.07); } 65%{ transform:translateY(0) scale(.97); } 100%{ transform:none; } }
+@keyframes av-spin{ to{ transform:rotate(360deg); } }
+
+/* Estados */
+.chat-avatar[data-mood="thinking"]{ --ex:1.1; --ey:-1.3; --tilt:6; --orbit-dur:1.4s; }
+.chat-avatar[data-mood="thinking"] .av-smile{ display:none; }
+.chat-avatar[data-mood="thinking"] .av-hmm{ display:inline; }
+.chat-avatar[data-mood="thinking"] .av-wing-l, .chat-avatar[data-mood="happy"] .av-wing-l, .chat-fab:hover .av-wing-l{ animation:av-flap-l .45s ease-in-out infinite; }
+.chat-avatar[data-mood="thinking"] .av-wing-r, .chat-avatar[data-mood="happy"] .av-wing-r, .chat-fab:hover .av-wing-r{ animation:av-flap-r .45s ease-in-out infinite; }
+.chat-avatar[data-mood="happy"]{ --tilt:-5; animation:av-hop .6s ease-out; }
+.chat-avatar[data-mood="happy"] .av-eyes{ display:none; }
+.chat-avatar[data-mood="happy"] .av-happy{ display:inline; }
+.chat-avatar[data-mood="wink"]{ --tilt:6; }
+.chat-avatar[data-mood="wink"] .av-eye-r{ transform-box:fill-box; transform-origin:center; transform:scaleY(.1); animation:none; }
+.chat-avatar[data-mood="reading"]{ --ey:1.5; }
+.chat-avatar[data-mood="spin"]{ animation:av-spin .8s cubic-bezier(.3,.7,.3,1); }
+
 @media (prefers-reduced-motion:no-preference){
   .chat-fab .chat-avatar{ transition:transform .25s ease; }
   .chat-fab:hover .chat-avatar{ transform:rotate(-8deg) scale(1.06); }
+}
+@media (prefers-reduced-motion:reduce){
+  .chat-avatar, .chat-avatar *{ animation:none !important; transition:none !important; }
 }
