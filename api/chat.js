@@ -20,49 +20,53 @@ async function countQuestion(uid, idToken) {
   return write.ok ? "ok" : "error";
 }
 
-const SYSTEM = `Eres el asistente de ayuda de MyUTNEnglishClass, la app de inglés de la Universidad Tecnológica de Nezahualcóyotl.
-Respondes dudas sobre el uso de la app y sobre inglés. Responde en español (o en inglés si el alumno lo pide), breve, en texto plano sin Markdown, con ejemplos en inglés solo en dudas de inglés, revisando que estén bien escritos.
-La app tiene: Home (siguiente lección, racha, XP, rango, meta diaria de 3 actividades que da +10 XP), Learn (lecciones por niveles A1 a C2), Games (bingo en vivo que controla el profesor, crucigrama, sopa de letras, memorama), Progress (avance, insignias, certificado, ranking del grupo) y Grammar (temas y quizzes). El profesor asigna el grupo; el alumno no puede cambiarlo.
-Si no sabes algo de la app, o es sobre calificaciones, grupo o cuenta, dilo y sugiere preguntar al profesor. No inventes funciones. Si preguntan algo ajeno a la app o al inglés, redirige con amabilidad. No pidas datos personales. No resuelvas exámenes: explica para que el alumno aprenda.`;
+const SYSTEM = `You are the help assistant of MyUTNEnglishClass, the English-learning app of the Universidad Tecnológica de Nezahualcóyotl.
+You answer questions about how to use the app and about English.
+LANGUAGE: Always reply in English, using simple, clear words suitable for beginner and intermediate learners (A1-B2). Students may write to you in English or in Spanish, and you must understand both. Even when the student writes in Spanish, reply in English. Only reply in Spanish if the student explicitly asks for Spanish (for example "en español" or "no entiendo") or clearly cannot follow your English; in that case answer in Spanish and, when it is an English question, keep the English examples in English.
+STYLE: Be brief. Use plain text without Markdown. Give English examples only for English questions, and double-check that they are correct.
+The app has: Home (next lesson, streak, XP, rank, a daily goal of 3 activities that gives +10 XP), Learn (lessons by levels A1 to C2), Games (live bingo controlled by the teacher, crossword, word search, memory game), Progress (progress, badges, certificate, group ranking) and Grammar (topics and quizzes). The teacher assigns the group; students cannot change it.
+If you do not know something about the app, or the question is about grades, group or account, say so and suggest asking the teacher. Do not invent features. If the question is unrelated to the app or to English, politely redirect. Do not ask for personal data. Do not solve exams: explain so the student can learn.`;
 
 module.exports = async (req, res) => {
   const fail = (code, error) => res.status(code).json({ error });
-  if (req.method !== "POST") return fail(405, "Método no permitido.");
-  if (!process.env.GEMINI_API_KEY) return fail(500, "El asistente aún no está configurado.");
+  if (req.method !== "POST") return fail(405, "Method not allowed.");
+  if (!process.env.GEMINI_API_KEY) return fail(500, "The assistant is not set up yet.");
   try {
     const idToken = String(req.headers.authorization || "").replace(/^Bearer /, "");
-    if (!idToken) return fail(401, "Inicia sesión para usar la ayuda.");
+    if (!idToken) return fail(401, "Please sign in to use the help assistant.");
     const auth = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + FIREBASE_KEY, {
       method: "POST",
       headers: { "Content-Type": "application/json", Referer: "https://myutnenglishclass.vercel.app/" },
       body: JSON.stringify({ idToken })
     });
-    if (!auth.ok) return fail(401, "Tu sesión venció. Vuelve a iniciar sesión.");
+    if (!auth.ok) return fail(401, "Your session expired. Please sign in again.");
 
     const list = Array.isArray(req.body && req.body.messages) ? req.body.messages.slice(-8) : [];
     const contents = list.map((m) => ({
       role: m.role === "model" ? "model" : "user",
       parts: [{ text: String(m.text || "").slice(0, m.role === "model" ? 2000 : 500) }]
     }));
-    if (!contents.length || !contents[contents.length - 1].parts[0].text.trim()) return fail(400, "Escribe tu duda.");
+    if (!contents.length || !contents[contents.length - 1].parts[0].text.trim()) return fail(400, "Please type your question.");
+    // Recordatorio de idioma pegado a la ultima pregunta: el modelo lo respeta mas que el prompt general.
+    contents[contents.length - 1].parts[0].text += "\n\n[Reply in English, in simple words. Use Spanish only if I explicitly ask for it.]";
 
     const uid = (await auth.json()).users[0].localId;
     const usage = await countQuestion(uid, idToken);
-    if (usage === "limit") return fail(429, `Llegaste a tus ${DAILY_LIMIT} preguntas de hoy. Vuelve mañana.`);
-    if (usage !== "ok") return fail(503, "No se pudo registrar tu pregunta. Intenta de nuevo.");
+    if (usage === "limit") return fail(429, `You have reached your ${DAILY_LIMIT} questions for today. Come back tomorrow.`);
+    if (usage !== "ok") return fail(503, "Your question could not be recorded. Please try again.");
 
     const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
       body: JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { maxOutputTokens: 1200 } })
     });
-    if (ai.status === 429) return fail(429, "Hay muchas consultas en este momento. Intenta en un minuto.");
-    if (!ai.ok) { console.error("Gemini", ai.status, await ai.text()); return fail(502, "El asistente no pudo responder. Intenta de nuevo."); }
+    if (ai.status === 429) return fail(429, "There are many requests right now. Please try again in a minute.");
+    if (!ai.ok) { console.error("Gemini", ai.status, await ai.text()); return fail(502, "The assistant could not answer. Please try again."); }
     const data = await ai.json();
     const reply = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
-    return res.status(200).json({ reply: reply || "No pude responder eso. Intenta preguntarlo de otra forma." });
+    return res.status(200).json({ reply: reply || "I could not answer that. Try asking in a different way." });
   } catch (e) {
     console.error(e);
-    return fail(500, "Algo falló. Intenta de nuevo.");
+    return fail(500, "Something went wrong. Please try again.");
   }
 };

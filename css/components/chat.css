@@ -70,3 +70,12 @@
 @media (prefers-reduced-motion:reduce){
   .chat-avatar, .chat-avatar *{ animation:none !important; transition:none !important; }
 }
+
+/* Escenario 3D del copiloto (arriba del chat; se va con el scroll al conversar) */
+.chat-stage{ position:relative; height:164px; margin:-14px -14px 10px; overflow:hidden; border-bottom:1px solid var(--border); background:radial-gradient(ellipse at 50% 62%, rgba(12,78,184,.18), rgba(12,78,184,0) 68%); }
+.chat-stage[hidden]{ display:none; }
+.chat-stage canvas{ display:block; width:100%; height:100%; cursor:grab; touch-action:pan-y; }
+.chat-stage canvas.is-grabbing{ cursor:grabbing; }
+.chat-stage-hint{ position:absolute; left:12px; bottom:8px; font:500 11px var(--font-display); color:var(--text-muted); pointer-events:none; transition:opacity .4s; }
+.chat-stage-hint.is-gone{ opacity:0; }
+@media (max-height:640px){ .chat-stage{ height:128px; } }

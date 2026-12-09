@@ -1,7 +1,7 @@
 /* Help chat: visible only when signed in. UI text is in English. */
 (function(){
   var el = function(tag, cls, text){ var n = document.createElement(tag); n.className = cls || ""; if(text) n.textContent = text; return n; };
-  var history = [], busy = false;
+  var history = [], busy = false, ctl = null;
   /* Avatar "copiloto" animado. Estados (data-mood): idle, thinking, happy, wink, reading, spin.
      Los trazos viven en el CSS (chat.css); aqui solo se cambia el estado. */
   var SVGNS = "http://www.w3.org/2000/svg";
@@ -33,6 +33,7 @@
   function mood(a, m, ms){
     if(!a) return;
     clearTimeout(a._t); a.setAttribute("data-mood", m);
+    if(a === headAv && ctl) ctl.setMood(m);
     ["--ex", "--ey", "--tilt"].forEach(function(v){ a.style.removeProperty(v); });
     if(ms) a._t = setTimeout(function(){ if(a.getAttribute("data-mood") === m) mood(a, "idle"); }, ms);
   }
@@ -69,13 +70,27 @@
   box.append(head, log, chips, form, el("p", "chat-note", "AI answers may be wrong. Please don't share personal information."));
   document.getElementById("main").after(fab, box);
 
+  /* Personaje 3D: se descarga solo al abrir el chat (three.js ligero + copilot3d.js) y solo si el equipo lo permite. */
+  var stage = el("div", "chat-stage"); stage.hidden = true;
+  function loadScript(src){ return new Promise(function(ok, bad){ var n = document.createElement("script"); n.src = src; n.onload = ok; n.onerror = bad; document.head.appendChild(n); }); }
+  function load3d(){
+    if(load3d.p || calm.matches) return;
+    load3d.p = loadScript("js/vendor/three-lite.min.js").then(function(){ return loadScript("js/app/copilot3d.js"); }).then(function(){
+      ctl = window.UTNCopilot3D && window.UTNCopilot3D.mount(stage, function(){ stage.hidden = true; ctl = null; });
+      if(ctl){ stage.hidden = false; ctl.setActive(!box.hidden); }
+    }).catch(function(){ stage.hidden = true; });
+  }
   function say(cls, text){
     var m = el("p", "chat-msg " + cls, text), row = m;
     if(cls === "bot"){ row = el("div", "chat-row"); m._av = avatar(); row.append(m._av, m); }
     log.appendChild(row); log.scrollTop = log.scrollHeight; return m;
   }
-  function reset(){ history = []; log.textContent = ""; chips.hidden = false; say("bot", "Hi! Ask me about the app or about English. You can write in English or Spanish."); }
-  function toggle(open){ box.hidden = !open; if(open){ clearTimeout(nudgeT); mood(headAv, "wink", 900); input.focus(); } else fab.focus(); }
+  function reset(){ history = []; log.textContent = ""; log.appendChild(stage); chips.hidden = false; say("bot", "Hi! Ask me about the app or about English. You can write in English or Spanish."); }
+  function toggle(open){
+    box.hidden = !open;
+    if(open){ clearTimeout(nudgeT); load3d(); mood(headAv, "wink", 900); if(ctl){ ctl.setActive(true); ctl.react("wave"); } input.focus(); }
+    else { if(ctl) ctl.setActive(false); fab.focus(); }
+  }
 
   async function ask(text){
     text = text.trim();
@@ -107,6 +122,7 @@
   function look(){
     if(headAv.getAttribute("data-mood") !== "reading") return;
     headAv.style.setProperty("--ex", (Math.min(input.value.length, 28) / 28 * 3 - 1.5).toFixed(2)); headAv.style.setProperty("--ey", "1.5");
+    if(ctl) ctl.reading(Math.min(input.value.length, 28) / 28);
   }
   input.addEventListener("focus", function(){ if(headAv.getAttribute("data-mood") === "idle"){ mood(headAv, "reading"); look(); } });
   input.addEventListener("input", function(){ if(headAv.getAttribute("data-mood") === "idle") mood(headAv, "reading"); look(); });
@@ -119,5 +135,5 @@
   close.onclick = function(){ toggle(false); };
   box.addEventListener("keydown", function(e){ if(e.key === "Escape") toggle(false); });
   form.onsubmit = function(e){ e.preventDefault(); ask(input.value); };
-  auth.onAuthStateChanged(function(user){ fab.hidden = !user; box.hidden = true; reset(); clearTimeout(nudgeT); nudges = 0; if(user) nudgeT = setTimeout(nudge, 7000); });
+  auth.onAuthStateChanged(function(user){ fab.hidden = !user; box.hidden = true; if(ctl) ctl.setActive(false); reset(); clearTimeout(nudgeT); nudges = 0; if(user) nudgeT = setTimeout(nudge, 7000); });
 })();
