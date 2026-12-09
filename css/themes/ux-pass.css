@@ -26,3 +26,33 @@ a, button, .group-tab, .gate-card, .feature-card, [role="button"]{ touch-action:
   .group-tabbar[data-group] .group-tab{ flex: 0 0 auto; white-space: nowrap; scroll-snap-align: center; min-height: 40px; }
   body.hdr-hidden .group-tabbar[data-group]{ top: calc(env(safe-area-inset-top, 0px) + 8px); }
 }
+
+/* ---------- Leccion: avance del nivel y del quiz ---------- */
+.level-progress{ display:flex; flex-direction:column; gap:6px; margin-top:14px; max-width: 420px; }
+.level-progress-track{ height:8px; border-radius:99px; background: var(--border); overflow:hidden; }
+.level-progress-track i{ display:block; height:100%; border-radius:99px; background: linear-gradient(90deg, var(--blue), var(--green)); transition: width .5s cubic-bezier(.2,.7,.2,1); }
+.level-progress-label{ font-size:12.5px; color: var(--text-secondary); font-weight:600; }
+
+.quiz-progress{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+.quiz-progress-segs{ flex:1; display:flex; gap:5px; }
+.quiz-progress-segs i{ flex:1; height:6px; border-radius:99px; background: var(--border); transition: background .25s ease; }
+.quiz-progress-segs i.ok{ background: var(--green); }
+.quiz-progress-segs i.bad{ background: var(--red); }
+.quiz-progress-label{ font-size:12px; font-weight:600; color: var(--text-secondary); white-space:nowrap; }
+
+.quiz-result{ scroll-margin-bottom: 96px; }
+.quiz-result:not([hidden]){ animation: quizPop .35s cubic-bezier(.2,.7,.2,1) both; }
+.quiz-retry{
+  display:inline-block; margin-top:10px; padding:9px 18px; border-radius:999px; cursor:pointer;
+  background: transparent; border:1px solid var(--border); color: var(--text-secondary);
+  font-family: var(--font-display); font-weight:600; font-size:13.5px;
+}
+.quiz-retry:hover{ border-color: var(--blue); color: var(--blue); }
+.quiz-retry[hidden]{ display:none; }
+.quiz-q .fill-feedback{ margin-top:8px; font-weight:600; }
+
+@media (max-width: 620px){
+  .quiz-option, .match-item{ min-height: 48px; }
+}
+@keyframes quizPop{ from{ opacity:0; transform: translateY(10px); } to{ opacity:1; transform:none; } }
+@media (prefers-reduced-motion: reduce){ .quiz-result:not([hidden]){ animation:none; } }

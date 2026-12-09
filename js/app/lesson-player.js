@@ -48,7 +48,29 @@
     document.getElementById("player-caption").textContent = "Press play to see the live transcript.";
     stopPlayer();
     renderLessonTabs(levelIdx, lessonIdx);
+    renderLevelProgress(levelIdx);
     renderQuiz(levelIdx, lessonIdx, lesson);
+  }
+
+  /* Barra de avance del nivel: cuantas lecciones llevas de las que tiene este nivel */
+  function renderLevelProgress(levelIdx) {
+    var lvl = LEVELS[levelIdx];
+    var total = LESSONS[lvl.code].length;
+    var done = LESSONS[lvl.code].filter(function (_, i) {
+      return state.completedLessons.indexOf(lessonId(lvl.code, i)) !== -1;
+    }).length;
+    var box = document.getElementById("lesson-level-progress");
+    if (!box) {
+      box = document.createElement("div");
+      box.id = "lesson-level-progress";
+      box.className = "level-progress";
+      var anchor = document.getElementById("leccion-desc");
+      anchor.parentNode.insertBefore(box, anchor.nextSibling);
+    }
+    box.innerHTML =
+      '<div class="level-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + done + '">' +
+        '<i style="width:' + Math.round((done / total) * 100) + '%"></i></div>' +
+      '<span class="level-progress-label">Level ' + lvl.code + ': ' + done + ' of ' + total + ' lessons completed</span>';
   }
 
   var playBtn = document.getElementById("player-play");
@@ -95,13 +117,55 @@
     resultBox.hidden = true;
     body.innerHTML = "";
     var answered = new Array(lesson.quiz.length).fill(false);
+    var results = new Array(lesson.quiz.length).fill(null);
     var correctCount = 0;
 
+    /* Progreso del quiz: un segmento por pregunta (verde = bien, rojo = mal) */
+    var progEl = document.getElementById("quiz-progress");
+    if (!progEl) {
+      progEl = document.createElement("div");
+      progEl.id = "quiz-progress";
+      progEl.className = "quiz-progress";
+      body.parentNode.insertBefore(progEl, body);
+    }
+    progEl.innerHTML = '<div class="quiz-progress-segs" aria-hidden="true">' +
+      lesson.quiz.map(function () { return "<i></i>"; }).join("") + '</div>' +
+      '<span class="quiz-progress-label" role="status" aria-live="polite"></span>';
+    function updateQuizProgress() {
+      var n = answered.filter(Boolean).length;
+      progEl.querySelector(".quiz-progress-label").textContent =
+        n === lesson.quiz.length ? "All answered" : n + " of " + lesson.quiz.length + " answered";
+      progEl.querySelectorAll(".quiz-progress-segs i").forEach(function (seg, i) {
+        seg.className = results[i] === null ? "" : (results[i] ? "ok" : "bad");
+      });
+    }
+    updateQuizProgress();
+
     function checkAllAnswered() {
+      updateQuizProgress();
       if (answered.every(Boolean)) {
-        var scoreText = "You got " + correctCount + " out of " + lesson.quiz.length + " correct.";
+        var total = lesson.quiz.length;
+        var tip = correctCount === total ? "Perfect score!"
+          : (correctCount >= total / 2 ? "Nice work." : "Keep going: you can retry the quiz before you continue.");
+        var scoreText = "You got " + correctCount + " out of " + total + " correct. " + tip;
         document.getElementById("quiz-score-text").textContent = scoreText;
         resultBox.hidden = false;
+
+        var retry = document.getElementById("quiz-retry-btn");
+        if (!retry) {
+          retry = document.createElement("button");
+          retry.type = "button";
+          retry.id = "quiz-retry-btn";
+          retry.className = "quiz-retry";
+          retry.textContent = "Retry quiz";
+          resultBox.appendChild(retry);
+        }
+        retry.hidden = correctCount === total;
+        retry.onclick = function () { renderLesson(levelIdx, lessonIdx); window.scrollTo({ top: 0, behavior: "auto" }); };
+
+        /* Lleva el boton de continuar a la vista: antes quedaba abajo y habia que buscarlo */
+        var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        setTimeout(function () { resultBox.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" }); }, 120);
       }
     }
 
@@ -125,6 +189,7 @@
           var val = input.value.trim().toLowerCase();
           var ok = q.answer.some(function (a) { return a.toLowerCase() === val; });
           answered[qi] = true;
+          results[qi] = ok;
           input.disabled = true;
           qEl.querySelector(".fill-check").disabled = true;
           var fb = qEl.querySelector(".fill-feedback");
@@ -186,6 +251,7 @@
                 selectedLeft = null;
                 if (matchedCount === q.pairs.length && !answered[qi]) {
                   answered[qi] = true;
+                  results[qi] = true;
                   correctCount++;
                   checkAllAnswered();
                 }
@@ -227,6 +293,12 @@
           g.disabled = true;
         });
         if (oi === q.correct) correctCount++;
+        results[qi] = oi === q.correct;
+        /* Mensaje inmediato (igual que en las preguntas de completar) */
+        var fbEl = document.createElement("p");
+        fbEl.className = "fill-feedback " + (oi === q.correct ? "ok" : "bad");
+        fbEl.textContent = oi === q.correct ? "Correct!" : "Correct answer: " + q.options[q.correct];
+        group[0].parentNode.parentNode.appendChild(fbEl);
         checkAllAnswered();
       });
     });
