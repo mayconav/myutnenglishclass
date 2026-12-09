@@ -72,20 +72,42 @@
 
   /* Personaje 3D: se descarga solo al abrir el chat (three.js ligero + copilot3d.js) y solo si el equipo lo permite. */
   var stage = el("div", "chat-stage"); stage.hidden = true;
+  box.insertBefore(stage, log); /* fijo entre el encabezado y los mensajes: ya no se va con el scroll */
+  var small = window.matchMedia ? matchMedia("(max-width:620px)") : { matches: false }, started = false;
+  /* Compacto (cabeza en primer plano) en cuanto hay conversacion, o en celular mientras escribes con el teclado abierto. */
+  function fit(){
+    var c = started || (small.matches && document.activeElement === input);
+    stage.classList.toggle("is-compact", c); if(ctl) ctl.setCompact(c);
+  }
   function loadScript(src){ return new Promise(function(ok, bad){ var n = document.createElement("script"); n.src = src; n.onload = ok; n.onerror = bad; document.head.appendChild(n); }); }
   function load3d(){
     if(load3d.p || calm.matches) return;
     load3d.p = loadScript("js/vendor/three-lite.min.js").then(function(){ return loadScript("js/app/copilot3d.js"); }).then(function(){
       ctl = window.UTNCopilot3D && window.UTNCopilot3D.mount(stage, function(){ stage.hidden = true; ctl = null; });
-      if(ctl){ stage.hidden = false; ctl.setActive(!box.hidden); }
+      if(ctl){ stage.hidden = false; ctl.setActive(!box.hidden); fit(); }
     }).catch(function(){ stage.hidden = true; });
   }
   function say(cls, text){
     var m = el("p", "chat-msg " + cls, text), row = m;
     if(cls === "bot"){ row = el("div", "chat-row"); m._av = avatar(); row.append(m._av, m); }
-    log.appendChild(row); log.scrollTop = log.scrollHeight; return m;
+    log.appendChild(row); log.scrollTop = log.scrollHeight;
+    if(ctl && started) ctl.glance(cls === "me" ? 0.9 : -0.9, 0.55, 1500); /* tu mensaje a la derecha, el de el a la izquierda */
+    return m;
   }
-  function reset(){ history = []; log.textContent = ""; log.appendChild(stage); chips.hidden = false; say("bot", "Hi! Ask me about the app or about English. You can write in English or Spanish."); }
+  /* Escribe la respuesta poco a poco mientras el personaje "habla". Devuelve la duracion en ms. */
+  function typeOut(node, text, done){
+    if(calm.matches || !text){ node.textContent = text; if(done) done(); return 0; }
+    var total = Math.min(4200, Math.max(700, text.length * 22)), t0 = performance.now();
+    node.textContent = "";
+    (function step(now){
+      var p = Math.min(1, (now - t0) / total);
+      node.textContent = text.slice(0, Math.ceil(text.length * p));
+      if(log.scrollHeight - log.scrollTop - log.clientHeight < 90) log.scrollTop = log.scrollHeight; /* no te quita el scroll si subiste a leer */
+      if(p < 1 && node.isConnected) requestAnimationFrame(step); else{ node.textContent = text; if(done) done(); }
+    })(t0);
+    return total;
+  }
+  function reset(){ history = []; started = false; log.textContent = ""; chips.hidden = false; fit(); say("bot", "Hi! Ask me about the app or about English. You can write in English or Spanish."); }
   function toggle(open){
     box.hidden = !open;
     if(open){ clearTimeout(nudgeT); load3d(); mood(headAv, "wink", 900); if(ctl){ ctl.setActive(true); ctl.react("wave"); } input.focus(); }
@@ -96,8 +118,10 @@
     text = text.trim();
     if(!text || busy || !auth.currentUser) return;
     busy = send.disabled = true; chips.hidden = true; input.value = "";
+    started = true; fit();
     say("me", text);
-    var wait = say("bot", "Typing…"), uid = auth.currentUser.uid, failed = false;
+    if(ctl) ctl.react("nod"); /* asiente y luego se pone a pensar */
+    var wait = say("bot", "Typing…"), uid = auth.currentUser.uid, failed = false, reply = null;
     [fabAv, headAv, wait._av].forEach(function(a){ mood(a, "thinking"); });
     var messages = history.concat({ role: "user", text: text });
     try{
@@ -105,13 +129,17 @@
       var r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messages: messages.slice(-8) }) });
       var data = await r.json();
       if(!r.ok) throw new Error(data.error);
-      if(auth.currentUser && auth.currentUser.uid === uid){ wait.textContent = data.reply; history = messages.concat({ role: "model", text: data.reply }); }
+      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); }
     }catch(e){
       failed = true;
       wait.textContent = !navigator.onLine ? "You are offline. The assistant needs an internet connection." : (e instanceof SyntaxError || e instanceof TypeError ? "Could not reach the assistant. Please try again." : e.message);
       input.value = text;
     }
     [fabAv, headAv, wait._av].forEach(function(a){ mood(a, failed ? "idle" : "happy", failed ? 0 : 1300); });
+    if(reply !== null){
+      var dur = typeOut(wait, reply, function(){ if(ctl && !box.hidden) ctl.react("happy"); });
+      if(ctl && dur) ctl.talk(dur); /* mueve la boca mientras sale el texto */
+    }
     busy = send.disabled = false; log.scrollTop = log.scrollHeight;
   }
 
@@ -124,9 +152,13 @@
     headAv.style.setProperty("--ex", (Math.min(input.value.length, 28) / 28 * 3 - 1.5).toFixed(2)); headAv.style.setProperty("--ey", "1.5");
     if(ctl) ctl.reading(Math.min(input.value.length, 28) / 28);
   }
-  input.addEventListener("focus", function(){ if(headAv.getAttribute("data-mood") === "idle"){ mood(headAv, "reading"); look(); } });
-  input.addEventListener("input", function(){ if(headAv.getAttribute("data-mood") === "idle") mood(headAv, "reading"); look(); });
-  input.addEventListener("blur", function(){ if(headAv.getAttribute("data-mood") === "reading") mood(headAv, "idle"); });
+  input.addEventListener("focus", function(){ fit(); if(headAv.getAttribute("data-mood") === "idle"){ mood(headAv, "reading"); look(); } });
+  input.addEventListener("input", function(){ if(ctl) ctl.poke(); if(headAv.getAttribute("data-mood") === "idle") mood(headAv, "reading"); look(); });
+  input.addEventListener("blur", function(){ fit(); if(headAv.getAttribute("data-mood") === "reading") mood(headAv, "idle"); });
+  /* Reacciona al scroll de la conversacion: sube o baja la mirada. */
+  var lastTop = 0;
+  log.addEventListener("scroll", function(){ var d = log.scrollTop - lastTop; lastTop = log.scrollTop; if(ctl && Math.abs(d) > 2) ctl.scroll(d); }, { passive: true });
+  if(small.addEventListener) small.addEventListener("change", fit);
   var tricks = ["wink", "happy", "spin"], trick = 0;
   headAv.addEventListener("click", function(){ mood(headAv, tricks[trick++ % tricks.length], 900); });
   var nudgeT, nudges = 0;
