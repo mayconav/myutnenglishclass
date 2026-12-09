@@ -204,3 +204,6 @@ body::before{
   .skill-card, .gate-card, .summary-card, .path-band, .exercise-card{ transition: none; }
   .skill-card:hover, .gate-card:hover, .summary-card:hover, .path-band:hover, .exercise-card:hover{ transform: none; }
 }
+
+/* ---------- 7. Sin saltos de diseno (CLS) ---------- */
+main#main{ min-height: 100vh; min-height: 100svh; }
