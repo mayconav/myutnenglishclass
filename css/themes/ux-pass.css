@@ -58,7 +58,8 @@ a, button, .group-tab, .gate-card, .feature-card, [role="button"]{ touch-action:
 @media (prefers-reduced-motion: reduce){ .quiz-result:not([hidden]){ animation:none; } }
 
 /* ---------- Transiciones entre secciones: entran segun la direccion de navegacion ---------- */
-main{ overflow-x: clip; }
+/* El recorte va en body y no en main: main mide 1100px y cortaba el hero a todo lo ancho de la portada */
+body{ overflow-x: clip; }
 @media (prefers-reduced-motion: no-preference){
   .view[data-dir="fwd"]{ animation: viewInFwd .32s cubic-bezier(.2,.7,.2,1) backwards; }
   .view[data-dir="back"]{ animation: viewInBack .32s cubic-bezier(.2,.7,.2,1) backwards; }
