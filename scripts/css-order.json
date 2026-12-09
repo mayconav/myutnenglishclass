@@ -37,6 +37,7 @@
   "css/components/motivation.css",
   "css/components/bottom-nav.css",
   "css/components/install-banner.css",
+  "css/components/chat.css",
   "css/base/focus.css",
   "css/base/responsive.css",
   "css/themes/dark.css",

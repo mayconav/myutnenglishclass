@@ -1,0 +1,44 @@
+// Chatbot de ayuda. La clave vive en Vercel (GEMINI_API_KEY), nunca en el navegador.
+const FIREBASE_KEY = "AIzaSyBDzm1oEEnfkUYGdpnrtqq7MN96ROad_jU"; // clave web pública (js/firebase-config.js)
+const MODEL = "gemini-3.5-flash-lite";
+const SYSTEM = `Eres el asistente de ayuda de MyUTNEnglishClass, la app de inglés de la Universidad Tecnológica de Nezahualcóyotl.
+Respondes dudas sobre el uso de la app y sobre inglés. Responde en español (o en inglés si el alumno lo pide), breve, en texto plano sin Markdown, con ejemplos en inglés cuando ayuden.
+La app tiene: Home (siguiente lección, racha, XP, rango, meta diaria de 3 actividades que da +10 XP), Learn (lecciones por niveles A1 a C2), Games (bingo en vivo que controla el profesor, crucigrama, sopa de letras, memorama), Progress (avance, insignias, certificado, ranking del grupo) y Grammar (temas y quizzes). El profesor asigna el grupo; el alumno no puede cambiarlo.
+Si no sabes algo de la app, o es sobre calificaciones, grupo o cuenta, dilo y sugiere preguntar al profesor. No inventes funciones. Si preguntan algo ajeno a la app o al inglés, redirige con amabilidad. No pidas datos personales. No resuelvas exámenes: explica para que el alumno aprenda.`;
+
+module.exports = async (req, res) => {
+  const fail = (code, error) => res.status(code).json({ error });
+  if (req.method !== "POST") return fail(405, "Método no permitido.");
+  if (!process.env.GEMINI_API_KEY) return fail(500, "El asistente aún no está configurado.");
+  try {
+    const idToken = String(req.headers.authorization || "").replace(/^Bearer /, "");
+    if (!idToken) return fail(401, "Inicia sesión para usar la ayuda.");
+    const auth = await fetch("https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + FIREBASE_KEY, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Referer: "https://myutnenglishclass.vercel.app/" },
+      body: JSON.stringify({ idToken })
+    });
+    if (!auth.ok) return fail(401, "Tu sesión venció. Vuelve a iniciar sesión.");
+
+    const list = Array.isArray(req.body && req.body.messages) ? req.body.messages.slice(-8) : [];
+    const contents = list.map((m) => ({
+      role: m.role === "model" ? "model" : "user",
+      parts: [{ text: String(m.text || "").slice(0, m.role === "model" ? 2000 : 500) }]
+    }));
+    if (!contents.length || !contents[contents.length - 1].parts[0].text.trim()) return fail(400, "Escribe tu duda.");
+
+    const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+      body: JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { maxOutputTokens: 1200 } })
+    });
+    if (ai.status === 429) return fail(429, "Hay muchas consultas en este momento. Intenta en un minuto.");
+    if (!ai.ok) { console.error("Gemini", ai.status, await ai.text()); return fail(502, "El asistente no pudo responder. Intenta de nuevo."); }
+    const data = await ai.json();
+    const reply = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
+    return res.status(200).json({ reply: reply || "No pude responder eso. Intenta preguntarlo de otra forma." });
+  } catch (e) {
+    console.error(e);
+    return fail(500, "Algo falló. Intenta de nuevo.");
+  }
+};
