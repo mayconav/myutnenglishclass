@@ -23,13 +23,30 @@
     return null;
   }
 
-  function goto(name) {
+  function goto(name, opts) {
+    opts = opts || {};
     /* If navigating to a group (click on "Learn"/"Grammar" in the navbar),
        resolve to the last visited tab within that group. */
     /* "Grammar" (grupo recursos) SIEMPRE abre en Grammar; Support Material se elige con su pestana. */
     var target = name === "recursos" ? "gramatica" : (GROUPS[name] ? (lastGroupView[name] || GROUPS[name][0]) : name);
     var activeGroup = groupOf(target);
     if (activeGroup) lastGroupView[activeGroup] = target;
+
+    /* Historial: cada seccion queda en el historial para que el boton "atras" del celular
+       (y el gesto de volver) regrese a la seccion anterior en vez de salir de la app. */
+    try {
+      var prev = history.state && history.state.v;
+      if (opts.replace || prev == null) {
+        history.replaceState({ v: target }, "", "#" + target);
+      } else if (!opts.fromHistory) {
+        if (prev === target) {
+          history.replaceState({ v: target }, "", "#" + target);
+        } else {
+          history.replaceState({ v: prev, y: window.scrollY }, "", "#" + prev); // recuerda el scroll de la pantalla que se deja
+          history.pushState({ v: target }, "", "#" + target);
+        }
+      }
+    } catch (e) {}
 
     views.forEach(function (v) { v.hidden = v.dataset.view !== target; });
 
@@ -67,7 +84,18 @@
     if (target === "memorama" && typeof initMemoryView === "function") initMemoryView();
     if (target === "repaso" && typeof initVerbReviewView === "function") initVerbReviewView();
     if (target === "gramatica") closeGrammarPanel();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (opts.fromHistory) {
+      var y = opts.y || 0;
+      requestAnimationFrame(function () { window.scrollTo({ top: y, behavior: "auto" }); });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    /* La pestana activa del grupo se centra en la tira desplazable (celular) */
+    var activeTab = document.querySelector(".group-tabbar[data-group]:not([hidden]) .group-tab.active");
+    if (activeTab && activeTab.scrollIntoView) {
+      try { activeTab.scrollIntoView({ block: "nearest", inline: "center", behavior: opts.fromHistory ? "auto" : "smooth" }); } catch (e) {}
+    }
+    document.body.classList.remove("hdr-hidden");
     var nav = document.getElementById("main-nav");
     nav.classList.remove("open");
     document.getElementById("nav-toggle").setAttribute("aria-expanded", "false");
@@ -117,3 +145,39 @@
     navToggle.setAttribute("aria-expanded", open ? "true" : "false");
   });
 
+
+
+  /* Boton "atras" del celular / gesto de volver: regresa a la seccion anterior */
+  window.addEventListener("popstate", function (e) {
+    var v = (e.state && e.state.v) || (location.hash || "").replace("#", "");
+    var ok = v && (document.querySelector('.view[data-view="' + v + '"]') || GROUPS[v]);
+    if (!ok) return;
+    goto(v, { fromHistory: true, y: e.state && e.state.y });
+  });
+
+  /* Cabecera inteligente (celular): se esconde al bajar y reaparece al subir.
+     Tambien publica su altura (--hdr-h) para que las pestanas se queden pegadas debajo. */
+  (function smartHeader() {
+    var hdr = document.getElementById("app-header");
+    if (!hdr) return;
+    function setH() { document.documentElement.style.setProperty("--hdr-h", hdr.offsetHeight + "px"); }
+    setH();
+    if (window.ResizeObserver) new ResizeObserver(setH).observe(hdr); else window.addEventListener("resize", setH);
+    var mq = window.matchMedia("(max-width: 620px)");
+    var lastY = window.scrollY, ticking = false;
+    window.addEventListener("scroll", function () {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(function () {
+        var y = window.scrollY, dy = y - lastY;
+        if (!mq.matches || y < 140 || hdr.contains(document.activeElement)) {
+          document.body.classList.remove("hdr-hidden");
+        } else if (dy > 8) {
+          document.body.classList.add("hdr-hidden");
+        } else if (dy < -8) {
+          document.body.classList.remove("hdr-hidden");
+        }
+        lastY = y; ticking = false;
+      });
+    }, { passive: true });
+  })();

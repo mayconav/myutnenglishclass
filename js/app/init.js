@@ -8,5 +8,5 @@
   (function initialView() {
     var hash = (location.hash || "").replace("#", "");
     var valid = hash && (document.querySelector('.view[data-view="' + hash + '"]') || GROUPS[hash]);
-    goto(valid ? hash : "inicio");
+    goto(valid ? hash : "inicio", { replace: true });
   })();

@@ -1,0 +1,28 @@
+/* ---------- UX: navegacion y respuesta al tacto ---------- */
+html{ overscroll-behavior-y: contain; scroll-padding-top: calc(var(--hdr-h, 0px) + 64px); }
+a, button, .group-tab, .gate-card, .feature-card, [role="button"]{ touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+/* Respuesta inmediata al toque: el control "se hunde" un poco */
+@media (prefers-reduced-motion: no-preference){
+  .btn, .group-tab, .icon-btn, .gate-card, .feature-card, .bottom-nav a{ transition: transform .12s ease, background .2s ease, color .2s ease, box-shadow .2s ease; }
+  .btn:active, .group-tab:active, .icon-btn:active, .gate-card:active, .feature-card:active{ transform: scale(.97); }
+}
+
+@media (max-width: 620px){
+  /* Cabecera: sube y baja con el desplazamiento para dar mas espacio al contenido */
+  .site-header{ transition: transform .28s cubic-bezier(.2,.7,.2,1); will-change: transform; }
+  body.hdr-hidden .site-header{ transform: translateY(-100%); }
+  @media (prefers-reduced-motion: reduce){ .site-header{ transition: none; } }
+
+  /* Pestanas del grupo: una sola tira desplazable, pegada debajo de la cabecera */
+  .group-tabbar[data-group]{
+    position: sticky; z-index: 90; top: calc(var(--hdr-h, 0px) + 8px);
+    flex-wrap: nowrap; overflow-x: auto; overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity; scrollbar-width: none;
+    border-radius: 999px; box-shadow: 0 8px 20px -10px rgba(10,20,40,.35);
+    transition: top .28s cubic-bezier(.2,.7,.2,1);
+  }
+  .group-tabbar[data-group]::-webkit-scrollbar{ display: none; }
+  .group-tabbar[data-group] .group-tab{ flex: 0 0 auto; white-space: nowrap; scroll-snap-align: center; min-height: 40px; }
+  body.hdr-hidden .group-tabbar[data-group]{ top: calc(env(safe-area-inset-top, 0px) + 8px); }
+}

@@ -530,6 +530,8 @@
     if (sectionHead) sectionHead.hidden = true;
     var panel = document.getElementById("grammar-panel");
     panel.hidden = false;
+    /* Un tema abierto cuenta como "pantalla": el boton atras lo cierra y vuelve a la lista */
+    try { if (!(history.state && history.state.gp)) history.pushState({ v: "gramatica", gp: 1 }, "", "#gramatica"); } catch (e) {}
     var inner = document.getElementById("grammar-panel-inner");
     var html = "";
     if (topic.definition) {
@@ -581,7 +583,9 @@
     var sectionHead = document.getElementById("grammar-section-head");
     if (sectionHead) sectionHead.hidden = false;
   }
-  document.getElementById("grammar-back").addEventListener("click", closeGrammarPanel);
+  document.getElementById("grammar-back").addEventListener("click", function () {
+    if (history.state && history.state.gp) history.back(); else closeGrammarPanel();
+  });
 
   document.querySelectorAll(".grammar-topic").forEach(function (span) {
     var slug = span.dataset.topic;

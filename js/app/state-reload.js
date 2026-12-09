@@ -11,7 +11,7 @@
     updateBoardingPass();
     updateProfileUI();
     var currentView = document.querySelector(".view:not([hidden])");
-    goto(currentView ? currentView.dataset.view : "inicio");
+    goto(currentView ? currentView.dataset.view : "inicio", { replace: true });
     /* Avisa a los modulos de motivacion (ranking, recordatorios, repaso) que el alumno cambio */
     try { window.dispatchEvent(new Event("utn:state-reloaded")); } catch (e) {}
   }
