@@ -207,3 +207,18 @@ body::before{
 
 /* ---------- 7. Sin saltos de diseno (CLS) ---------- */
 main#main{ min-height: 100vh; min-height: 100svh; }
+
+/* ---------- 8. Aviso "Instalar app": tarjeta flotante de cristal ---------- */
+.install-banner:not([hidden]){
+  position: fixed; z-index: 96; left: 10px; right: 10px;
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  max-width: 520px; margin: 0 auto; padding: 10px 12px;
+  background: var(--ng-glass-strong); color: var(--text-primary);
+  border: 1px solid var(--ng-edge); border-radius: 18px;
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: var(--ng-shine), 0 18px 36px -12px rgba(6,27,69,.5);
+  animation: ibIn .35s cubic-bezier(.2,.7,.2,1) both;
+}
+.install-banner .ib-btn{ border-radius: var(--ng-r-ctl); background: linear-gradient(180deg, var(--u-gold-soft), var(--u-gold)); color: var(--u-navy-deep); }
+@keyframes ibIn{ from{ opacity: 0; transform: translateY(12px); } to{ opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce){ .install-banner:not([hidden]){ animation: none; } }
