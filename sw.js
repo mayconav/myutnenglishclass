@@ -8,7 +8,7 @@
    - Firestore y el resto de dominios externos no se tocan. */
 
 /* BUILD:START (generado por scripts/build.js; no editar a mano) */
-const CACHE = 'myutn-7c54e52d';
+const CACHE = 'myutn-39711992';
 const CORE = [
   "/",
   "/index.html",
@@ -53,26 +53,33 @@ const EXTRA = [
   "/js/data/grammar-auxiliary-verbs-content.js",
   "/js/data/grammar-be-going-to-content.js",
   "/js/data/grammar-common-mistakes-content.js",
+  "/js/data/grammar-conditionals-content.js",
   "/js/data/grammar-content.js",
   "/js/data/grammar-future-continuous-content.js",
   "/js/data/grammar-future-perfect-content.js",
   "/js/data/grammar-future-perfect-continuous-content.js",
   "/js/data/grammar-future-will-content.js",
+  "/js/data/grammar-gerund-infinitive-content.js",
   "/js/data/grammar-gerunds-content.js",
   "/js/data/grammar-infinitives-content.js",
   "/js/data/grammar-interjections-content.js",
   "/js/data/grammar-main-verbs-content.js",
   "/js/data/grammar-modals-content.js",
   "/js/data/grammar-participles-content.js",
+  "/js/data/grammar-passive-voice-content.js",
   "/js/data/grammar-past-continuous-content.js",
   "/js/data/grammar-past-perfect-content.js",
   "/js/data/grammar-past-perfect-continuous-content.js",
   "/js/data/grammar-past-simple-content.js",
+  "/js/data/grammar-phrasal-verbs-content.js",
   "/js/data/grammar-prepositions-content.js",
   "/js/data/grammar-present-continuous-content.js",
   "/js/data/grammar-present-perfect-content.js",
   "/js/data/grammar-present-perfect-continuous-content.js",
   "/js/data/grammar-present-simple-content.js",
+  "/js/data/grammar-reported-speech-content.js",
+  "/js/data/grammar-sentence-elements-content.js",
+  "/js/data/grammar-sentence-structure-content.js",
   "/js/data/grammar-verbs-content.js",
   "/js/data/levels-lessons.js",
   "/js/data/skills-content.js",

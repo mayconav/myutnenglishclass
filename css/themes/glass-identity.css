@@ -1,0 +1,206 @@
+/* ==========================================================================
+   NAVY GLASS — capa de unificacion (la ultima de la cascada)
+   Reconcilia glass-theme.css (cristal translucido) con utn-identity.css
+   (institucional: navy + dorado + Fraunces). Regla de uso:
+
+   · CRISTAL  → lo que flota: header, barra inferior, modales, reproductor,
+                chips, pestanas, tarjetas de portada y de juegos.
+   · SOLIDO   → lo que se lee: lecciones de gramatica, material, tablas.
+   · FORMAS   → un solo lenguaje: controles 12px, tarjetas 20px (sin pildoras
+                ni 6px sueltos). Bingo incluido.
+   · LUZ      → borde claro + reflejo superior + dorado como acento premium.
+
+   Para ajustar la intensidad cambia SOLO los tokens --ng-* de abajo.
+   ========================================================================== */
+
+:root{
+  --ng-r-ctl: 12px;
+  --ng-r-card: 20px;
+  --ng-blur: 18px;
+  --ng-glass: rgba(255,255,255,.66);
+  --ng-glass-strong: rgba(255,255,255,.86);
+  --ng-glass-solid: rgba(255,255,255,.95);
+  --ng-edge: rgba(255,255,255,.75);
+  --ng-line: rgba(10,42,102,.12);
+  --ng-shine: inset 0 1px 0 rgba(255,255,255,.85), inset 0 -1px 0 rgba(10,42,102,.05);
+  --ng-shadow: 0 1px 2px rgba(10,42,102,.06), 0 18px 40px -18px rgba(10,42,102,.32);
+  --ng-shadow-hover: 0 1px 2px rgba(10,42,102,.08), 0 26px 48px -18px rgba(10,42,102,.42);
+  --ng-nav-glass: linear-gradient(180deg, rgba(10,42,102,.80), rgba(6,27,69,.86));
+}
+:root[data-theme="dark"]{
+  --ng-glass: rgba(20,32,62,.62);
+  --ng-glass-strong: rgba(14,24,50,.82);
+  --ng-glass-solid: rgba(14,24,50,.94);
+  --ng-edge: rgba(255,255,255,.14);
+  --ng-line: rgba(255,255,255,.12);
+  --ng-shine: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -1px 0 rgba(0,0,0,.25);
+  --ng-shadow: 0 1px 2px rgba(0,0,0,.4), 0 20px 44px -18px rgba(0,0,0,.7);
+  --ng-shadow-hover: 0 1px 2px rgba(0,0,0,.45), 0 28px 52px -18px rgba(0,0,0,.8);
+  --ng-nav-glass: linear-gradient(180deg, rgba(8,20,50,.82), rgba(5,15,38,.88));
+}
+
+/* ---------- 1. Fondo con profundidad: navy + dorado (el cristal necesita algo que desenfocar) ---------- */
+body{ position: relative; background: var(--bg); }
+body::before{
+  display: block; content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 32% at 8% 4%,   rgba(10,42,102,.30),  transparent 70%),
+    radial-gradient(30% 26% at 94% 10%, rgba(232,185,58,.26), transparent 70%),
+    radial-gradient(38% 30% at 80% 94%, rgba(59,116,214,.26), transparent 70%),
+    radial-gradient(28% 24% at 6% 90%,  rgba(232,185,58,.16), transparent 70%);
+  filter: blur(70px);
+  animation: glassDrift 32s ease-in-out infinite alternate;
+}
+:root[data-theme="dark"] body::before{
+  background:
+    radial-gradient(40% 32% at 8% 4%,   rgba(59,116,214,.34), transparent 70%),
+    radial-gradient(30% 26% at 94% 10%, rgba(232,185,58,.18), transparent 70%),
+    radial-gradient(38% 30% at 80% 94%, rgba(10,42,102,.55),  transparent 70%),
+    radial-gradient(28% 24% at 6% 90%,  rgba(232,185,58,.10), transparent 70%);
+}
+@media (prefers-reduced-motion: reduce){ body::before{ animation: none; } }
+
+/* ---------- 2. Superficies que flotan ---------- */
+/* Header: navy de cristal con borde de luz; conserva la franja tricolor */
+.site-header, .admin-header{
+  background: var(--ng-nav-glass);
+  backdrop-filter: blur(var(--ng-blur)) saturate(165%);
+  -webkit-backdrop-filter: blur(var(--ng-blur)) saturate(165%);
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.10), 0 12px 28px -16px rgba(6,27,69,.75);
+}
+.main-nav a{ border-radius: var(--ng-r-ctl) var(--ng-r-ctl) 0 0; transition: background .2s, color .2s; }
+.main-nav a.active{ background: linear-gradient(180deg, rgba(255,255,255,.22), rgba(255,255,255,.10)); box-shadow: var(--ng-shine); }
+
+/* Botones de icono, chip de perfil y chips: cristal claro sobre el header */
+.icon-btn, .profile-chip, .student-name-chip{
+  background: rgba(255,255,255,.12);
+  backdrop-filter: blur(12px) saturate(150%); -webkit-backdrop-filter: blur(12px) saturate(150%);
+  border: 1px solid rgba(255,255,255,.26);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22);
+  border-radius: var(--ng-r-ctl);
+}
+.icon-btn:hover, .profile-chip:hover{ background: rgba(255,255,255,.24); }
+
+/* Tarjetas de portada, juegos y progreso: cristal translucido */
+.boarding-pass, .feature-card, .gate-card, .summary-card, .skill-card, .skills-statusbar,
+.admin-stat-card, .exercise-card, .path-band, .deliverables, .certificate-card{
+  background: var(--ng-glass);
+  backdrop-filter: blur(var(--ng-blur)) saturate(150%); -webkit-backdrop-filter: blur(var(--ng-blur)) saturate(150%);
+  border: 1px solid var(--ng-edge);
+  box-shadow: var(--ng-shine), var(--ng-shadow);
+  border-radius: var(--ng-r-card);
+}
+.path-band{ border-top-width: 6px; border-top-color: var(--band); }
+.gates-grid .gate-card{ border-top: 6px solid var(--lv); border-radius: var(--ng-r-card); }
+.gates-grid .gate-card.locked{ background: var(--ng-glass); }
+.boarding-pass{ background: var(--ng-glass-strong); box-shadow: var(--ng-shine), 0 34px 60px -22px rgba(0,0,0,.6); }
+.features{ background: var(--ng-glass-strong); backdrop-filter: blur(var(--ng-blur)) saturate(150%); -webkit-backdrop-filter: blur(var(--ng-blur)) saturate(150%); border-color: var(--ng-edge); box-shadow: var(--ng-shine), 0 24px 44px -26px rgba(6,27,69,.5); border-radius: var(--ng-r-card); }
+.features .feature-card{ background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; box-shadow: none; border: 0; border-radius: 0; }
+
+/* Movimiento: levantar suave al pasar el cursor */
+.skill-card, .gate-card:not(.locked), .summary-card, .path-band, .exercise-card{ transition: transform .25s cubic-bezier(.2,.7,.2,1), box-shadow .25s, border-color .25s; }
+@media (hover: hover){
+  .skill-card:hover, .gate-card:not(.locked):hover, .summary-card:hover, .path-band:hover, .exercise-card:hover{
+    transform: translateY(-4px); box-shadow: var(--ng-shine), var(--ng-shadow-hover);
+  }
+}
+
+/* Modales y portal de acceso: cristal mas denso */
+.modal-overlay, .auth-gate{ background: rgba(6,27,69,.50); backdrop-filter: blur(10px) saturate(130%); -webkit-backdrop-filter: blur(10px) saturate(130%); }
+.modal-card, .auth-card, .congrats-card{
+  background: var(--ng-glass-strong);
+  backdrop-filter: blur(24px) saturate(160%); -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--ng-edge); border-radius: 24px;
+  box-shadow: var(--ng-shine), 0 34px 70px -22px rgba(6,27,69,.6);
+}
+
+/* Reproductor */
+.player-bar{
+  background: var(--ng-glass); border: 1px solid var(--ng-edge); border-radius: var(--ng-r-card);
+  backdrop-filter: blur(var(--ng-blur)) saturate(150%); -webkit-backdrop-filter: blur(var(--ng-blur)) saturate(150%);
+  box-shadow: var(--ng-shine), var(--ng-shadow);
+}
+
+/* ---------- 3. Un solo lenguaje de formas ---------- */
+.btn, .btn-header-auth, .btn-mini, .btn-ghost-light, .modal-input, .fill-input,
+.quiz-option, .match-item, .avatar-option, .lesson-tab{ border-radius: var(--ng-r-ctl); }
+/* Bingo: mismos radios que el resto (conserva su cristal animado) */
+.bingo-start-btn, .bingo-btn, [class^="bingo-"].btn, .bingo-room-btn{ border-radius: var(--ng-r-ctl); }
+
+/* Botones con reflejo de cristal */
+.btn-primary{
+  background: linear-gradient(180deg, var(--blue-light), var(--blue) 55%, var(--blue-dark));
+  border: 1px solid rgba(255,255,255,.22);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 12px 22px -10px rgba(12,78,184,.7);
+}
+.btn-primary:hover{ filter: brightness(1.08); background: linear-gradient(180deg, var(--blue-light), var(--blue) 60%, var(--blue-dark)); }
+.site-header .btn-primary, .hero .btn-primary{
+  background: linear-gradient(180deg, var(--u-gold-soft), var(--u-gold));
+  border-color: rgba(255,255,255,.5); color: var(--u-navy-deep);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 12px 24px -10px rgba(232,185,58,.85);
+}
+.btn-ghost{ backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); background: rgba(255,255,255,.08); }
+.btn-ghost-light, .btn-mini, .quiz-option, .match-item{
+  background: var(--ng-glass); border: 1px solid var(--ng-line);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  box-shadow: var(--ng-shine);
+}
+.quiz-option:hover:not(:disabled), .match-item:hover{ border-color: var(--accent-bright, var(--blue-light)); transform: translateY(-1px); }
+
+/* Pestanas: carril de cristal, pestana activa con reflejo + indicador de seccion */
+.group-tabbar, #admin-tabbar.group-tabbar{
+  display: inline-flex; max-width: 100%; overflow-x: auto; scrollbar-width: none;
+  background: var(--ng-glass-strong); border: 1px solid var(--ng-edge); border-radius: 16px;
+  padding: 5px; gap: 4px; margin-bottom: 32px;
+  backdrop-filter: blur(var(--ng-blur)) saturate(150%); -webkit-backdrop-filter: blur(var(--ng-blur)) saturate(150%);
+  box-shadow: var(--ng-shine), var(--ng-shadow);
+}
+.group-tabbar::-webkit-scrollbar{ display: none; }
+.group-tab{ border-radius: var(--ng-r-ctl); border-bottom: 0; margin-bottom: 0; padding: 10px 18px; white-space: nowrap; transition: background .2s, color .2s, box-shadow .2s; }
+.group-tab:hover:not(.active){ background: rgba(10,42,102,.06); }
+.group-tab.active, body[data-section] .group-tabbar .group-tab.active{
+  background: linear-gradient(180deg, var(--ng-glass-solid), var(--ng-glass-strong));
+  border-bottom: 0;
+  box-shadow: var(--ng-shine), 0 6px 14px -8px rgba(10,42,102,.5), inset 0 -3px 0 var(--accent-bright, var(--u-gold));
+}
+.lesson-tabs{ background: var(--ng-glass); border: 1px solid var(--ng-edge); border-radius: 16px; padding: 5px; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
+
+/* ---------- 4. Lectura: solido por legibilidad (con un toque de borde de luz) ---------- */
+.material-block, .grammar-rule-card, .grammar-template-card, .admin-table-wrap{
+  background: var(--ng-glass-solid);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid var(--ng-line); border-radius: var(--ng-r-card);
+  box-shadow: var(--ng-shine), var(--ng-shadow);
+}
+.material-block{ border-left: 4px solid var(--u-gold); }
+.quiz-card{ background: var(--ng-glass-strong); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--ng-edge); border-radius: var(--ng-r-card); box-shadow: var(--ng-shine), var(--ng-shadow); }
+
+/* ---------- 5. Barra inferior movil: cristal flotante ---------- */
+@media (max-width: 620px){
+  :root{ --ng-blur: 14px; }                      /* menos blur = mejor rendimiento en el APK */
+  .bottom-nav{
+    left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom, 0px));
+    padding: 6px; border: 1px solid var(--ng-edge); border-radius: 22px;
+    background: var(--ng-glass-strong);
+    backdrop-filter: blur(22px) saturate(170%); -webkit-backdrop-filter: blur(22px) saturate(170%);
+    box-shadow: var(--ng-shine), 0 18px 36px -12px rgba(6,27,69,.5);
+  }
+  .bottom-nav a{ border-radius: 16px; }
+  .bottom-nav a.active{ background: linear-gradient(180deg, rgba(232,185,58,.30), rgba(232,185,58,.12)); box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+  main{ padding-bottom: 120px; }
+  .main-nav{ background: var(--u-navy); }
+  .group-tabbar{ display: flex; }
+}
+
+/* ---------- 6. Respaldo y accesibilidad ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  :root{ --ng-glass: rgba(255,255,255,.92); --ng-glass-strong: rgba(255,255,255,.97); }
+  :root[data-theme="dark"]{ --ng-glass: rgba(20,32,62,.94); --ng-glass-strong: rgba(14,24,50,.97); }
+}
+@media (prefers-reduced-transparency: reduce){
+  :root{ --ng-glass: var(--ng-glass-solid); --ng-glass-strong: var(--ng-glass-solid); }
+}
+@media (prefers-reduced-motion: reduce){
+  .skill-card, .gate-card, .summary-card, .path-band, .exercise-card{ transition: none; }
+  .skill-card:hover, .gate-card:hover, .summary-card:hover, .path-band:hover, .exercise-card:hover{ transform: none; }
+}
