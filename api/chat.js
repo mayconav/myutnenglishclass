@@ -1,6 +1,25 @@
 // Chatbot de ayuda. La clave vive en Vercel (GEMINI_API_KEY), nunca en el navegador.
 const FIREBASE_KEY = "AIzaSyBDzm1oEEnfkUYGdpnrtqq7MN96ROad_jU"; // clave web pública (js/firebase-config.js)
 const MODEL = "gemini-3.5-flash-lite";
+const DAILY_LIMIT = 20; // debe coincidir con firestore.rules
+const USAGE = "https://firestore.googleapis.com/v1/projects/myutn-english-class/databases/(default)/documents/chatUsage/";
+
+// Suma 1 al contador del día (hora del centro de México). Las reglas de Firestore impiden reiniciarlo.
+async function countQuestion(uid, idToken) {
+  const day = Math.floor((Date.now() - 6 * 3600000) / 86400000);
+  const headers = { "Content-Type": "application/json", Authorization: "Bearer " + idToken };
+  const read = await fetch(USAGE + uid, { headers });
+  if (!read.ok && read.status !== 404) return "error";
+  const f = read.ok ? (await read.json()).fields : null;
+  const used = f && Number(f.day.integerValue) === day ? Number(f.count.integerValue) : 0;
+  if (used >= DAILY_LIMIT) return "limit";
+  const write = await fetch(USAGE + uid, {
+    method: "PATCH", headers,
+    body: JSON.stringify({ fields: { day: { integerValue: String(day) }, count: { integerValue: String(used + 1) } } })
+  });
+  return write.ok ? "ok" : "error";
+}
+
 const SYSTEM = `Eres el asistente de ayuda de MyUTNEnglishClass, la app de inglés de la Universidad Tecnológica de Nezahualcóyotl.
 Respondes dudas sobre el uso de la app y sobre inglés. Responde en español (o en inglés si el alumno lo pide), breve, en texto plano sin Markdown, con ejemplos en inglés solo en dudas de inglés, revisando que estén bien escritos.
 La app tiene: Home (siguiente lección, racha, XP, rango, meta diaria de 3 actividades que da +10 XP), Learn (lecciones por niveles A1 a C2), Games (bingo en vivo que controla el profesor, crucigrama, sopa de letras, memorama), Progress (avance, insignias, certificado, ranking del grupo) y Grammar (temas y quizzes). El profesor asigna el grupo; el alumno no puede cambiarlo.
@@ -26,6 +45,11 @@ module.exports = async (req, res) => {
       parts: [{ text: String(m.text || "").slice(0, m.role === "model" ? 2000 : 500) }]
     }));
     if (!contents.length || !contents[contents.length - 1].parts[0].text.trim()) return fail(400, "Escribe tu duda.");
+
+    const uid = (await auth.json()).users[0].localId;
+    const usage = await countQuestion(uid, idToken);
+    if (usage === "limit") return fail(429, `Llegaste a tus ${DAILY_LIMIT} preguntas de hoy. Vuelve mañana.`);
+    if (usage !== "ok") return fail(503, "No se pudo registrar tu pregunta. Intenta de nuevo.");
 
     const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: "POST",

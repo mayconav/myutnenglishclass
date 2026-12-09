@@ -44,6 +44,24 @@ service cloud.firestore {
       allow delete: if isTeacher();
     }
 
+    // ============ CHAT DE AYUDA: tope de 20 preguntas por alumno al dia ============
+    // day = numero de dia segun el reloj del servidor (UTC-6). Sin delete: nadie reinicia su contador.
+    match /chatUsage/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create: if signedIn() && request.auth.uid == userId
+                    && request.resource.data.keys().hasOnly(['day', 'count'])
+                    && request.resource.data.day == (request.time.toMillis() - 21600000) / 86400000
+                    && request.resource.data.count == 1;
+      allow update: if signedIn() && request.auth.uid == userId
+                    && request.resource.data.keys().hasOnly(['day', 'count'])
+                    && request.resource.data.day == (request.time.toMillis() - 21600000) / 86400000
+                    && ((request.resource.data.day == resource.data.day
+                          && request.resource.data.count == resource.data.count + 1
+                          && request.resource.data.count <= 20)
+                        || (request.resource.data.day > resource.data.day
+                          && request.resource.data.count == 1));
+    }
+
     // ============ BINGO EN VIVO (controlado por el profesor) ============
     match /bingoSessions/{sessionId} {
 
