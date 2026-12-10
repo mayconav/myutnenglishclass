@@ -97,12 +97,15 @@
     return t.replace(/```[\s\S]*?```/g, " ").replace(/`([^`]*)`/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
       .replace(/[*_#>~]+/g, "").replace(/https?:\/\/\S+/g, " ").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/\s+/g, " ").trim();
   }
-  /* En voz alta solo va el principio de la respuesta (hasta ~300 caracteres, cortado en fin de frase): en un celular modesto genera mas rapido. */
+  /* En voz alta solo va el principio de la respuesta (hasta ~160 caracteres, cortado en fin de frase): en un celular modesto genera mas rapido. */
   function spoken(t){
-    var clean = plain(t); if(clean.length <= 300) return clean;
-    var cut = clean.slice(0, 300), end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
-    return end > 100 ? cut.slice(0, end + 1) : cut;
+    var clean = plain(t); if(clean.length <= 160) return clean;
+    var cut = clean.slice(0, 160), end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+    return end > 50 ? cut.slice(0, end + 1) : cut;
   }
+  /* Si en este equipo una respuesta tardo demasiado en sonar, Skye deja de generar voz para las respuestas (se reactiva al volver a encender la bocina). */
+  function voiceSlow(){ try{ return localStorage.getItem("utn-voice-slow") === "1"; }catch(e){ return false; } }
+  function markSlow(on){ try{ if(on) localStorage.setItem("utn-voice-slow", "1"); else localStorage.removeItem("utn-voice-slow"); }catch(e){} }
   /* La voz es en ingles: si la respuesta esta en espanol no se lee (se mostraria con acento ingles). */
   function looksSpanish(t){
     if(/[\u00E1\u00E9\u00ED\u00F3\u00FA\u00F1\u00BF\u00A1]/i.test(t)) return true;
@@ -112,6 +115,7 @@
   }
   function stopSpeaking(){
     speakId++; talkUntil = 0;
+    if(kw) kw.postMessage({ type: "drop", before: kwSeq + 1 }); /* lo que esta en cola ya no hace falta */
     if(voiceAudio){ voiceAudio.pause(); voiceAudio = null; if(ctl) ctl.react("happy"); } /* corta la boca de golpe */
   }
   function hash(s){ var h = 5381; for(var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
@@ -144,11 +148,18 @@
     kw.postMessage({ type: "init" });
     return kw;
   }
+  /* Kokoro arranca despues de que el avatar 3D termina de cargar: en celulares modestos los dos juntos se pelean la memoria. */
+  function afterStage(fn){
+    var p = load3d.p ? load3d.p.catch(function(){}) : Promise.resolve();
+    p.then(function(){ setTimeout(fn, 1200); });
+  }
   function synth(text){
     return new Promise(function(ok){
-      var w = kokoro(); if(!w) return ok(null);
-      var n = ++kwSeq; kwPending[n] = ok;
-      w.postMessage({ type: "speak", id: n, text: text });
+      afterStage(function(){
+        var w = kokoro(); if(!w) return ok(null);
+        var n = ++kwSeq; kwPending[n] = ok;
+        w.postMessage({ type: "speak", id: n, text: text });
+      });
     });
   }
   /* keep = true guarda el audio en el dispositivo (frases fijas como el saludo: se genera una sola vez). */
@@ -159,8 +170,10 @@
       var blob = null, c = keep && window.caches ? await caches.open("utn-voice-kokoro-v1") : null;
       if(c){ var hit = await c.match(key); if(hit) blob = await hit.blob(); }
       if(!blob){
+        var t0 = Date.now();
         blob = await synth(text);
         if(!blob) return null;
+        if(!keep && Date.now() - t0 > 45000) markSlow(true); /* mas de 45 s para una frase corta: este equipo no da para voz local en respuestas */
         if(c) c.put(key, new Response(blob.slice(0), { headers: { "Content-Type": "audio/wav" } })).catch(function(){});
       }
       if(id !== speakId) return null;
@@ -193,7 +206,7 @@
   mute.onclick = function(){
     voiceOn = !voiceOn; paintMute();
     try{ localStorage.setItem("utn-chat-voice", voiceOn ? "on" : "off"); }catch(e){}
-    if(!voiceOn) stopSpeaking(); else if(!box.hidden) kokoro();
+    if(!voiceOn) stopSpeaking(); else{ markSlow(false); if(!box.hidden) afterStage(kokoro); }
   };
   function say(cls, text){
     var m = el("p", "chat-msg " + cls, text), row = m;
@@ -218,7 +231,7 @@
   function reset(){ stopSpeaking(); greeted = false; history = []; started = false; log.textContent = ""; chips.hidden = false; fit(); say("bot", GREETING); }
   function toggle(open){
     box.hidden = !open;
-    if(open){ clearTimeout(nudgeT); if(voiceOn) kokoro(); load3d(); mood(headAv, "wink", 900); if(ctl){ ctl.setActive(true); ctl.react("wave"); } input.focus(); greet(); }
+    if(open){ clearTimeout(nudgeT); load3d(); if(voiceOn && !voiceSlow()) afterStage(kokoro); mood(headAv, "wink", 900); if(ctl){ ctl.setActive(true); ctl.react("wave"); } input.focus(); greet(); }
     else { stopSpeaking(); if(ctl) ctl.setActive(false); fab.focus(); }
   }
 
@@ -237,7 +250,7 @@
       var r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messages: messages.slice(-8) }) });
       var data = await r.json();
       if(!r.ok) throw new Error(data.error);
-      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); if(voiceOn && !box.hidden){ if(kwReady) clip = await cloudClip(spoken(reply)); else late = cloudClip(spoken(reply)); } /* si la voz aun carga, la respuesta sale ya y el audio entra cuando este listo */ }
+      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); if(voiceOn && !box.hidden && !voiceSlow()) late = cloudClip(spoken(reply)); /* el texto sale ya; el audio entra cuando este listo */ }
     }catch(e){
       failed = true;
       wait.textContent = !navigator.onLine ? "You are offline. The assistant needs an internet connection." : (e instanceof SyntaxError || e instanceof TypeError ? "Could not reach the assistant. Please try again." : e.message);

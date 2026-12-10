@@ -7,7 +7,7 @@ import { KokoroTTS } from "./../vendor/kokoro.web.js";
 const MODEL = "onnx-community/Kokoro-82M-v1.0-ONNX";
 const VOICE = "af_heart";   /* voz femenina estadounidense, la mejor calificada de Kokoro */
 const SPEED = 0.95;         /* un poco mas lenta: mas facil de seguir para quien aprende */
-let ttsP = null, queue = Promise.resolve();
+let ttsP = null, queue = Promise.resolve(), minId = 0;
 
 function load(){
   if(ttsP) return ttsP;
@@ -27,9 +27,11 @@ function load(){
 self.onmessage = (ev) => {
   const m = ev.data || {};
   if(m.type === "init"){ load().catch(() => {}); return; }
+  if(m.type === "drop"){ minId = Math.max(minId, m.before | 0); return; } /* descarta frases en cola que ya no hacen falta */
   if(m.type === "speak"){
     /* una frase a la vez: el modelo no es reentrante */
     queue = queue.then(async () => {
+      if(m.id < minId){ self.postMessage({ type: "fail", id: m.id }); return; }
       try{
         const tts = await load();
         const audio = await tts.generate(m.text, { voice: VOICE, speed: SPEED });
