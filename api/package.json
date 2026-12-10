@@ -1,0 +1,8 @@
+{
+  "name": "myutn-api",
+  "private": true,
+  "description": "Dependencias de las funciones de /api (Vercel las instala desde aqui)",
+  "dependencies": {
+    "edge-tts-universal": "^1.4.0"
+  }
+}

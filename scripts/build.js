@@ -83,7 +83,7 @@ function buildSw() {
     .concat(walk("partials", (r) => r.endsWith(".html")).map((f) => "/" + f));
   // EXTRA: mejor esfuerzo (si uno falla, no tumba el resto).
   const extra = []
-    .concat(walk("js", (r) => r.endsWith(".js") && !r.endsWith("/kokoro.web.js"))) // Kokoro (2 MB) solo se baja si se activa la voz
+    .concat(walk("js", (r) => r.endsWith(".js")))
     .concat(walk("fonts", (r) => r.endsWith(".woff2")))
     .concat(["favicon.ico"].filter(exists))
     .concat([...imgSet].sort())

@@ -7,3 +7,7 @@ package-lock.json
 capacitor.config.json
 tests
 TESTING.md
+
+# api/ necesita su propio package.json (edge-tts-universal)
+!api/package.json
+!api/package-lock.json
