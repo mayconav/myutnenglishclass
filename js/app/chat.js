@@ -88,7 +88,8 @@
     }).catch(function(){ stage.hidden = true; });
   }
 
-  /* Voz de Skye: voz neural de Gemini (via /api/tts). Si no esta disponible, Skye se queda en silencio (sin voz robotica de respaldo). */
+  /* Voz de Skye: Kokoro local (js/app/kokoro-worker.js). Corre en el dispositivo, sin servidor ni limites por minuto.
+     El modelo (~90 MB) se baja una sola vez y queda guardado; si no se puede cargar, Skye se queda en silencio. */
   var GREETING = "Hi! I'm Skye, your English copilot. Ask me about the app or about English. You can write in English or Spanish.";
   var voiceOn = true, voiceAudio = null, speakId = 0, talkUntil = 0, greeted = false;
   try{ voiceOn = localStorage.getItem("utn-chat-voice") !== "off"; }catch(e){}
@@ -96,35 +97,69 @@
     return t.replace(/```[\s\S]*?```/g, " ").replace(/`([^`]*)`/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
       .replace(/[*_#>~]+/g, "").replace(/https?:\/\/\S+/g, " ").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/\s+/g, " ").trim();
   }
-  /* En voz alta solo va el principio de la respuesta (hasta ~450 caracteres, cortado en fin de frase): mas rapido y barato. */
+  /* En voz alta solo va el principio de la respuesta (hasta ~300 caracteres, cortado en fin de frase): en un celular modesto genera mas rapido. */
   function spoken(t){
-    var clean = plain(t); if(clean.length <= 450) return clean;
-    var cut = clean.slice(0, 450), end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
-    return end > 120 ? cut.slice(0, end + 1) : cut;
+    var clean = plain(t); if(clean.length <= 300) return clean;
+    var cut = clean.slice(0, 300), end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+    return end > 100 ? cut.slice(0, end + 1) : cut;
+  }
+  /* La voz es en ingles: si la respuesta esta en espanol no se lee (se mostraria con acento ingles). */
+  function looksSpanish(t){
+    if(/[\u00E1\u00E9\u00ED\u00F3\u00FA\u00F1\u00BF\u00A1]/i.test(t)) return true;
+    var w = t.toLowerCase().match(/[a-z]+/g) || [], es = 0;
+    w.forEach(function(x){ if(/^(el|la|los|las|de|que|por|para|con|una|un|es|en|como|puedes|tu|tus|se|y)$/.test(x)) es++; });
+    return w.length > 3 && es / w.length > 0.25;
   }
   function stopSpeaking(){
     speakId++; talkUntil = 0;
     if(voiceAudio){ voiceAudio.pause(); voiceAudio = null; if(ctl) ctl.react("happy"); } /* corta la boca de golpe */
   }
   function hash(s){ var h = 5381; for(var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-  /* keep = true guarda el audio en el dispositivo (frases fijas como el saludo: se pide a Gemini una sola vez). */
+
+  /* Worker de Kokoro: se crea la primera vez que hace falta y se reutiliza. */
+  var kw = null, kwReady = false, kwDead = false, kwPending = {}, kwSeq = 0, kwNote = null;
+  function note(msg){ /* aviso discreto dentro del chat mientras se descarga la voz */
+    if(!msg){ if(kwNote){ kwNote.remove(); kwNote = null; } return; }
+    if(!kwNote || !kwNote.isConnected){ kwNote = el("p", "chat-msg bot"); kwNote.setAttribute("role", "status"); log.appendChild(kwNote); }
+    kwNote.textContent = msg; log.scrollTop = log.scrollHeight;
+  }
+  function kokoro(){
+    if(kw || kwDead) return kw;
+    try{
+      kw = new Worker("js/app/kokoro-worker.js", { type: "module" });
+    }catch(e){ kwDead = true; return null; }
+    kw.onmessage = function(ev){
+      var m = ev.data || {};
+      if(m.type === "progress" && !kwReady) note("Skye is getting her voice ready\u2026 " + m.pct + "% (one-time download)");
+      else if(m.type === "ready"){ kwReady = true; note(null); }
+      else if(m.type === "audio" || m.type === "fail"){
+        var cb = kwPending[m.id]; delete kwPending[m.id];
+        if(cb) cb(m.type === "audio" ? new Blob([m.wav], { type: "audio/wav" }) : null);
+      }else if(m.type === "error"){
+        kwDead = true; note(null); try{ kw.terminate(); }catch(e){} kw = null;
+        Object.keys(kwPending).forEach(function(k){ var cb = kwPending[k]; delete kwPending[k]; cb(null); });
+      }
+    };
+    kw.onerror = function(){ kw.onmessage({ data: { type: "error" } }); };
+    kw.postMessage({ type: "init" });
+    return kw;
+  }
+  function synth(text){
+    return new Promise(function(ok){
+      var w = kokoro(); if(!w) return ok(null);
+      var n = ++kwSeq; kwPending[n] = ok;
+      w.postMessage({ type: "speak", id: n, text: text });
+    });
+  }
+  /* keep = true guarda el audio en el dispositivo (frases fijas como el saludo: se genera una sola vez). */
   async function cloudClip(text, keep){
     var id = speakId, key = "/__voice/" + hash(text);
     try{
-      var blob = null, c = keep && window.caches ? await caches.open("utn-voice-v1") : null;
+      if(!text || looksSpanish(text)) return null;
+      var blob = null, c = keep && window.caches ? await caches.open("utn-voice-kokoro-v1") : null;
       if(c){ var hit = await c.match(key); if(hit) blob = await hit.blob(); }
       if(!blob){
-        if(!text || !auth.currentUser) return null;
-        for(var tries = 0; tries < 2 && !blob; tries++){
-          var ac = new AbortController(), to = setTimeout(function(){ ac.abort(); }, 12000);
-          try{
-            var token = await auth.currentUser.getIdToken();
-            var r = await fetch("/api/tts", { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ text: text }) });
-            if(r.ok) blob = await r.blob(); else if(r.status !== 429 && r.status < 500) break;
-          }catch(e){ if(e.name === "AbortError") break; }
-          finally{ clearTimeout(to); }
-          if(!blob && tries === 0) await new Promise(function(ok){ setTimeout(ok, 1200); }); /* un reintento si hubo limite o error del servidor */
-        }
+        blob = await synth(text);
         if(!blob) return null;
         if(c) c.put(key, new Response(blob.slice(0), { headers: { "Content-Type": "audio/wav" } })).catch(function(){});
       }
@@ -202,7 +237,7 @@
       var r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messages: messages.slice(-8) }) });
       var data = await r.json();
       if(!r.ok) throw new Error(data.error);
-      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); if(voiceOn && !box.hidden) clip = await cloudClip(spoken(reply)); }
+      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); if(voiceOn && !box.hidden && kwReady) clip = await cloudClip(spoken(reply)); /* si la voz aun se esta descargando, la respuesta sale sin esperarla */ }
     }catch(e){
       failed = true;
       wait.textContent = !navigator.onLine ? "You are offline. The assistant needs an internet connection." : (e instanceof SyntaxError || e instanceof TypeError ? "Could not reach the assistant. Please try again." : e.message);
