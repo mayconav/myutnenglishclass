@@ -234,7 +234,7 @@
       var r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messages: messages.slice(-8) }) });
       var data = await r.json();
       if(!r.ok) throw new Error(data.error);
-      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); }
+      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply, sig: data.sig }); }
     }catch(e){
       failed = true;
       wait.textContent = !navigator.onLine ? "You are offline. The assistant needs an internet connection." : (e instanceof SyntaxError || e instanceof TypeError ? "Could not reach the assistant. Please try again." : e.message);

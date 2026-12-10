@@ -1,23 +1,61 @@
 // Chatbot de ayuda. La clave vive en Vercel (GEMINI_API_KEY), nunca en el navegador.
+const crypto = require("crypto");
 const FIREBASE_KEY = "AIzaSyBDzm1oEEnfkUYGdpnrtqq7MN96ROad_jU"; // clave web pública (js/firebase-config.js)
 const MODEL = "gemini-3.5-flash-lite";
 const DAILY_LIMIT = 20; // debe coincidir con firestore.rules
 const USAGE = "https://firestore.googleapis.com/v1/projects/myutn-english-class/databases/(default)/documents/chatUsage/";
 
-// Suma 1 al contador del día (hora del centro de México). Las reglas de Firestore impiden reiniciarlo.
-async function countQuestion(uid, idToken) {
-  const day = Math.floor((Date.now() - 6 * 3600000) / 86400000);
+const dayNumber = () => Math.floor((Date.now() - 6 * 3600000) / 86400000); // día en hora del centro de México
+
+// Paso 1: solo LEE el contador. No cobra nada, así un fallo de Gemini no le quita preguntas al alumno.
+async function readUsage(uid, idToken) {
   const headers = { "Content-Type": "application/json", Authorization: "Bearer " + idToken };
   const read = await fetch(USAGE + uid, { headers });
-  if (!read.ok && read.status !== 404) return "error";
+  if (!read.ok && read.status !== 404) return { state: "error" };
+  const day = dayNumber();
   const f = read.ok ? (await read.json()).fields : null;
-  const used = f && Number(f.day.integerValue) === day ? Number(f.count.integerValue) : 0;
-  if (used >= DAILY_LIMIT) return "limit";
+  const used = f && Number(f.day && f.day.integerValue) === day ? Number(f.count && f.count.integerValue) : 0;
+  return { state: used >= DAILY_LIMIT ? "limit" : "ok", used, day, headers };
+}
+
+// Paso 2: cobra la pregunta SOLO cuando Gemini ya respondió. Las reglas de Firestore exigen count = anterior + 1,
+// así que si dos peticiones corren a la vez solo una gana; la otra devuelve false y su respuesta se descarta.
+async function commitQuestion(uid, usage) {
   const write = await fetch(USAGE + uid, {
-    method: "PATCH", headers,
-    body: JSON.stringify({ fields: { day: { integerValue: String(day) }, count: { integerValue: String(used + 1) } } })
+    method: "PATCH", headers: usage.headers,
+    body: JSON.stringify({ fields: { day: { integerValue: String(usage.day) }, count: { integerValue: String(usage.used + 1) } } })
   });
-  return write.ok ? "ok" : "error";
+  return write.ok;
+}
+
+// Firma de las respuestas de Skye. El historial viaja por el navegador, así que un alumno podría inventar turnos
+// "model" para manipular al asistente. Cada respuesta sale firmada (HMAC ligado al uid) y los turnos "model" sin
+// firma válida se ignoran. La llave es CHAT_SIGNING_SECRET (opcional); si no existe se usa GEMINI_API_KEY, que
+// tampoco sale nunca del servidor.
+const MAX_MODEL_TEXT = 8000;
+const signingKey = () => process.env.CHAT_SIGNING_SECRET || process.env.GEMINI_API_KEY;
+const sign = (uid, text) => crypto.createHmac("sha256", signingKey()).update("skye-history-v1\n" + uid + "\n" + text).digest("hex");
+function validSig(uid, text, sig) {
+  if (typeof sig !== "string" || sig.length !== 64 || text.length > MAX_MODEL_TEXT) return false;
+  try { return crypto.timingSafeEqual(Buffer.from(sig, "hex"), Buffer.from(sign(uid, text), "hex")); } catch (e) { return false; }
+}
+
+// Arma el historial para Gemini: turnos "user" tal cual, turnos "model" solo si traen firma válida.
+// Gemini quiere que empiece con "user" y que los roles alternen, así que se limpia y se unen turnos seguidos del mismo rol.
+function buildContents(uid, raw) {
+  const turns = [];
+  for (const m of raw) {
+    if (!m || typeof m !== "object") continue;
+    const text = String(m.text || "");
+    const isModel = m.role === "model";
+    if (isModel && !validSig(uid, text, m.sig)) continue;
+    const clean = text.slice(0, isModel ? 2000 : 500);
+    const role = isModel ? "model" : "user";
+    const last = turns[turns.length - 1];
+    if (!turns.length && role === "model") continue;
+    if (last && last.role === role) last.text += "\n" + clean; else turns.push({ role, text: clean });
+  }
+  return turns.map((t) => ({ role: t.role, parts: [{ text: t.text }] }));
 }
 
 const SYSTEM = `Your name is Skye. You are the friendly help assistant and English copilot of MyUTNEnglishClass, the English-learning app of the Universidad Tecnológica de Nezahualcóyotl.
@@ -41,19 +79,17 @@ module.exports = async (req, res) => {
     });
     if (!auth.ok) return fail(401, "Your session expired. Please sign in again.");
 
-    const list = Array.isArray(req.body && req.body.messages) ? req.body.messages.slice(-8) : [];
-    const contents = list.map((m) => ({
-      role: m.role === "model" ? "model" : "user",
-      parts: [{ text: String(m.text || "").slice(0, m.role === "model" ? 2000 : 500) }]
-    }));
-    if (!contents.length || !contents[contents.length - 1].parts[0].text.trim()) return fail(400, "Please type your question.");
-    // Recordatorio de idioma pegado a la ultima pregunta: el modelo lo respeta mas que el prompt general.
-    contents[contents.length - 1].parts[0].text += "\n\n[Reply in English, in simple words. Use Spanish only if I explicitly ask for it.]";
-
     const uid = (await auth.json()).users[0].localId;
-    const usage = await countQuestion(uid, idToken);
-    if (usage === "limit") return fail(429, `You have reached your ${DAILY_LIMIT} questions for today. Come back tomorrow.`);
-    if (usage !== "ok") return fail(503, "Your question could not be recorded. Please try again.");
+    const raw = Array.isArray(req.body && req.body.messages) ? req.body.messages.slice(-8) : [];
+    const contents = buildContents(uid, raw);
+    const lastTurn = contents[contents.length - 1];
+    if (!lastTurn || lastTurn.role !== "user" || !lastTurn.parts[0].text.trim()) return fail(400, "Please type your question.");
+    // Recordatorio de idioma pegado a la ultima pregunta: el modelo lo respeta mas que el prompt general.
+    lastTurn.parts[0].text += "\n\n[Reply in English, in simple words. Use Spanish only if I explicitly ask for it.]";
+
+    const usage = await readUsage(uid, idToken);
+    if (usage.state === "limit") return fail(429, `You have reached your ${DAILY_LIMIT} questions for today. Come back tomorrow.`);
+    if (usage.state !== "ok") return fail(503, "Your question could not be recorded. Please try again.");
 
     const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
       method: "POST",
@@ -64,7 +100,11 @@ module.exports = async (req, res) => {
     if (!ai.ok) { console.error("Gemini", ai.status, await ai.text()); return fail(502, "The assistant could not answer. Please try again."); }
     const data = await ai.json();
     const reply = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
-    return res.status(200).json({ reply: reply || "I could not answer that. Try asking in a different way." });
+    // Respuesta vacía: no se cobra ni se firma (no entra al historial).
+    if (!reply) return res.status(200).json({ reply: "I could not answer that. Try asking in a different way." });
+    // Solo ahora cuenta como pregunta usada. Si no se pudo registrar, la respuesta no se entrega (así no se evade el tope).
+    if (!(await commitQuestion(uid, usage))) return fail(503, "Your question could not be recorded. Please try again.");
+    return res.status(200).json({ reply, sig: sign(uid, reply) });
   } catch (e) {
     console.error(e);
     return fail(500, "Something went wrong. Please try again.");
