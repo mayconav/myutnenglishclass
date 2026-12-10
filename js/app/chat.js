@@ -79,9 +79,11 @@
     var c = started || (small.matches && document.activeElement === input);
     stage.classList.toggle("is-compact", c); if(ctl) ctl.setCompact(c);
   }
+  var C = window.Capacitor, isApp = !!(C && C.isNativePlatform && C.isNativePlatform()) || /MyUTNApp/.test(navigator.userAgent);
   function loadScript(src){ return new Promise(function(ok, bad){ var n = document.createElement("script"); n.src = src; n.onload = ok; n.onerror = bad; document.head.appendChild(n); }); }
   function load3d(){
-    if(load3d.p || calm.matches) return;
+    /* En la app Android se carga siempre; en navegador se respeta "reducir movimiento". */
+    if(load3d.p || (calm.matches && !isApp)) return;
     load3d.p = loadScript("js/vendor/three-lite.min.js").then(function(){ return loadScript("js/app/copilot3d.js"); }).then(function(){
       ctl = window.UTNCopilot3D && window.UTNCopilot3D.mount(stage, function(){ stage.hidden = true; ctl = null; });
       if(ctl){ stage.hidden = false; ctl.setActive(!box.hidden); fit(); if(talkUntil > Date.now()) ctl.talk(talkUntil - Date.now()); }
@@ -94,6 +96,9 @@
   var GREETING = "Hi! I'm Skye, your English copilot. Ask me about the app or about English. You can write in English or Spanish.";
   var voiceOn = true, speaking = false, speakId = 0, talkUntil = 0, greeted = false;
   var synthOK = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
+  /* El WebView de Android no tiene Web Speech: en la app se usa el motor de voz del telefono (plugin TextToSpeech). */
+  var tts = null;
+  try{ if(isApp && C && (!C.isPluginAvailable || C.isPluginAvailable("TextToSpeech"))) tts = (C.Plugins && C.Plugins.TextToSpeech) || (C.registerPlugin && C.registerPlugin("TextToSpeech")) || null; }catch(e){}
   try{ voiceOn = localStorage.getItem("utn-chat-voice") !== "off"; }catch(e){}
   /* Limpieza unica: borra del dispositivo lo que dejaron las pruebas anteriores (Gemini, Kokoro). */
   try{
@@ -138,27 +143,37 @@
   if(synthOK && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", function(){ chosen = null; });
   function stopSpeaking(){
     speakId++; talkUntil = 0;
-    if(synthOK) try{ speechSynthesis.cancel(); }catch(e){}
+    if(tts) tts.stop().catch(function(){});
+    else if(synthOK) try{ speechSynthesis.cancel(); }catch(e){}
     if(speaking){ speaking = false; if(ctl) ctl.react("happy"); } /* corta la boca de golpe */
   }
   /* Habla y devuelve true si el equipo tiene una voz en ingles para usar. */
+  function startTalk(text){
+    speaking = true; var ms = Math.max(900, text.length * 62); talkUntil = Date.now() + ms;
+    if(ctl && !box.hidden) ctl.talk(ms);
+  }
+  function endTalk(id){
+    if(id !== speakId) return;
+    speaking = false; talkUntil = 0; if(ctl) ctl.react("happy");
+  }
   function speak(text){
-    if(!synthOK || !text || looksSpanish(text)) return false;
+    if(!text || looksSpanish(text)) return false;
+    if(tts){
+      var n = speakId, done = function(){ endTalk(n); };
+      startTalk(text);
+      tts.speak({ text: text, lang: "en-US", rate: 0.95, pitch: 1.1, volume: 1, category: "playback" }).then(done, done);
+      return true;
+    }
+    if(!synthOK) return false;
     var v = bestVoice(); if(!v) return false;
     var id = speakId, u = new SpeechSynthesisUtterance(text);
     u.voice = v; u.lang = v.lang; u.rate = 0.95; u.pitch = 1.1;
-    u.onstart = function(){
-      if(id !== speakId) return;
-      speaking = true; var ms = Math.max(900, text.length * 62); talkUntil = Date.now() + ms;
-      if(ctl && !box.hidden) ctl.talk(ms);
-    };
-    u.onend = u.onerror = function(){
-      if(id !== speakId) return;
-      speaking = false; talkUntil = 0; if(ctl) ctl.react("happy");
-    };
+    u.onstart = function(){ if(id === speakId) startTalk(text); };
+    u.onend = u.onerror = function(){ endTalk(id); };
     try{ speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){ return false; }
     return true;
   }
+  document.addEventListener("visibilitychange", function(){ if(document.hidden) stopSpeaking(); });
   /* Al abrir el chat por primera vez en la sesion, Skye se presenta con su voz. */
   function greet(){
     if(!voiceOn || greeted) return; greeted = true;
