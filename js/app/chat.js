@@ -87,6 +87,65 @@
       if(ctl){ stage.hidden = false; ctl.setActive(!box.hidden); fit(); }
     }).catch(function(){ stage.hidden = true; });
   }
+
+  /* Voz del navegador (speechSynthesis): sin costo ni backend. Se puede silenciar con el boton del encabezado. */
+  var synth = window.speechSynthesis, canSpeak = !!(synth && window.SpeechSynthesisUtterance), voices = [], speakId = 0;
+  var voiceOn = true;
+  try{ voiceOn = localStorage.getItem("utn-chat-voice") !== "off"; }catch(e){}
+  function loadVoices(){ if(canSpeak) voices = synth.getVoices() || []; }
+  if(canSpeak){ loadVoices(); if(synth.addEventListener) synth.addEventListener("voiceschanged", loadVoices); }
+  function isSpanish(t){ return /[¿¡áéíóúñ]/i.test(t) || /\b(el|la|los|las|que|para|con|una|puedes|cómo|como|gracias|hola)\b/i.test(t) && !/\b(the|you|your|and|is|are)\b/i.test(t); }
+  function pickVoice(lang){
+    var base = lang.slice(0, 2), best = null, score = -1;
+    voices.forEach(function(v){
+      if(!v.lang || v.lang.slice(0, 2).toLowerCase() !== base) return;
+      var sc = (v.lang === (base === "en" ? "en-US" : "es-MX") ? 3 : 0) + (/natural|google|online|neural/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
+      if(sc > score){ best = v; score = sc; }
+    });
+    return best;
+  }
+  function plain(t){
+    return t.replace(/```[\s\S]*?```/g, " ").replace(/`([^`]*)`/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+      .replace(/[*_#>~]+/g, "").replace(/https?:\/\/\S+/g, " ").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/\s+/g, " ").trim();
+  }
+  function stopSpeaking(){
+    speakId++;
+    var was = canSpeak && (synth.speaking || synth.pending);
+    if(was) synth.cancel();
+    if(was && ctl) ctl.react("happy"); /* corta la boca de golpe */
+  }
+  /* Habla por frases (Chrome corta los textos largos). La boca se mueve solo mientras suena. */
+  function speak(text){
+    stopSpeaking();
+    if(!canSpeak || !voiceOn) return false;
+    var clean = plain(text); if(!clean) return false;
+    var lang = isSpanish(clean) ? "es-MX" : "en-US", voice = pickVoice(lang), id = speakId;
+    var parts = clean.match(/[^.!?¿¡:;]+[.!?:;]*/g) || [clean];
+    parts = parts.map(function(x){ return x.trim(); }).filter(Boolean);
+    parts.forEach(function(part, i){
+      var u = new SpeechSynthesisUtterance(part);
+      u.lang = voice ? voice.lang : lang; if(voice) u.voice = voice; u.rate = 0.95; u.pitch = 1.1; u.volume = 1;
+      u.onstart = function(){ if(id === speakId && ctl && !box.hidden) ctl.talk(Math.max(600, part.length * 75)); };
+      u.onend = u.onerror = function(){ if(id === speakId && i === parts.length - 1 && ctl) ctl.react("happy"); };
+      synth.speak(u);
+    });
+    return true;
+  }
+  var mute = el("button", "chat-voice"); mute.type = "button";
+  function paintMute(){
+    mute.setAttribute("aria-pressed", String(voiceOn)); mute.setAttribute("aria-label", voiceOn ? "Mute voice" : "Turn voice on");
+    mute.title = voiceOn ? "Voice on" : "Voice off";
+    mute.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/>'
+      + (voiceOn ? '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>' : '<path d="m16 9 6 6M22 9l-6 6"/>') + '</svg>';
+  }
+  paintMute();
+  if(canSpeak) head.insertBefore(mute, close);
+  mute.onclick = function(){
+    voiceOn = !voiceOn; paintMute();
+    try{ localStorage.setItem("utn-chat-voice", voiceOn ? "on" : "off"); }catch(e){}
+    if(!voiceOn) stopSpeaking();
+    else{ var t = new SpeechSynthesisUtterance(" "); t.volume = 0; synth.speak(t); } /* desbloquea el audio con este toque */
+  };
   function say(cls, text){
     var m = el("p", "chat-msg " + cls, text), row = m;
     if(cls === "bot"){ row = el("div", "chat-row"); m._av = avatar(); row.append(m._av, m); }
@@ -107,17 +166,17 @@
     })(t0);
     return total;
   }
-  function reset(){ history = []; started = false; log.textContent = ""; chips.hidden = false; fit(); say("bot", "Hi! Ask me about the app or about English. You can write in English or Spanish."); }
+  function reset(){ stopSpeaking(); history = []; started = false; log.textContent = ""; chips.hidden = false; fit(); say("bot", "Hi! Ask me about the app or about English. You can write in English or Spanish."); }
   function toggle(open){
     box.hidden = !open;
     if(open){ clearTimeout(nudgeT); load3d(); mood(headAv, "wink", 900); if(ctl){ ctl.setActive(true); ctl.react("wave"); } input.focus(); }
-    else { if(ctl) ctl.setActive(false); fab.focus(); }
+    else { stopSpeaking(); if(ctl) ctl.setActive(false); fab.focus(); }
   }
 
   async function ask(text){
     text = text.trim();
     if(!text || busy || !auth.currentUser) return;
-    busy = send.disabled = true; chips.hidden = true; input.value = "";
+    stopSpeaking(); busy = send.disabled = true; chips.hidden = true; input.value = "";
     started = true; fit();
     say("me", text);
     if(ctl) ctl.react("nod"); /* asiente y luego se pone a pensar */
@@ -137,8 +196,9 @@
     }
     [fabAv, headAv, wait._av].forEach(function(a){ mood(a, failed ? "idle" : "happy", failed ? 0 : 1300); });
     if(reply !== null){
-      var dur = typeOut(wait, reply, function(){ if(ctl && !box.hidden) ctl.react("happy"); });
-      if(ctl && dur) ctl.talk(dur); /* mueve la boca mientras sale el texto */
+      var spoke = !box.hidden && speak(reply);
+      var dur = typeOut(wait, reply, function(){ if(!spoke && ctl && !box.hidden) ctl.react("happy"); });
+      if(ctl && dur && !spoke) ctl.talk(dur); /* sin voz: mueve la boca mientras sale el texto */
     }
     busy = send.disabled = false; log.scrollTop = log.scrollHeight;
   }
