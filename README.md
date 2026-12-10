@@ -51,6 +51,7 @@ js/
     grammar-reported-speech-content.js → tema "Reported Speech" (guía: 5 módulos + 3 quizzes)
     grammar-sentence-structure-content.js → temas "Sentence Components", "Clauses", "Simple", "Compound", "Complex" y "Compound-Complex" (guía del profesor Aguilar: 6 temas + 7 quizzes)
     grammar-sentence-elements-content.js → temas "Subject", "Verb", "Object", "Complement" y "Modifier" (5 temas + 5 quizzes)
+    grammar-word-order-content.js → categoría XI "Word Order": 10 temas (guía del profesor Aguilar) + 11 quizzes, incl. el quiz de 10 preguntas de la guía
   app/
     home-dashboard.js           → portada del estudiante: próxima lección en el hero + franja Today (racha, XP, rango, meta diaria);
                                   body.is-student alterna entre esa portada y la bienvenida de invitado
