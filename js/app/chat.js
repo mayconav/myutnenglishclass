@@ -193,7 +193,7 @@
   mute.onclick = function(){
     voiceOn = !voiceOn; paintMute();
     try{ localStorage.setItem("utn-chat-voice", voiceOn ? "on" : "off"); }catch(e){}
-    if(!voiceOn) stopSpeaking();
+    if(!voiceOn) stopSpeaking(); else if(!box.hidden) kokoro();
   };
   function say(cls, text){
     var m = el("p", "chat-msg " + cls, text), row = m;
@@ -218,7 +218,7 @@
   function reset(){ stopSpeaking(); greeted = false; history = []; started = false; log.textContent = ""; chips.hidden = false; fit(); say("bot", GREETING); }
   function toggle(open){
     box.hidden = !open;
-    if(open){ clearTimeout(nudgeT); load3d(); mood(headAv, "wink", 900); if(ctl){ ctl.setActive(true); ctl.react("wave"); } input.focus(); greet(); }
+    if(open){ clearTimeout(nudgeT); if(voiceOn) kokoro(); load3d(); mood(headAv, "wink", 900); if(ctl){ ctl.setActive(true); ctl.react("wave"); } input.focus(); greet(); }
     else { stopSpeaking(); if(ctl) ctl.setActive(false); fab.focus(); }
   }
 
@@ -229,7 +229,7 @@
     started = true; fit();
     say("me", text);
     if(ctl) ctl.react("nod"); /* asiente y luego se pone a pensar */
-    var wait = say("bot", "Typing…"), uid = auth.currentUser.uid, failed = false, reply = null, clip = null;
+    var wait = say("bot", "Typing…"), uid = auth.currentUser.uid, failed = false, reply = null, clip = null, late = null;
     [fabAv, headAv, wait._av].forEach(function(a){ mood(a, "thinking"); });
     var messages = history.concat({ role: "user", text: text });
     try{
@@ -237,7 +237,7 @@
       var r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messages: messages.slice(-8) }) });
       var data = await r.json();
       if(!r.ok) throw new Error(data.error);
-      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); if(voiceOn && !box.hidden && kwReady) clip = await cloudClip(spoken(reply)); /* si la voz aun se esta descargando, la respuesta sale sin esperarla */ }
+      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); if(voiceOn && !box.hidden){ if(kwReady) clip = await cloudClip(spoken(reply)); else late = cloudClip(spoken(reply)); } /* si la voz aun carga, la respuesta sale ya y el audio entra cuando este listo */ }
     }catch(e){
       failed = true;
       wait.textContent = !navigator.onLine ? "You are offline. The assistant needs an internet connection." : (e instanceof SyntaxError || e instanceof TypeError ? "Could not reach the assistant. Please try again." : e.message);
@@ -249,6 +249,7 @@
       if(clip && !box.hidden && clip.id === speakId){ playClip(clip); spoke = true; }
       var dur = typeOut(wait, reply, function(){ if(!spoke && ctl && !box.hidden) ctl.react("happy"); }, spoke && spoken(reply) === plain(reply) ? clip.ms : 0);
       if(ctl && dur && !spoke) ctl.talk(dur); /* sin voz: mueve la boca mientras sale el texto */
+      if(late) late.then(function(c){ if(c && !box.hidden && c.id === speakId) playClip(c); }); /* el audio llega despues del texto */
     }
     busy = send.disabled = false; log.scrollTop = log.scrollHeight;
   }
