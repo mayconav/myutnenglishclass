@@ -70,3 +70,6 @@
 main, .view, .material-block, .grammar-module{ min-width: 0; }
 h1, h2, h3, p, li, td, th{ overflow-wrap: anywhere; }
 input, select, textarea{ font-size: 16px; }     /* evita el zoom automatico de iOS */
+
+/* Celular: el titulo de portada se pinta de inmediato (la animacion desde opacity 0 retrasaba el LCP). */
+@media (max-width:620px){ .hero .hero-copy > *{ animation:none; } }

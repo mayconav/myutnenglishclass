@@ -8,6 +8,7 @@
 <meta name="description" content="English learning platform by UTN Nezahualcóyotl. Levels, lessons, quizzes, and progress tracking.">
 <link rel="preload" href="fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="partials/inicio.html" as="fetch" crossorigin>
 <!-- CSS:START — un solo archivo generado por `npm run build` (scripts/build.js).
      El orden de la cascada vive en scripts/css-order.json. No edites css/app.bundle.min.css a mano. -->
 <link rel="stylesheet" href="css/app.bundle.min.css">
@@ -27,7 +28,7 @@
   <div class="auth-card">
     <button type="button" class="auth-close" id="auth-close" aria-label="Close"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     <div class="auth-brand">
-      <img class="logo-mark" src="img/logo.png" alt="MyUTNEnglishClass logo">
+      <img class="logo-mark" width="44" height="44" src="img/logo-128.webp" alt="MyUTNEnglishClass logo">
       <span class="logo-text">
         <span class="logo-name">MyUTN<strong>EnglishClass</strong></span>
         <span class="logo-tag">Academic Excellence</span>
@@ -86,7 +87,7 @@
   <header class="admin-header">
     <div class="admin-header-inner">
       <span class="logo">
-        <img class="logo-mark" src="img/logo.png" alt="MyUTNEnglishClass logo">
+        <img class="logo-mark" width="44" height="44" src="img/logo-128.webp" alt="MyUTNEnglishClass logo">
         <span class="logo-text">
           <span class="logo-name">MyUTN<strong>EnglishClass</strong></span>
           <span class="logo-tag">Teacher's Panel</span>
@@ -258,7 +259,7 @@
 <header class="site-header" id="app-header">
   <div class="header-inner">
     <a class="logo" href="#inicio" data-nav="inicio">
-      <img class="logo-mark" src="img/logo.png" alt="MyUTNEnglishClass logo">
+      <img class="logo-mark" width="44" height="44" src="img/logo-128.webp" alt="MyUTNEnglishClass logo">
       <span class="logo-text">
         <span class="logo-name">MyUTN<strong>EnglishClass</strong></span>
         <span class="logo-tag">Academic Excellence</span>
@@ -303,7 +304,7 @@
 </header>
 
 <div class="install-banner" id="install-banner" hidden>
-  <img src="img/icon-192.png" alt="" width="40" height="40">
+  <img src="img/logo-128.webp" alt="" width="40" height="40">
   <div class="ib-text"><strong>Instala la app de MyUTN English</strong><span>Más rápida y directo desde tu pantalla de inicio</span></div>
   <a class="ib-btn" href="descargar.html">Descargar</a>
   <button type="button" class="ib-close" aria-label="Cerrar aviso">&times;</button>
@@ -342,7 +343,7 @@
 <footer class="site-footer">
   <div class="footer-inner">
     <div class="footer-brand">
-      <img class="footer-crest" src="img/logo.png" alt="" width="52" height="52">
+      <img class="footer-crest" src="img/logo-128.webp" loading="lazy" alt="" width="52" height="52">
       <div>
         <p class="footer-uni">Universidad Tecnológica de Nezahualcóyotl</p>
         <p class="footer-sub">Academic Excellence · State of Mexico</p>
@@ -519,16 +520,18 @@
       "js/app/init.js"
     ];
 
-    function loadScriptsInOrder(paths, i) {
-      if (i >= paths.length) return;
-      var script = document.createElement("script");
-      script.src = paths[i];
-      script.onload = function () { loadScriptsInOrder(paths, i + 1); };
-      document.body.appendChild(script);
+    // async=false: se descargan en paralelo, pero se ejecutan en el orden de la lista.
+    function loadScriptsInOrder(paths) {
+      paths.forEach(function (path) {
+        var script = document.createElement("script");
+        script.src = path;
+        script.async = false;
+        document.body.appendChild(script);
+      });
     }
 
     Promise.all(loads).then(function () {
-      loadScriptsInOrder(APP_SCRIPTS, 0);
+      loadScriptsInOrder(APP_SCRIPTS);
     });
   })();
 </script>
