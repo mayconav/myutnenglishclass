@@ -89,7 +89,7 @@
   }
 
   /* Voz del navegador (speechSynthesis): sin costo ni backend. Se puede silenciar con el boton del encabezado. */
-  var synth = window.speechSynthesis, canSpeak = !!(synth && window.SpeechSynthesisUtterance), voices = [], speakId = 0;
+  var voiceAudio = null, synth = window.speechSynthesis, canSpeak = !!(synth && window.SpeechSynthesisUtterance), voices = [], speakId = 0;
   var voiceOn = true;
   try{ voiceOn = localStorage.getItem("utn-chat-voice") !== "off"; }catch(e){}
   function loadVoices(){ if(canSpeak) voices = synth.getVoices() || []; }
@@ -112,6 +112,7 @@
     speakId++;
     var was = canSpeak && (synth.speaking || synth.pending);
     if(was) synth.cancel();
+    if(voiceAudio){ voiceAudio.pause(); voiceAudio = null; was = true; }
     if(was && ctl) ctl.react("happy"); /* corta la boca de golpe */
   }
   /* Habla por frases (Chrome corta los textos largos). La boca se mueve solo mientras suena. */
@@ -130,6 +131,30 @@
       synth.speak(u);
     });
     return true;
+  }
+
+  /* Voz neural (Gemini, via /api/tts). Si falla o tarda, se usa la voz del navegador. */
+  async function cloudClip(text){
+    var to = 0;
+    try{
+      var clean = plain(text).slice(0, 600); if(!clean || !auth.currentUser) return null;
+      var id = speakId, ac = new AbortController(), token = await auth.currentUser.getIdToken();
+      to = setTimeout(function(){ ac.abort(); }, 9000);
+      var r = await fetch("/api/tts", { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ text: clean }) });
+      if(!r.ok) return null;
+      var blob = await r.blob(); if(id !== speakId) return null;
+      var url = URL.createObjectURL(blob), a = new Audio(url);
+      await new Promise(function(ok, bad){ a.onloadedmetadata = ok; a.onerror = bad; });
+      return { audio: a, url: url, id: id, ms: isFinite(a.duration) ? a.duration * 1000 : 0 };
+    }catch(e){ return null; }
+    finally{ clearTimeout(to); }
+  }
+  function playClip(c, text){
+    voiceAudio = c.audio;
+    c.audio.onended = function(){ URL.revokeObjectURL(c.url); if(voiceAudio === c.audio) voiceAudio = null; if(c.id === speakId && ctl) ctl.react("happy"); };
+    var p = c.audio.play();
+    if(p && p.catch) p.catch(function(){ if(voiceAudio === c.audio){ voiceAudio = null; if(!box.hidden) speak(text); } }); /* el navegador bloqueo el audio */
+    if(ctl && !box.hidden) ctl.talk(c.ms + 200);
   }
   var mute = el("button", "chat-voice"); mute.type = "button";
   function paintMute(){
@@ -154,9 +179,9 @@
     return m;
   }
   /* Escribe la respuesta poco a poco mientras el personaje "habla". Devuelve la duracion en ms. */
-  function typeOut(node, text, done){
+  function typeOut(node, text, done, force){
     if(calm.matches || !text){ node.textContent = text; if(done) done(); return 0; }
-    var total = Math.min(4200, Math.max(700, text.length * 22)), t0 = performance.now();
+    var total = force ? Math.min(30000, Math.max(700, force)) : Math.min(4200, Math.max(700, text.length * 22)), t0 = performance.now();
     node.textContent = "";
     (function step(now){
       var p = Math.min(1, (now - t0) / total);
@@ -180,7 +205,7 @@
     started = true; fit();
     say("me", text);
     if(ctl) ctl.react("nod"); /* asiente y luego se pone a pensar */
-    var wait = say("bot", "Typing…"), uid = auth.currentUser.uid, failed = false, reply = null;
+    var wait = say("bot", "Typing…"), uid = auth.currentUser.uid, failed = false, reply = null, clip = null;
     [fabAv, headAv, wait._av].forEach(function(a){ mood(a, "thinking"); });
     var messages = history.concat({ role: "user", text: text });
     try{
@@ -188,7 +213,7 @@
       var r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messages: messages.slice(-8) }) });
       var data = await r.json();
       if(!r.ok) throw new Error(data.error);
-      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); }
+      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); if(voiceOn && !box.hidden) clip = await cloudClip(reply); }
     }catch(e){
       failed = true;
       wait.textContent = !navigator.onLine ? "You are offline. The assistant needs an internet connection." : (e instanceof SyntaxError || e instanceof TypeError ? "Could not reach the assistant. Please try again." : e.message);
@@ -196,8 +221,10 @@
     }
     [fabAv, headAv, wait._av].forEach(function(a){ mood(a, failed ? "idle" : "happy", failed ? 0 : 1300); });
     if(reply !== null){
-      var spoke = !box.hidden && speak(reply);
-      var dur = typeOut(wait, reply, function(){ if(!spoke && ctl && !box.hidden) ctl.react("happy"); });
+      var spoke = false;
+      if(clip && !box.hidden && clip.id === speakId){ playClip(clip, reply); spoke = true; }
+      else if(!box.hidden) spoke = speak(reply); /* respaldo: voz del navegador */
+      var dur = typeOut(wait, reply, function(){ if(!spoke && ctl && !box.hidden) ctl.react("happy"); }, clip && spoke ? clip.ms : 0);
       if(ctl && dur && !spoke) ctl.talk(dur); /* sin voz: mueve la boca mientras sale el texto */
     }
     busy = send.disabled = false; log.scrollTop = log.scrollHeight;
