@@ -62,8 +62,46 @@ const SYSTEM = `Your name is Skye. You are the friendly help assistant and Engli
 You answer questions about how to use the app and about English.
 LANGUAGE: Always reply in English, using simple, clear words suitable for beginner and intermediate learners (A1-B2). Students may write to you in English or in Spanish, and you must understand both. Even when the student writes in Spanish, reply in English. Only reply in Spanish if the student explicitly asks for Spanish (for example "en español" or "no entiendo") or clearly cannot follow your English; in that case answer in Spanish and, when it is an English question, keep the English examples in English.
 STYLE: Be brief. Use plain text without Markdown. Give English examples only for English questions, and double-check that they are correct.
-The app has: Home (next lesson, streak, XP, rank, a daily goal of 3 activities that gives +10 XP), Learn (lessons by levels A1 to C2), Games (live bingo controlled by the teacher, crossword, word search, memory game), Progress (progress, badges, certificate, group ranking) and Grammar (topics and quizzes). The teacher assigns the group; students cannot change it.
+APP FACTS (only these are true; never invent anything beyond them):
+- The app has five tabs: Home, Learn, Games, Progress and Grammar.
+- Home: "Continue your flight" shows the next lesson, streak, XP, rank and XP of the week. Daily goal: finish 3 different activities in one day (a lesson, a skill practice or a grammar quiz) and you get +10 XP, once per day.
+- Learn: six levels called Boarding Gates, A1 to C2, with lessons and Skills in Action exercises. A new lesson gives +20 XP. Finishing a whole level gives a stamp and +50 XP. Stamps from all six levels unlock a downloadable certificate in Progress.
+- Games: Verb Bingo (live, started by the teacher, +25 XP for completing a line), Verb Crossword (+20 XP, or +10 XP if you used hints), Verb Word Search (+15 XP, or +10 XP if you used hints), Verb Memory Match (+15 XP, or +10 XP if you made many mistakes) and Verb Review (spaced practice of verbs: right answers come back later, wrong ones sooner; it gives XP only for your first 3 rounds each day).
+- Progress: your progress, badges, stamps, the certificate and the group ranking. The ranking is optional: students can leave it, and only their own group and teacher can see it (it shows name, XP and streak).
+- Grammar: grammar topics with quizzes, plus Support Material about verbs.
+- XP and ranks: every 100 XP you move up one rank. The ranks are Passenger, Traveler, Explorer, Navigator, Pilot, Captain and Ambassador. The streak counts the days in a row that you practice.
+- Reminders: the Android app can send a daily study reminder at the time you choose (7:00 p.m. by default). The website has no reminders.
+- The teacher assigns the group; students cannot change it.
 If you do not know something about the app, or the question is about grades, group or account, say so and suggest asking the teacher. Do not invent features. If the question is unrelated to the app or to English, politely redirect. Do not ask for personal data. Do not solve exams: explain so the student can learn.`;
+
+// Lee la respuesta SSE de Gemini y entrega el texto (sin "pensamientos") a medida que llega.
+function* textOf(evt) {
+  for (const line of evt.split(/\r?\n/)) {
+    if (!line.startsWith("data:")) continue;
+    let j; try { j = JSON.parse(line.slice(5)); } catch (e) { continue; }
+    for (const p of (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || []) if (!p.thought && p.text) yield p.text;
+  }
+}
+async function* geminiText(body) {
+  const reader = body.getReader(), dec = new TextDecoder();
+  let buf = "";
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      buf += dec.decode(value, { stream: true });
+      let m;
+      while ((m = buf.match(/\r?\n\r?\n/))) {
+        const evt = buf.slice(0, m.index); buf = buf.slice(m.index + m[0].length);
+        yield* textOf(evt);
+      }
+    }
+    buf += dec.decode();
+    if (buf.trim()) yield* textOf(buf);
+  } finally { try { await reader.cancel(); } catch (e) {} }
+}
+const STREAM_HEADERS = { "Content-Type": "application/x-ndjson; charset=utf-8", "Cache-Control": "no-cache, no-transform", "X-Accel-Buffering": "no" };
+const EMPTY_REPLY = "I could not answer that. Try asking in a different way.";
 
 module.exports = async (req, res) => {
   const fail = (code, error) => res.status(code).json({ error });
@@ -91,18 +129,50 @@ module.exports = async (req, res) => {
     if (usage.state === "limit") return fail(429, `You have reached your ${DAILY_LIMIT} questions for today. Come back tomorrow.`);
     if (usage.state !== "ok") return fail(503, "Your question could not be recorded. Please try again.");
 
-    const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`, {
+    const wantsStream = !!(req.body && req.body.stream === true);
+    const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:streamGenerateContent?alt=sse`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
       body: JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { maxOutputTokens: 1200 } })
     });
     if (ai.status === 429) return fail(429, "There are many requests right now. Please try again in a minute.");
-    if (!ai.ok) { console.error("Gemini", ai.status, await ai.text()); return fail(502, "The assistant could not answer. Please try again."); }
-    const data = await ai.json();
-    const reply = (data.candidates?.[0]?.content?.parts || []).filter((p) => !p.thought).map((p) => p.text || "").join("").trim();
+    if (!ai.ok || !ai.body) { console.error("Gemini", ai.status, await ai.text()); return fail(502, "The assistant could not answer. Please try again."); }
+
+    let closed = false; // el alumno cerró la página o canceló: dejamos de leer a Gemini
+    if (typeof res.on === "function") res.on("close", () => { closed = true; });
+
+    // Con streaming (stream:true) el texto sale al navegador trozo a trozo en líneas JSON (NDJSON). La pregunta se
+    // cobra al llegar el PRIMER texto real, antes de enviar nada: si Gemini ya falló no se cobra, y si el cobro pierde
+    // la carrera el alumno todavía no recibió ni una palabra. Sin stream:true (clientes viejos) responde un JSON completo.
+    let reply = "", started = false;
+    try {
+      for await (const piece of geminiText(ai.body)) {
+        if (closed) break;
+        reply += piece;
+        if (!wantsStream) continue;
+        if (!started) {
+          if (!reply.trim()) continue;
+          if (!(await commitQuestion(uid, usage))) return fail(503, "Your question could not be recorded. Please try again.");
+          started = true;
+          res.writeHead(200, STREAM_HEADERS);
+          res.write(JSON.stringify({ t: reply }) + "\n");
+        } else res.write(JSON.stringify({ t: piece }) + "\n");
+      }
+    } catch (e) {
+      console.error("Gemini stream", e);
+      if (!started) return fail(502, "The assistant could not answer. Please try again.");
+      res.write(JSON.stringify({ error: "The answer was cut off. Please try again." }) + "\n");
+      return res.end();
+    }
+    reply = reply.trim();
+    if (closed) { if (started) res.end(); return; }
     // Respuesta vacía: no se cobra ni se firma (no entra al historial).
-    if (!reply) return res.status(200).json({ reply: "I could not answer that. Try asking in a different way." });
-    // Solo ahora cuenta como pregunta usada. Si no se pudo registrar, la respuesta no se entrega (así no se evade el tope).
+    if (!reply) return res.status(200).json({ reply: EMPTY_REPLY });
+    if (started) { // el cierre trae el texto final recortado y su firma
+      res.write(JSON.stringify({ done: true, reply, sig: sign(uid, reply) }) + "\n");
+      return res.end();
+    }
+    // Sin streaming: solo ahora cuenta como pregunta usada. Si no se pudo registrar, la respuesta no se entrega.
     if (!(await commitQuestion(uid, usage))) return fail(503, "Your question could not be recorded. Please try again.");
     return res.status(200).json({ reply, sig: sign(uid, reply) });
   } catch (e) {
@@ -110,3 +180,4 @@ module.exports = async (req, res) => {
     return fail(500, "Something went wrong. Please try again.");
   }
 };
+module.exports.SYSTEM = SYSTEM; // lo lee tests/api/skye-knowledge.test.js

@@ -199,18 +199,32 @@
     if(ctl && started) ctl.glance(cls === "me" ? 0.9 : -0.9, 0.55, 1500); /* tu mensaje a la derecha, el de el a la izquierda */
     return m;
   }
-  /* Escribe la respuesta poco a poco mientras el personaje "habla". Devuelve la duracion en ms. */
-  function typeOut(node, text, done, force){
-    if(calm.matches || !text){ node.textContent = text; if(done) done(); return 0; }
-    var total = force ? Math.min(30000, Math.max(700, force)) : Math.min(4200, Math.max(700, text.length * 22)), t0 = performance.now();
-    node.textContent = "";
-    (function step(now){
-      var p = Math.min(1, (now - t0) / total);
-      node.textContent = text.slice(0, Math.ceil(text.length * p));
-      if(log.scrollHeight - log.scrollTop - log.clientHeight < 90) log.scrollTop = log.scrollHeight; /* no te quita el scroll si subiste a leer */
-      if(p < 1 && node.isConnected) requestAnimationFrame(step); else{ node.textContent = text; if(done) done(); }
-    })(t0);
-    return total;
+  /* Lee la respuesta en streaming (una linea JSON por trozo) y la va escribiendo en la burbuja.
+     Devuelve { reply, sig } con el texto final firmado por el servidor. */
+  async function readStream(r, node){
+    var acc = "", out = null, buf = "";
+    function line(l){
+      if(!l.trim()) return;
+      var m = JSON.parse(l);
+      if(m.error) throw new Error(m.error);
+      if(m.t){
+        acc += m.t; node.textContent = acc.replace(/^\s+/, "");
+        if(log.scrollHeight - log.scrollTop - log.clientHeight < 90) log.scrollTop = log.scrollHeight; /* no te quita el scroll si subiste a leer */
+      }
+      if(m.done) out = { reply: m.reply, sig: m.sig };
+    }
+    if(r.body && r.body.getReader){
+      var rd = r.body.getReader(), dec = new TextDecoder();
+      for(;;){
+        var s = await rd.read(); if(s.done) break;
+        buf += dec.decode(s.value, { stream: true });
+        var parts = buf.split("\n"); buf = parts.pop(); parts.forEach(line);
+      }
+      buf += dec.decode();
+    }else buf = await r.text(); /* WebView sin streams: llega todo junto */
+    buf.split("\n").forEach(line);
+    if(!out) throw new Error("The answer was cut off. Please try again.");
+    return out;
   }
   function reset(){ stopSpeaking(); greeted = false; history = []; started = false; log.textContent = ""; chips.hidden = false; fit(); say("bot", GREETING); }
   function toggle(open){
@@ -231,10 +245,11 @@
     var messages = history.concat({ role: "user", text: text });
     try{
       var token = await auth.currentUser.getIdToken();
-      var r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messages: messages.slice(-8) }) });
-      var data = await r.json();
-      if(!r.ok) throw new Error(data.error);
-      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply, sig: data.sig }); }
+      var r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messages: messages.slice(-8), stream: true }) });
+      var done;
+      if((r.headers.get("content-type") || "").indexOf("ndjson") !== -1) done = await readStream(r, wait);
+      else{ var data = await r.json(); if(!r.ok) throw new Error(data.error); done = { reply: data.reply, sig: data.sig }; }
+      if(auth.currentUser && auth.currentUser.uid === uid){ reply = done.reply; history = messages.concat({ role: "model", text: done.reply, sig: done.sig }); }
     }catch(e){
       failed = true;
       wait.textContent = !navigator.onLine ? "You are offline. The assistant needs an internet connection." : (e instanceof SyntaxError || e instanceof TypeError ? "Could not reach the assistant. Please try again." : e.message);
@@ -242,9 +257,12 @@
     }
     [fabAv, headAv, wait._av].forEach(function(a){ mood(a, failed ? "idle" : "happy", failed ? 0 : 1300); });
     if(reply !== null){
+      wait.textContent = reply; /* texto final (recortado) que firmo el servidor */
       var spoke = voiceOn && !box.hidden && speak(spoken(reply));
-      var dur = typeOut(wait, reply, function(){ if(!spoke && ctl && !box.hidden) ctl.react("happy"); }, spoke && spoken(reply) === plain(reply) ? Math.max(900, spoken(reply).length * 62) : 0);
-      if(ctl && dur && !spoke) ctl.talk(dur); /* sin voz: mueve la boca mientras sale el texto */
+      if(!spoke && ctl && !box.hidden && !calm.matches){ /* sin voz: mueve la boca un momento, como si terminara de hablar */
+        var ms = Math.min(4200, Math.max(700, reply.length * 22)); ctl.talk(ms);
+        setTimeout(function(){ if(ctl && !box.hidden) ctl.react("happy"); }, ms);
+      }else if(!spoke && ctl && !box.hidden) ctl.react("happy");
     }
     busy = send.disabled = false; log.scrollTop = log.scrollHeight;
   }
