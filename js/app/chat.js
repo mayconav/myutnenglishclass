@@ -57,10 +57,10 @@
   var fab = el("button", "chat-fab"), box = el("section", "chat-box");
   var fabAv = avatar(true), headAv = avatar(true);
   fab.append(fabAv, el("span", "", "Help"));
-  fab.type = "button"; fab.hidden = box.hidden = true; box.setAttribute("aria-label", "Help assistant");
+  fab.type = "button"; fab.hidden = box.hidden = true; box.setAttribute("aria-label", "Skye, your help assistant");
   var head = el("header", "chat-head"), close = el("button", "", "✕");
   var who = el("div", "chat-who"), names = el("div", "chat-names");
-  names.append(el("strong", "", "UTN Assistant"), el("small", "", "Your English copilot"));
+  names.append(el("strong", "", "Skye"), el("small", "", "Your English copilot"));
   who.append(headAv, names); head.appendChild(who);
   close.type = "button"; close.setAttribute("aria-label", "Close"); head.appendChild(close);
   var log = el("div", "chat-log"); log.setAttribute("aria-live", "polite");
@@ -84,77 +84,68 @@
     if(load3d.p || calm.matches) return;
     load3d.p = loadScript("js/vendor/three-lite.min.js").then(function(){ return loadScript("js/app/copilot3d.js"); }).then(function(){
       ctl = window.UTNCopilot3D && window.UTNCopilot3D.mount(stage, function(){ stage.hidden = true; ctl = null; });
-      if(ctl){ stage.hidden = false; ctl.setActive(!box.hidden); fit(); }
+      if(ctl){ stage.hidden = false; ctl.setActive(!box.hidden); fit(); if(talkUntil > Date.now()) ctl.talk(talkUntil - Date.now()); }
     }).catch(function(){ stage.hidden = true; });
   }
 
-  /* Voz del navegador (speechSynthesis): sin costo ni backend. Se puede silenciar con el boton del encabezado. */
-  var voiceAudio = null, synth = window.speechSynthesis, canSpeak = !!(synth && window.SpeechSynthesisUtterance), voices = [], speakId = 0;
-  var voiceOn = true;
+  /* Voz de Skye: voz neural de Gemini (via /api/tts). Si no esta disponible, Skye se queda en silencio (sin voz robotica de respaldo). */
+  var GREETING = "Hi! I'm Skye, your English copilot. Ask me about the app or about English. You can write in English or Spanish.";
+  var voiceOn = true, voiceAudio = null, speakId = 0, talkUntil = 0, greeted = false;
   try{ voiceOn = localStorage.getItem("utn-chat-voice") !== "off"; }catch(e){}
-  function loadVoices(){ if(canSpeak) voices = synth.getVoices() || []; }
-  if(canSpeak){ loadVoices(); if(synth.addEventListener) synth.addEventListener("voiceschanged", loadVoices); }
-  function isSpanish(t){ return /[¿¡áéíóúñ]/i.test(t) || /\b(el|la|los|las|que|para|con|una|puedes|cómo|como|gracias|hola)\b/i.test(t) && !/\b(the|you|your|and|is|are)\b/i.test(t); }
-  function pickVoice(lang){
-    var base = lang.slice(0, 2), best = null, score = -1;
-    voices.forEach(function(v){
-      if(!v.lang || v.lang.slice(0, 2).toLowerCase() !== base) return;
-      var sc = (v.lang === (base === "en" ? "en-US" : "es-MX") ? 3 : 0) + (/natural|google|online|neural/i.test(v.name) ? 2 : 0) + (v.localService ? 0 : 1);
-      if(sc > score){ best = v; score = sc; }
-    });
-    return best;
-  }
   function plain(t){
     return t.replace(/```[\s\S]*?```/g, " ").replace(/`([^`]*)`/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
       .replace(/[*_#>~]+/g, "").replace(/https?:\/\/\S+/g, " ").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/\s+/g, " ").trim();
   }
+  /* En voz alta solo va el principio de la respuesta (hasta ~450 caracteres, cortado en fin de frase): mas rapido y barato. */
+  function spoken(t){
+    var clean = plain(t); if(clean.length <= 450) return clean;
+    var cut = clean.slice(0, 450), end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+    return end > 120 ? cut.slice(0, end + 1) : cut;
+  }
   function stopSpeaking(){
-    speakId++;
-    var was = canSpeak && (synth.speaking || synth.pending);
-    if(was) synth.cancel();
-    if(voiceAudio){ voiceAudio.pause(); voiceAudio = null; was = true; }
-    if(was && ctl) ctl.react("happy"); /* corta la boca de golpe */
+    speakId++; talkUntil = 0;
+    if(voiceAudio){ voiceAudio.pause(); voiceAudio = null; if(ctl) ctl.react("happy"); } /* corta la boca de golpe */
   }
-  /* Habla por frases (Chrome corta los textos largos). La boca se mueve solo mientras suena. */
-  function speak(text){
-    stopSpeaking();
-    if(!canSpeak || !voiceOn) return false;
-    var clean = plain(text); if(!clean) return false;
-    var lang = isSpanish(clean) ? "es-MX" : "en-US", voice = pickVoice(lang), id = speakId;
-    var parts = clean.match(/[^.!?¿¡:;]+[.!?:;]*/g) || [clean];
-    parts = parts.map(function(x){ return x.trim(); }).filter(Boolean);
-    parts.forEach(function(part, i){
-      var u = new SpeechSynthesisUtterance(part);
-      u.lang = voice ? voice.lang : lang; if(voice) u.voice = voice; u.rate = 0.95; u.pitch = 1.1; u.volume = 1;
-      u.onstart = function(){ if(id === speakId && ctl && !box.hidden) ctl.talk(Math.max(600, part.length * 75)); };
-      u.onend = u.onerror = function(){ if(id === speakId && i === parts.length - 1 && ctl) ctl.react("happy"); };
-      synth.speak(u);
-    });
-    return true;
-  }
-
-  /* Voz neural (Gemini, via /api/tts). Si falla o tarda, se usa la voz del navegador. */
-  async function cloudClip(text){
-    var to = 0;
+  function hash(s){ var h = 5381; for(var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+  /* keep = true guarda el audio en el dispositivo (frases fijas como el saludo: se pide a Gemini una sola vez). */
+  async function cloudClip(text, keep){
+    var id = speakId, key = "/__voice/" + hash(text);
     try{
-      var clean = plain(text).slice(0, 600); if(!clean || !auth.currentUser) return null;
-      var id = speakId, ac = new AbortController(), token = await auth.currentUser.getIdToken();
-      to = setTimeout(function(){ ac.abort(); }, 9000);
-      var r = await fetch("/api/tts", { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ text: clean }) });
-      if(!r.ok) return null;
-      var blob = await r.blob(); if(id !== speakId) return null;
+      var blob = null, c = keep && window.caches ? await caches.open("utn-voice-v1") : null;
+      if(c){ var hit = await c.match(key); if(hit) blob = await hit.blob(); }
+      if(!blob){
+        if(!text || !auth.currentUser) return null;
+        for(var tries = 0; tries < 2 && !blob; tries++){
+          var ac = new AbortController(), to = setTimeout(function(){ ac.abort(); }, 12000);
+          try{
+            var token = await auth.currentUser.getIdToken();
+            var r = await fetch("/api/tts", { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ text: text }) });
+            if(r.ok) blob = await r.blob(); else if(r.status !== 429 && r.status < 500) break;
+          }catch(e){ if(e.name === "AbortError") break; }
+          finally{ clearTimeout(to); }
+          if(!blob && tries === 0) await new Promise(function(ok){ setTimeout(ok, 1200); }); /* un reintento si hubo limite o error del servidor */
+        }
+        if(!blob) return null;
+        if(c) c.put(key, new Response(blob.slice(0), { headers: { "Content-Type": "audio/wav" } })).catch(function(){});
+      }
+      if(id !== speakId) return null;
       var url = URL.createObjectURL(blob), a = new Audio(url);
       await new Promise(function(ok, bad){ a.onloadedmetadata = ok; a.onerror = bad; });
       return { audio: a, url: url, id: id, ms: isFinite(a.duration) ? a.duration * 1000 : 0 };
     }catch(e){ return null; }
-    finally{ clearTimeout(to); }
   }
-  function playClip(c, text){
-    voiceAudio = c.audio;
-    c.audio.onended = function(){ URL.revokeObjectURL(c.url); if(voiceAudio === c.audio) voiceAudio = null; if(c.id === speakId && ctl) ctl.react("happy"); };
+  function playClip(c){
+    voiceAudio = c.audio; talkUntil = Date.now() + c.ms + 200;
+    c.audio.onended = function(){ URL.revokeObjectURL(c.url); if(voiceAudio === c.audio){ voiceAudio = null; talkUntil = 0; } if(c.id === speakId && ctl) ctl.react("happy"); };
     var p = c.audio.play();
-    if(p && p.catch) p.catch(function(){ if(voiceAudio === c.audio){ voiceAudio = null; if(!box.hidden) speak(text); } }); /* el navegador bloqueo el audio */
+    if(p && p.catch) p.catch(function(){ if(voiceAudio === c.audio){ voiceAudio = null; talkUntil = 0; } }); /* el navegador bloqueo el audio: sin voz */
     if(ctl && !box.hidden) ctl.talk(c.ms + 200);
+  }
+  /* Al abrir el chat por primera vez en la sesion, Skye se presenta con su voz. */
+  async function greet(){
+    if(!voiceOn || greeted) return; greeted = true;
+    var id = speakId, clip = await cloudClip(GREETING, true);
+    if(clip && !box.hidden && id === speakId && !busy) playClip(clip);
   }
   var mute = el("button", "chat-voice"); mute.type = "button";
   function paintMute(){
@@ -163,13 +154,11 @@
     mute.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/>'
       + (voiceOn ? '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>' : '<path d="m16 9 6 6M22 9l-6 6"/>') + '</svg>';
   }
-  paintMute();
-  if(canSpeak) head.insertBefore(mute, close);
+  paintMute(); head.insertBefore(mute, close);
   mute.onclick = function(){
     voiceOn = !voiceOn; paintMute();
     try{ localStorage.setItem("utn-chat-voice", voiceOn ? "on" : "off"); }catch(e){}
     if(!voiceOn) stopSpeaking();
-    else{ var t = new SpeechSynthesisUtterance(" "); t.volume = 0; synth.speak(t); } /* desbloquea el audio con este toque */
   };
   function say(cls, text){
     var m = el("p", "chat-msg " + cls, text), row = m;
@@ -191,10 +180,10 @@
     })(t0);
     return total;
   }
-  function reset(){ stopSpeaking(); history = []; started = false; log.textContent = ""; chips.hidden = false; fit(); say("bot", "Hi! Ask me about the app or about English. You can write in English or Spanish."); }
+  function reset(){ stopSpeaking(); greeted = false; history = []; started = false; log.textContent = ""; chips.hidden = false; fit(); say("bot", GREETING); }
   function toggle(open){
     box.hidden = !open;
-    if(open){ clearTimeout(nudgeT); load3d(); mood(headAv, "wink", 900); if(ctl){ ctl.setActive(true); ctl.react("wave"); } input.focus(); }
+    if(open){ clearTimeout(nudgeT); load3d(); mood(headAv, "wink", 900); if(ctl){ ctl.setActive(true); ctl.react("wave"); } input.focus(); greet(); }
     else { stopSpeaking(); if(ctl) ctl.setActive(false); fab.focus(); }
   }
 
@@ -213,7 +202,7 @@
       var r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messages: messages.slice(-8) }) });
       var data = await r.json();
       if(!r.ok) throw new Error(data.error);
-      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); if(voiceOn && !box.hidden) clip = await cloudClip(reply); }
+      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); if(voiceOn && !box.hidden) clip = await cloudClip(spoken(reply)); }
     }catch(e){
       failed = true;
       wait.textContent = !navigator.onLine ? "You are offline. The assistant needs an internet connection." : (e instanceof SyntaxError || e instanceof TypeError ? "Could not reach the assistant. Please try again." : e.message);
@@ -222,9 +211,8 @@
     [fabAv, headAv, wait._av].forEach(function(a){ mood(a, failed ? "idle" : "happy", failed ? 0 : 1300); });
     if(reply !== null){
       var spoke = false;
-      if(clip && !box.hidden && clip.id === speakId){ playClip(clip, reply); spoke = true; }
-      else if(!box.hidden) spoke = speak(reply); /* respaldo: voz del navegador */
-      var dur = typeOut(wait, reply, function(){ if(!spoke && ctl && !box.hidden) ctl.react("happy"); }, clip && spoke ? clip.ms : 0);
+      if(clip && !box.hidden && clip.id === speakId){ playClip(clip); spoke = true; }
+      var dur = typeOut(wait, reply, function(){ if(!spoke && ctl && !box.hidden) ctl.react("happy"); }, spoke && spoken(reply) === plain(reply) ? clip.ms : 0);
       if(ctl && dur && !spoke) ctl.talk(dur); /* sin voz: mueve la boca mientras sale el texto */
     }
     busy = send.disabled = false; log.scrollTop = log.scrollHeight;

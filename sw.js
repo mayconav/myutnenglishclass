@@ -8,7 +8,7 @@
    - Firestore y el resto de dominios externos no se tocan. */
 
 /* BUILD:START (generado por scripts/build.js; no editar a mano) */
-const CACHE = 'myutn-2203eed8';
+const CACHE = 'myutn-45d243e0';
 const CORE = [
   "/",
   "/index.html",
@@ -124,7 +124,7 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const keep = [CACHE, EXT_CACHE];
+    const keep = [CACHE, EXT_CACHE, 'utn-voice-v1'];
     const keys = await caches.keys();
     await Promise.all(keys.filter(k => !keep.includes(k)).map(k => caches.delete(k)));
     await self.clients.claim();
