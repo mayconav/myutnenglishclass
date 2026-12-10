@@ -88,24 +88,26 @@
     }).catch(function(){ stage.hidden = true; });
   }
 
-  /* Voz de Skye: voz neural de Microsoft (Edge TTS) via /api/tts. Sin descargas ni modelos en el celular.
-     Si el servicio no responde, Skye se queda en silencio (sin voz robotica de respaldo). */
+  /* Voz de Skye: la voz del propio dispositivo (Web Speech). Sin servidor, sin descargas y sin limites.
+     Elige la voz femenina en ingles que mejor suene entre las instaladas (las "Natural"/"Online" de Edge y Windows, la de Google en Android/Chrome...).
+     Si el equipo no trae ninguna voz en ingles, Skye se queda en silencio. */
   var GREETING = "Hi! I'm Skye, your English copilot. Ask me about the app or about English. You can write in English or Spanish.";
-  var voiceOn = true, voiceAudio = null, speakId = 0, talkUntil = 0, greeted = false;
+  var voiceOn = true, speaking = false, speakId = 0, talkUntil = 0, greeted = false;
+  var synthOK = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
   try{ voiceOn = localStorage.getItem("utn-chat-voice") !== "off"; }catch(e){}
-  /* Limpieza unica: borra del dispositivo lo que dejaron las pruebas con Gemini y Kokoro (el modelo de Kokoro pesaba ~90 MB). */
+  /* Limpieza unica: borra del dispositivo lo que dejaron las pruebas anteriores (Gemini, Kokoro). */
   try{
-    if(window.caches){ ["utn-voice-v1", "utn-voice-kokoro-v1", "transformers-cache", "kokoro-voices"].forEach(function(n){ caches.delete(n); }); }
+    if(window.caches){ ["utn-voice-v1", "utn-voice-kokoro-v1", "utn-voice-edge-v1", "transformers-cache", "kokoro-voices"].forEach(function(n){ caches.delete(n); }); }
     localStorage.removeItem("utn-voice-slow");
   }catch(e){}
   function plain(t){
     return t.replace(/```[\s\S]*?```/g, " ").replace(/`([^`]*)`/g, "$1").replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
       .replace(/[*_#>~]+/g, "").replace(/https?:\/\/\S+/g, " ").replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, "").replace(/\s+/g, " ").trim();
   }
-  /* En voz alta solo va el principio de la respuesta (hasta ~400 caracteres, cortado en fin de frase). */
+  /* En voz alta solo va el principio de la respuesta (hasta ~450 caracteres, cortado en fin de frase). */
   function spoken(t){
-    var clean = plain(t); if(clean.length <= 400) return clean;
-    var cut = clean.slice(0, 400), end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
+    var clean = plain(t); if(clean.length <= 450) return clean;
+    var cut = clean.slice(0, 450), end = Math.max(cut.lastIndexOf(". "), cut.lastIndexOf("! "), cut.lastIndexOf("? "));
     return end > 120 ? cut.slice(0, end + 1) : cut;
   }
   /* La voz es en ingles: si la respuesta esta en espanol no se lee (sonaria con acento ingles). */
@@ -115,51 +117,52 @@
     w.forEach(function(x){ if(/^(el|la|los|las|de|que|por|para|con|una|un|es|en|como|puedes|tu|tus|se|y)$/.test(x)) es++; });
     return w.length > 3 && es / w.length > 0.25;
   }
+  var chosen = null;
+  function bestVoice(){
+    if(chosen) return chosen;
+    var vs = (synthOK && speechSynthesis.getVoices()) || [], top = null, topScore = -1e9;
+    vs.forEach(function(v){
+      if(!/^en([-_]|$)/i.test(v.lang)) return;
+      var n = v.name || "", sc = 0;
+      if(/natural|online/i.test(n)) sc += 60;                     /* voces neuronales de Edge / Windows */
+      if(/google/i.test(n)) sc += 40;                             /* Android y Chrome */
+      if(/enhanced|premium/i.test(n)) sc += 35;                   /* iPhone / Mac */
+      if(/\b(aria|jenny|ana|emma|michelle|samantha|zira|karen|serena|moira|tessa|allison|ava|susan|female)\b/i.test(n)) sc += 30;
+      if(/\b(david|mark|guy|ryan|james|daniel|alex|fred|ralph|tom|george|male)\b/i.test(n)) sc -= 30;
+      if(/^en[-_]US/i.test(v.lang)) sc += 20; else if(/^en[-_]GB/i.test(v.lang)) sc += 8;
+      if(sc > topScore){ topScore = sc; top = v; }
+    });
+    if(top && vs.length) chosen = top;
+    return top;
+  }
+  if(synthOK && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", function(){ chosen = null; });
   function stopSpeaking(){
     speakId++; talkUntil = 0;
-    if(voiceAudio){ voiceAudio.pause(); voiceAudio = null; if(ctl) ctl.react("happy"); } /* corta la boca de golpe */
+    if(synthOK) try{ speechSynthesis.cancel(); }catch(e){}
+    if(speaking){ speaking = false; if(ctl) ctl.react("happy"); } /* corta la boca de golpe */
   }
-  function hash(s){ var h = 5381; for(var i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
-  /* keep = true guarda el audio en el dispositivo (frases fijas como el saludo: se pide una sola vez). */
-  async function cloudClip(text, keep){
-    var id = speakId, key = "/__voice/" + hash(text);
-    try{
-      if(!text || looksSpanish(text)) return null;
-      var blob = null, c = keep && window.caches ? await caches.open("utn-voice-edge-v1") : null;
-      if(c){ var hit = await c.match(key); if(hit) blob = await hit.blob(); }
-      if(!blob){
-        if(!auth.currentUser) return null;
-        for(var tries = 0; tries < 2 && !blob; tries++){
-          var ac = new AbortController(), to = setTimeout(function(){ ac.abort(); }, 15000);
-          try{
-            var token = await auth.currentUser.getIdToken();
-            var r = await fetch("/api/tts", { method: "POST", signal: ac.signal, headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ text: text }) });
-            if(r.ok) blob = await r.blob(); else if(r.status < 500) break;
-          }catch(e){ if(e.name === "AbortError") break; }
-          finally{ clearTimeout(to); }
-          if(!blob && tries === 0) await new Promise(function(ok){ setTimeout(ok, 1000); }); /* un reintento si el servidor fallo */
-        }
-        if(!blob) return null;
-        if(c) c.put(key, new Response(blob.slice(0), { headers: { "Content-Type": "audio/mpeg" } })).catch(function(){});
-      }
-      if(id !== speakId) return null;
-      var url = URL.createObjectURL(blob), a = new Audio(url);
-      await new Promise(function(ok, bad){ a.onloadedmetadata = ok; a.onerror = bad; });
-      return { audio: a, url: url, id: id, ms: isFinite(a.duration) ? a.duration * 1000 : 0 };
-    }catch(e){ return null; }
-  }
-  function playClip(c){
-    voiceAudio = c.audio; talkUntil = Date.now() + c.ms + 200;
-    c.audio.onended = function(){ URL.revokeObjectURL(c.url); if(voiceAudio === c.audio){ voiceAudio = null; talkUntil = 0; } if(c.id === speakId && ctl) ctl.react("happy"); };
-    var p = c.audio.play();
-    if(p && p.catch) p.catch(function(){ if(voiceAudio === c.audio){ voiceAudio = null; talkUntil = 0; } }); /* el navegador bloqueo el audio: sin voz */
-    if(ctl && !box.hidden) ctl.talk(c.ms + 200);
+  /* Habla y devuelve true si el equipo tiene una voz en ingles para usar. */
+  function speak(text){
+    if(!synthOK || !text || looksSpanish(text)) return false;
+    var v = bestVoice(); if(!v) return false;
+    var id = speakId, u = new SpeechSynthesisUtterance(text);
+    u.voice = v; u.lang = v.lang; u.rate = 0.95; u.pitch = 1.1;
+    u.onstart = function(){
+      if(id !== speakId) return;
+      speaking = true; var ms = Math.max(900, text.length * 62); talkUntil = Date.now() + ms;
+      if(ctl && !box.hidden) ctl.talk(ms);
+    };
+    u.onend = u.onerror = function(){
+      if(id !== speakId) return;
+      speaking = false; talkUntil = 0; if(ctl) ctl.react("happy");
+    };
+    try{ speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){ return false; }
+    return true;
   }
   /* Al abrir el chat por primera vez en la sesion, Skye se presenta con su voz. */
-  async function greet(){
+  function greet(){
     if(!voiceOn || greeted) return; greeted = true;
-    var id = speakId, clip = await cloudClip(GREETING, true);
-    if(clip && !box.hidden && id === speakId && !busy) playClip(clip);
+    if(!box.hidden && !busy) speak(GREETING);
   }
   var mute = el("button", "chat-voice"); mute.type = "button";
   function paintMute(){
@@ -208,7 +211,7 @@
     started = true; fit();
     say("me", text);
     if(ctl) ctl.react("nod"); /* asiente y luego se pone a pensar */
-    var wait = say("bot", "Typing…"), uid = auth.currentUser.uid, failed = false, reply = null, clip = null, late = null;
+    var wait = say("bot", "Typing…"), uid = auth.currentUser.uid, failed = false, reply = null;
     [fabAv, headAv, wait._av].forEach(function(a){ mood(a, "thinking"); });
     var messages = history.concat({ role: "user", text: text });
     try{
@@ -216,7 +219,7 @@
       var r = await fetch("/api/chat", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messages: messages.slice(-8) }) });
       var data = await r.json();
       if(!r.ok) throw new Error(data.error);
-      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); if(voiceOn && !box.hidden){ var vp = cloudClip(spoken(reply)); clip = await Promise.race([vp, new Promise(function(ok){ setTimeout(function(){ ok(null); }, 5000); })]); if(!clip) late = vp; } /* si el audio tarda mas de 5 s, el texto sale ya y el audio entra despues */ }
+      if(auth.currentUser && auth.currentUser.uid === uid){ reply = data.reply; history = messages.concat({ role: "model", text: data.reply }); }
     }catch(e){
       failed = true;
       wait.textContent = !navigator.onLine ? "You are offline. The assistant needs an internet connection." : (e instanceof SyntaxError || e instanceof TypeError ? "Could not reach the assistant. Please try again." : e.message);
@@ -224,11 +227,9 @@
     }
     [fabAv, headAv, wait._av].forEach(function(a){ mood(a, failed ? "idle" : "happy", failed ? 0 : 1300); });
     if(reply !== null){
-      var spoke = false;
-      if(clip && !box.hidden && clip.id === speakId){ playClip(clip); spoke = true; }
-      var dur = typeOut(wait, reply, function(){ if(!spoke && ctl && !box.hidden) ctl.react("happy"); }, spoke && spoken(reply) === plain(reply) ? clip.ms : 0);
+      var spoke = voiceOn && !box.hidden && speak(spoken(reply));
+      var dur = typeOut(wait, reply, function(){ if(!spoke && ctl && !box.hidden) ctl.react("happy"); }, spoke && spoken(reply) === plain(reply) ? Math.max(900, spoken(reply).length * 62) : 0);
       if(ctl && dur && !spoke) ctl.talk(dur); /* sin voz: mueve la boca mientras sale el texto */
-      if(late) late.then(function(c){ if(c && !box.hidden && c.id === speakId) playClip(c); }); /* el audio llega despues del texto */
     }
     busy = send.disabled = false; log.scrollTop = log.scrollHeight;
   }
