@@ -120,7 +120,7 @@
   var activeLevelIndex = state.currentLevelIndex;
   var activeLessonIndex = 0;
 
-  var player = { timer: null, elapsed: 0, speed: 1, playing: false };
+  var player = { timer: null, elapsed: 0, speed: 1, playing: false, idx: 0, token: 0 };
 
   function lessonId(levelCode, lessonIdx) { return levelCode + "-" + lessonIdx; }
 

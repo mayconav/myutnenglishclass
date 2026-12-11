@@ -62,6 +62,8 @@ function loadApp(opts) {
   w.requestAnimationFrame = (cb) => w.setTimeout(() => cb(Date.now()), 16);
   w.cancelAnimationFrame = (id) => w.clearTimeout(id);
 
+  if (typeof opts.beforeScripts === "function") opts.beforeScripts(w);   // p. ej. simular speechSynthesis
+
   /* Scripts en el mismo orden que usa index.html (APP_SCRIPTS) */
   const order = ["js/icons.js"];
   const list = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/var APP_SCRIPTS = \[([\s\S]*?)\];/)[1];
