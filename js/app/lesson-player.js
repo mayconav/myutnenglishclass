@@ -310,17 +310,8 @@
       var prevXp = state.skillsXP;
       if (isNewLesson) state.completedLessons.push(lid);
 
-      var levelLessons = LESSONS[levelCode];
-      var allLevelLessonsDone = levelLessons.every(function (_, i) {
-        return state.completedLessons.indexOf(lessonId(levelCode, i)) !== -1;
-      });
-
-      if (allLevelLessonsDone && state.stamps.indexOf(levelCode) === -1) {
-        state.stamps.push(levelCode);
-        if (levelIdx === state.currentLevelIndex && state.currentLevelIndex < LEVELS.length - 1) {
-          state.currentLevelIndex += 1;
-        }
-      }
+      /* El nivel solo se sella cuando ya estan hechas las lecciones Y aprobados los 4 skill tests */
+      completeLevelIfReady(levelCode);
       saveProgress(state);
       updateBoardingPass();
       if (typeof recordDailyActivity === "function") recordDailyActivity("lesson:" + lid);

@@ -53,7 +53,9 @@
   function awardXP(amount, skillKey, levelCode) {
     var prevXp = state.skillsXP;
     state.skillsXP += amount;
-    if (state.skillProgress[skillKey].indexOf(levelCode) === -1) {
+    /* Solo el XP completo aprueba el test (los +4 de cada frase de Speaking no) */
+    var passedNow = amount >= SKILL_META[skillKey].xp;
+    if (passedNow && state.skillProgress[skillKey].indexOf(levelCode) === -1) {
       state.skillProgress[skillKey].push(levelCode);
     }
     saveProgress(state);
@@ -61,6 +63,14 @@
     updateSkillsStatusbar();
     if (typeof recordDailyActivity === "function") recordDailyActivity("skill:" + skillKey + ":" + levelCode);
     if (typeof checkRewards === "function") checkRewards(prevXp);
+    if (passedNow && completeLevelIfReady(levelCode)) {
+      setTimeout(function () {
+        var t = document.getElementById("xp-toast");
+        t.textContent = pendingUnlock ? "Level " + levelCode + " complete! " + pendingUnlock + " unlocked 🎉" : "Level " + levelCode + " complete! 🎉";
+        t.hidden = false; t.classList.add("show");
+        setTimeout(function () { t.classList.remove("show"); }, 2600);
+      }, 1900);
+    }
   }
 
   function updateSkillsStatusbar() {
@@ -133,8 +143,8 @@
         "<h3>" + meta.label + "</h3>" +
         "<p>" + meta.desc + "</p>" +
         '<div class="skill-card-foot">' +
-          '<span class="skill-card-xp">' + (done ? "✓ Stamped" : "+" + meta.xp + " XP") + "</span>" +
-          '<span class="skill-card-cta">' + (done ? "Review" : "Practice") + "</span>" +
+          '<span class="skill-card-xp">' + (done ? "✓ Passed" : "+" + meta.xp + " XP") + "</span>" +
+          '<span class="skill-card-cta">' + (done ? "Retake" : "Take test") + "</span>" +
         "</div>";
       card.addEventListener("click", function () { openSkill(key); });
       card.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openSkill(key); } });
