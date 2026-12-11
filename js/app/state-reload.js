@@ -8,6 +8,7 @@
     activeLevelIndex = state.currentLevelIndex;
     selectedAvatar = normAvatar(state.profile.avatar);
     syncBadgesSilently();
+    if (typeof updateTiNav === "function") updateTiNav();
     updateBoardingPass();
     updateProfileUI();
     var currentView = document.querySelector(".view:not([hidden])");

@@ -17,7 +17,7 @@
   var lastGroupView = { aprender: "niveles", recursos: "gramatica", juegos: "bingo" };
 
   /* Orden de las pantallas (igual que la barra inferior): decide hacia donde se desliza la nueva */
-  var VIEW_ORDER = ["inicio", "niveles", "leccion", "habilidades", "bingo", "crucigrama", "sopa", "memorama", "repaso", "progreso", "gramatica", "material"];
+  var VIEW_ORDER = ["inicio", "niveles", "leccion", "habilidades", "bingo", "crucigrama", "sopa", "memorama", "repaso", "progreso", "gramatica", "material", "testingti"];
 
   function groupOf(view) {
     for (var g in GROUPS) {
@@ -28,6 +28,8 @@
 
   function goto(name, opts) {
     opts = opts || {};
+    /* Testing TI se abre solo con el nivel A1 completado */
+    if (name === "testingti" && typeof tiUnlocked === "function" && !tiUnlocked()) { tiLockedHint(); return; }
     /* If navigating to a group (click on "Learn"/"Grammar" in the navbar),
        resolve to the last visited tab within that group. */
     /* "Grammar" (grupo recursos) SIEMPRE abre en Grammar; Support Material se elige con su pestana. */
@@ -69,7 +71,7 @@
     });
 
     /* Seccion activa: el CSS usa body[data-section] para el color de acento y la barra inferior */
-    var section = activeGroup || (target === "inicio" || target === "juegos" || target === "progreso" ? target : "inicio");
+    var section = activeGroup || (target === "inicio" || target === "juegos" || target === "progreso" || target === "testingti" ? target : "inicio");
     document.body.setAttribute("data-section", section);
     bottomLinks.forEach(function (a) {
       var on = a.dataset.nav === section;
@@ -91,6 +93,7 @@
     if (target === "leccion") renderLesson(activeLevelIndex, activeLessonIndex);
     if (target === "niveles") renderGates();
     if (target === "progreso") renderProgress();
+    if (target === "testingti") renderTestingTI();
     if (target === "habilidades") openSkillsHub();
     if (target === "bingo") initBingoView();
     if (target === "crucigrama" && typeof initCrosswordView === "function") initCrosswordView();

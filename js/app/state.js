@@ -37,7 +37,8 @@
       activeDays: [],
       weekly: { week: null, xp: 0, mark: null },
       rankOptOut: false,
-      rankName: ""
+      rankName: "",
+      tiTests: {}
     };
   }
 
@@ -89,7 +90,8 @@
             mark: typeof parsed.weekly.mark === "number" ? parsed.weekly.mark : null
           } : base.weekly,
           rankOptOut: !!parsed.rankOptOut,
-          rankName: typeof parsed.rankName === "string" ? parsed.rankName.slice(0, 24) : ""
+          rankName: typeof parsed.rankName === "string" ? parsed.rankName.slice(0, 24) : "",
+          tiTests: parsed.tiTests && typeof parsed.tiTests === "object" && !Array.isArray(parsed.tiTests) ? parsed.tiTests : {}
         };
       }
       /* Migration from previous version (myutn_progress_v1) */
@@ -109,6 +111,7 @@
     /* Cuenta el XP ganado esta semana (lo usa el ranking por grupo) */
     if (typeof trackWeeklyXp === "function") { try { trackWeeklyXp(p); } catch (e) {} }
     try { localStorage.setItem(storageKey(), JSON.stringify(p)); } catch (e) {}
+    if (typeof updateTiNav === "function") updateTiNav();
     if (typeof window.__UTN_SYNC__ === "function") {
       try { window.__UTN_SYNC__(p); } catch (e) {}
     }
