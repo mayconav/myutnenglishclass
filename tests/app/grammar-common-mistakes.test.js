@@ -58,7 +58,7 @@ test("Common Mistakes: la categoria XII anuncia 10 temas y todos tienen contenid
   const a = loadApp(); const d = a.w.document;
   const cat = [...d.querySelectorAll("details.grammar-cat")].find((x) => /Common Grammar Mistakes/.test(x.querySelector(".grammar-cat-title").textContent) && x.querySelector(".grammar-cat-num").textContent === "XII");
   assert.strictEqual(cat.querySelectorAll(".grammar-topic").length, 10);
-  assert.strictEqual(cat.querySelector(".grammar-cat-count").textContent, "10 of 10 ready");
+  assert.strictEqual(cat.querySelector(".grammar-cat-count"), null); // ya no se muestra el contador por seccion
   cat.querySelectorAll(".grammar-topic").forEach((t) => assert.ok(t.classList.contains("has-content"), t.textContent));
   a.close();
 });

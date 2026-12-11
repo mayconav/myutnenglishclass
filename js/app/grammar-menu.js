@@ -32,15 +32,11 @@
     t.dataset.search = norm(t.textContent);
   });
 
-  /* Cada categoria guarda su conteo original y una nota para cuando no hay nada listo */
+  /* Cada categoria guarda su conteo (solo interno, ya no se muestra) y una nota para cuando no hay nada listo */
   cats.forEach(function (cat) {
     var ready = cat.querySelectorAll(".grammar-topic.is-ready").length;
     cat.dataset.ready = ready;
     cat.dataset.total = cat.querySelectorAll(".grammar-topic").length;
-    var countSpan = cat.querySelector(".grammar-cat-count");
-    if (countSpan) {
-      countSpan.textContent = ready ? ready + " of " + cat.dataset.total + " ready" : "Coming soon";
-    }
     if (!ready) {
       cat.classList.add("is-all-soon");
       var note = document.createElement("p");
