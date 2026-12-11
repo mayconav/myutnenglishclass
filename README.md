@@ -56,7 +56,7 @@ js/
   app/
     home-dashboard.js           → portada del estudiante: próxima lección en el hero + franja Today (racha, XP, rango, meta diaria);
                                   body.is-student alterna entre esa portada y la bienvenida de invitado
-    grammar-menu.js             → buscador de temas y filtro "Show upcoming topics" en Grammar
+    grammar-menu.js             → buscador de temas en Grammar
     rewards.js                  → XP global (lecciones, sellos, quizzes de gramática), rangos, insignias,
                                   celebraciones y franja de XP del encabezado
     state.js, navigation.js,
