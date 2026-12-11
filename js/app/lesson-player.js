@@ -59,6 +59,25 @@
       window.speechSynthesis.speak(u);
     } catch (e) { end(); }
   }
+  /* Tutor: el copiloto 3D de Skye (misma carita de la app) dice los audios con la boca animada.
+     Se carga solo si el equipo tiene WebGL y no pidio reducir movimiento; si no, queda el reproductor normal. */
+  var tutor = null, tutorTried = false;
+  function loadTutorScript(src) { return new Promise(function (ok, bad) { var n = document.createElement("script"); n.src = src; n.onload = ok; n.onerror = bad; document.head.appendChild(n); }); }
+  function mountTutor() {
+    if (tutorTried) return; tutorTried = true;
+    var host = document.querySelector(".player-visual");
+    var LC2 = window.Capacitor, isApp2 = !!(LC2 && LC2.isNativePlatform && LC2.isNativePlatform());
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!host || !window.WebGLRenderingContext || (calm && !isApp2)) return;
+    var ready = window.UTNCopilot3D ? Promise.resolve() :
+      (window.THREE ? Promise.resolve() : loadTutorScript("js/vendor/three-lite.min.js")).then(function () { return loadTutorScript("js/app/copilot3d.js"); });
+    ready.then(function () {
+      tutor = window.UTNCopilot3D.mount(host, function () { tutor = null; host.classList.remove("has-avatar"); });
+      if (tutor) { host.classList.add("has-avatar"); tutor.setActive(true); }
+    }).catch(function () { tutor = null; });
+  }
+  function tutorDo(fn) { try { if (tutor) fn(tutor); } catch (e) {} }
+
   function lineLabel(i, n) { return i + " / " + n; }
 
   function stopPlayer() {
@@ -91,6 +110,7 @@
     document.getElementById("player-total").textContent = lesson.captions.length + " lines";
     document.getElementById("player-caption").textContent = "Press play to listen and follow the transcript.";
     stopPlayer();
+    mountTutor();
     renderLessonTabs(levelIdx, lessonIdx);
     renderLevelProgress(levelIdx);
     renderQuiz(levelIdx, lessonIdx, lesson);
@@ -127,6 +147,7 @@
     var n = lesson.captions.length;
     if (i >= n) {                                   // termino la leccion
       player.playing = false; player.idx = 0;
+      tutorDo(function (t) { t.react("spin"); });
       setPlayUi(false);
       document.getElementById("player-fill").style.width = "100%";
       document.getElementById("player-current").textContent = lineLabel(n, n);
@@ -136,7 +157,9 @@
     document.getElementById("player-caption").textContent = lesson.captions[i].text;
     document.getElementById("player-fill").style.width = Math.round((i / n) * 100) + "%";
     document.getElementById("player-current").textContent = lineLabel(i + 1, n);
+    tutorDo(function (t) { t.talk(Math.max(900, lesson.captions[i].text.length * 62)); });
     speakLessonLine(lesson.captions[i].text, function () {
+      tutorDo(function (t) { t.react("happy"); });
       if (token !== player.token || !player.playing) return;
       setTimeout(function () { playLessonFrom(i + 1, token); }, 350);
     });
@@ -248,6 +271,7 @@
           var ok = q.answer.some(function (a) { return a.toLowerCase() === val; });
           answered[qi] = true;
           results[qi] = ok;
+          tutorDo(function (t) { t.react(ok ? "happy" : "surprise"); });
           input.disabled = true;
           qEl.querySelector(".fill-check").disabled = true;
           var fb = qEl.querySelector(".fill-feedback");
@@ -352,6 +376,7 @@
         });
         if (oi === q.correct) correctCount++;
         results[qi] = oi === q.correct;
+        tutorDo(function (t) { t.react(oi === q.correct ? "happy" : "surprise"); });
         /* Mensaje inmediato (igual que en las preguntas de completar) */
         var fbEl = document.createElement("p");
         fbEl.className = "fill-feedback " + (oi === q.correct ? "ok" : "bad");

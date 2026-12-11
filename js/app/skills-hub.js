@@ -63,14 +63,6 @@
     updateSkillsStatusbar();
     if (typeof recordDailyActivity === "function") recordDailyActivity("skill:" + skillKey + ":" + levelCode);
     if (typeof checkRewards === "function") checkRewards(prevXp);
-    if (passedNow && completeLevelIfReady(levelCode)) {
-      setTimeout(function () {
-        var t = document.getElementById("xp-toast");
-        t.textContent = pendingUnlock ? "Level " + levelCode + " complete! " + pendingUnlock + " unlocked 🎉" : "Level " + levelCode + " complete! 🎉";
-        t.hidden = false; t.classList.add("show");
-        setTimeout(function () { t.classList.remove("show"); }, 2600);
-      }, 1900);
-    }
   }
 
   function updateSkillsStatusbar() {

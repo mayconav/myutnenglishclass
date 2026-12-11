@@ -65,3 +65,14 @@
 @keyframes pathShake{ 25%{ margin-left:-6px; } 75%{ margin-left:6px; } }
 @media (max-width: 420px){ .path-node{ transform: translateX(calc(var(--x, 0) * .55)); } .path-node-text{ min-width: 110px; } }
 @media (prefers-reduced-motion: reduce){ .path-node.current .path-node-disc, .path-node-start{ animation:none; } }
+
+/* ---- Dinamismo: entrada escalonada, camino punteado y mascota ---- */
+.path-track{ position:relative; }
+.path-track::before{ content:""; position:absolute; left:50%; top: 40px; bottom: 40px; width:0; border-left: 3px dashed var(--border); transform: translateX(-50%); z-index:0; }
+.path-node{ z-index:1; animation: pathIn .5s cubic-bezier(.2,.9,.3,1.3) both; animation-delay: var(--d, 0ms); }
+.path-node:not(.locked):hover .path-node-disc{ transform: translateY(-3px) scale(1.06); }
+.path-mascot{ position:absolute; right: calc(100% + 4px); top: -4px; width: 52px; height: 52px; padding: 7px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--blue); box-shadow: var(--shadow-card); animation: pathBob 1.6s ease-in-out infinite; }
+.path-mascot .icon, .path-mascot svg{ width:100%; height:100%; }
+@keyframes pathIn{ from{ opacity:0; transform: translateX(var(--x, 0)) translateY(18px) scale(.8); } }
+@media (prefers-reduced-motion: reduce){ .path-node{ animation:none; } .path-mascot{ animation:none; } }
