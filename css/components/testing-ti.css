@@ -17,3 +17,13 @@
 .ti-result.fail{ border-top: 4px solid var(--red); }
 .ti-score{ font-family: var(--font-display); font-size: 44px; font-weight:800; margin: 4px 0; color: var(--ink); }
 .ti-actions{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top: 12px; }
+
+/* Skye en Testing TI */
+.ti-stage{ margin-bottom: 0; }
+.ti-say{ margin: 12px 0 18px; }
+#ti-hear{ margin-top: 10px; }
+/* Niveles bloqueados: botón gris, no azul */
+.gate-card.locked .ti-open, .ti-open:disabled{
+  background: var(--border) !important; background-image: none !important; color: var(--text-muted) !important;
+  box-shadow: none !important; border-color: transparent !important; cursor: not-allowed; opacity: 1;
+}

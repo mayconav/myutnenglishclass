@@ -63,18 +63,22 @@
      Se carga solo si el equipo tiene WebGL y no pidio reducir movimiento; si no, queda el reproductor normal. */
   var tutor = null, tutorTried = false;
   function loadTutorScript(src) { return new Promise(function (ok, bad) { var n = document.createElement("script"); n.src = src; n.onload = ok; n.onerror = bad; document.head.appendChild(n); }); }
-  function mountTutor() {
-    if (tutorTried) return; tutorTried = true;
-    var host = document.querySelector(".player-visual");
+  /* Monta el copiloto 3D dentro de "host"; resuelve con el control o con null si no se puede (sin WebGL, movimiento reducido...) */
+  function loadTutor3D(host) {
     var LC2 = window.Capacitor, isApp2 = !!(LC2 && LC2.isNativePlatform && LC2.isNativePlatform());
     var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!host || !window.WebGLRenderingContext || (calm && !isApp2)) return;
+    if (!host || !window.WebGLRenderingContext || (calm && !isApp2)) return Promise.resolve(null);
     var ready = window.UTNCopilot3D ? Promise.resolve() :
       (window.THREE ? Promise.resolve() : loadTutorScript("js/vendor/three-lite.min.js")).then(function () { return loadTutorScript("js/app/copilot3d.js"); });
-    ready.then(function () {
-      tutor = window.UTNCopilot3D.mount(host, function () { tutor = null; host.classList.remove("has-avatar"); });
-      if (tutor) { host.classList.add("has-avatar"); tutor.setActive(true); }
-    }).catch(function () { tutor = null; });
+    return ready.then(function () {
+      var ctl = window.UTNCopilot3D.mount(host, function () { host.classList.remove("has-avatar"); });
+      if (ctl) { host.classList.add("has-avatar"); ctl.setActive(true); }
+      return ctl || null;
+    }).catch(function () { return null; });
+  }
+  function mountTutor() {
+    if (tutorTried) return; tutorTried = true;
+    loadTutor3D(document.querySelector(".player-visual")).then(function (c) { tutor = c; });
   }
   function tutorDo(fn) { try { if (tutor) fn(tutor); } catch (e) {} }
 

@@ -49,3 +49,30 @@ test("cada nivel tiene 6 preguntas y 6 terminos", () => {
   w.TI_CODES.forEach((c) => { assert.strictEqual(w.TI_TESTS[c].qs.length, 6, c); assert.strictEqual(w.TI_TESTS[c].terms.length, 6, c); });
   a.close();
 });
+
+test("Skye aparece en Testing TI: lee los terminos y la pregunta con voz en ingles", async () => {
+  let spoken;
+  const a = loadApp({ beforeScripts: (w) => {
+    spoken = [];
+    w.SpeechSynthesisUtterance = function (t) { this.text = t; };
+    w.speechSynthesis = { getVoices: () => [], cancel() {}, speak(u) { spoken.push(u.text); setTimeout(() => u.onend && u.onend(), 0); } };
+  } });
+  const w = a.w;
+  w.state.stamps.push("A1"); w.goto("testingti");
+  w.openTiLevel("A1");
+  assert.ok(w.document.getElementById("ti-stage") && w.document.getElementById("ti-say"));
+  w.document.getElementById("ti-listen").click();
+  await new Promise((r) => setTimeout(r, 400 * 6 + 400));
+  assert.ok(spoken.includes("keyboard") && spoken.includes("password"), "dice los terminos clave");
+  w.document.getElementById("ti-start").click();
+  assert.ok(spoken.includes(w.tiRun.qs[0].q), "dice la pregunta");
+  a.close();
+});
+
+test("el boton de un nivel de Testing TI bloqueado queda gris (deshabilitado)", () => {
+  const a = loadApp(); const w = a.w;
+  w.state.stamps.push("A1"); w.goto("testingti");
+  const btns = [...w.document.querySelectorAll("#ti-levels .ti-open")];
+  assert.ok(!btns[0].disabled && btns.slice(1).every((b) => b.disabled));
+  a.close();
+});

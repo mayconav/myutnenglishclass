@@ -2,7 +2,37 @@
 /* Testing TI: pestana superior de ingles para TI. Se habilita al completar A1 (sello);
    dentro, los niveles A1-C2 van en orden: cada uno se abre al aprobar el anterior. */
   var TI_CODES = ["A1", "A2", "B1", "B2", "C1", "C2"];
-  var tiRun = null;
+  var tiRun = null, tiSkye = null, tiSkyeTried = false, tiVoiceToken = 0;
+
+  /* Skye dice en voz alta lo que aparece en su globo y mueve la boca; reacciona a tus respuestas */
+  function tiSkyeDo(fn) { try { if (tiSkye) fn(tiSkye); } catch (e) {} }
+  function tiMountSkye() {
+    if (tiSkyeTried) return; tiSkyeTried = true;
+    if (typeof loadTutor3D !== "function") return;
+    loadTutor3D(document.getElementById("ti-stage")).then(function (c) { tiSkye = c; });
+  }
+  function tiStopVoice() {
+    tiVoiceToken++;
+    if (typeof cancelLessonSpeech === "function") cancelLessonSpeech();
+  }
+  /* bubble = texto del globo; say = lo que se pronuncia en ingles (por defecto, el mismo texto) */
+  function tiSay(bubble, say, done) {
+    document.getElementById("ti-say").textContent = bubble;
+    if (say === false) { if (done) done(); return; }
+    var text = say || bubble;
+    if (typeof lessonAudioAvailable === "function" && lessonAudioAvailable()) {
+      tiSkyeDo(function (c) { c.talk(Math.max(900, text.length * 62)); });
+      speakLessonLine(text, function () { tiSkyeDo(function (c) { c.react("happy"); }); if (done) done(); });
+    } else if (done) { done(); }
+  }
+  function tiListenTerms(code) {
+    tiStopVoice();
+    var tok = tiVoiceToken, terms = TI_TESTS[code].terms;
+    (function next(i) {
+      if (tok !== tiVoiceToken || i >= terms.length) return;
+      tiSay(terms[i][0] + " = " + terms[i][1], terms[i][0], function () { setTimeout(function () { next(i + 1); }, 400); });
+    })(0);
+  }
 
   function tiUnlocked() { return state.stamps.indexOf("A1") !== -1; }
   function tiBest(code) { return (state.tiTests && state.tiTests[code]) || 0; }
@@ -29,6 +59,7 @@
   function tiLockedHint() { tiToast("🔒 Complete level A1 to unlock Testing TI."); }
 
   function renderTestingTI() {
+    tiStopVoice();
     document.getElementById("ti-panel").hidden = true;
     var grid = document.getElementById("ti-levels");
     grid.hidden = false; grid.innerHTML = "";
@@ -57,8 +88,11 @@
       '<p>Study the key terms, then answer 6 questions. Pass with ' + TI_PASS + ' correct.</p></div>' +
       '<div class="exercise-card"><p class="quiz-heading">Key terms</p><ul class="ti-terms">' +
       t.terms.map(function (x) { return "<li><b>" + x[0] + "</b><span>" + x[1] + "</span></li>"; }).join("") +
-      '</ul><button type="button" class="btn btn-primary" id="ti-start">Start test</button></div>';
+      '</ul><div class="ti-actions"><button type="button" class="btn btn-primary" id="ti-listen">🔊 Listen with Skye</button><button type="button" class="btn btn-primary" id="ti-start">Start test</button></div></div>';
+    document.getElementById("ti-listen").addEventListener("click", function () { tiListenTerms(code); });
     document.getElementById("ti-start").addEventListener("click", function () { startTiTest(code); });
+    tiStopVoice(); tiMountSkye();
+    tiSay("Level " + code + ": " + t.title + ". Tap Listen and I'll say each word.", "Level " + code + ". " + t.title + ".");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   document.getElementById("ti-back").addEventListener("click", renderTestingTI);
@@ -78,11 +112,16 @@
       '<div class="ti-progress" aria-hidden="true">' + r.qs.map(function (_, k) { return '<i class="' + (k < r.i ? "done" : k === r.i ? "now" : "") + '"></i>'; }).join("") + '</div>' +
       '<div class="exercise-card"><p class="ti-q">' + q.q + '</p><div class="quiz-options">' +
       q.o.map(function (o) { return '<button type="button" class="quiz-option">' + o + '</button>'; }).join("") +
-      '</div><p class="fill-feedback" id="ti-fb" role="status"></p><button type="button" class="btn btn-primary" id="ti-next" hidden>' +
+      '</div><button type="button" class="quiz-retry" id="ti-hear">🔊 Hear the question</button><p class="fill-feedback" id="ti-fb" role="status"></p><button type="button" class="btn btn-primary" id="ti-next" hidden>' +
       (r.i === r.qs.length - 1 ? "See result" : "Continue") + '</button></div>';
+    tiStopVoice(); tiSay(q.q);
+    document.getElementById("ti-hear").addEventListener("click", function () { tiStopVoice(); tiSay(q.q); });
     box.querySelectorAll(".quiz-option").forEach(function (btn) {
       btn.addEventListener("click", function () {
         var good = btn.textContent === q.a;
+        tiStopVoice();
+        tiSkyeDo(function (c) { c.react(good ? "happy" : "surprise"); });
+        tiSay(good ? "Great job!" : "Not quite. The answer is: " + q.a, false);
         box.querySelectorAll(".quiz-option").forEach(function (b) {
           b.disabled = true;
           if (b.textContent === q.a) b.classList.add("correct"); else if (b === btn) b.classList.add("incorrect");
@@ -120,6 +159,8 @@
       '<div class="ti-actions"><button type="button" class="btn btn-primary" id="ti-again">' + (passed ? "Retake" : "Try again") + '</button>' +
       (passed && next ? '<button type="button" class="btn btn-primary" id="ti-nextlvl">Go to ' + next + '</button>' : "") +
       '<button type="button" class="quiz-retry" id="ti-list">All levels</button></div></div>';
+    tiStopVoice(); tiSkyeDo(function (c) { c.react(passed ? "spin" : "surprise"); });
+    tiSay(passed ? "Congratulations! You passed level " + r.code + "." : "Good try! Study the words and try again.");
     document.getElementById("ti-again").addEventListener("click", function () { openTiLevel(r.code); });
     document.getElementById("ti-list").addEventListener("click", renderTestingTI);
     var nb = document.getElementById("ti-nextlvl");
