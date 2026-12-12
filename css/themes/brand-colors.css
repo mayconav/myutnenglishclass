@@ -1,0 +1,30 @@
+/* ============ COLOR CON SIGNIFICADO ============
+   Va al final de css-order.json. Azul marino = marca, dorado = avance y logro.
+   Rojo / verde / azul por bloque solo para los niveles del MCER (A, B, C) y los estados. */
+
+/* 1) Todas las secciones comparten el mismo acento (antes: verde, morado, amarillo y naranja) */
+body[data-section][data-section]{ --accent: var(--u-navy); --accent-bright: var(--blue); }
+:root[data-theme="dark"] body[data-section][data-section]{ --accent: #7FA8EA; --accent-bright: var(--blue-light); }
+body[data-section][data-section] .section-head h2::after{ background: var(--u-gold); }
+.puz-app.puz-app{ --puz-tint: rgba(12,78,184,.12); --puz-ring: rgba(12,78,184,.42); }
+:root[data-theme="dark"] .puz-app.puz-app{ --puz-tint: rgba(59,116,214,.24); --puz-ring: rgba(127,168,234,.5); }
+
+/* 2) Temas de gramatica: un solo color de marca */
+.grammar-cat.grammar-cat[data-color]{ --cat: var(--blue); border-left-color: var(--blue); }
+.grammar-cat.grammar-cat[data-color] .grammar-cat-num{ color: var(--blue); background: color-mix(in srgb, var(--blue) 14%, transparent); }
+:root[data-theme="dark"] .grammar-cat.grammar-cat[data-color] .grammar-cat-num{ color: #7FA8EA; }
+.grammar-subgroup-tenses{ color: var(--accent, var(--blue)); }
+
+/* 3) Tarjetas de cifras: sin rojos ni verdes decorativos */
+.progress-summary .summary-card.summary-card{ border-bottom-color: var(--u-gold); }
+.admin-stat-card.admin-stat-card{ border-top-color: var(--blue); }
+#admin-stats .admin-stat-card.admin-stat-card:nth-child(3){ border-top-color: var(--red); } /* inactivos: si es alerta */
+.hx-card.hx-card:nth-child(3){ border-top-color: var(--u-gold); }
+body.is-student .hw-card.hw-card:not([hidden]){ border-top-color: var(--u-gold); }
+
+/* 4) Testing TI: el circulo lleva el color de su nivel; el dorado queda para el nivel aprobado */
+#ti-levels .gate-card:not(.locked) .gate-code{
+  color: #fff; background: var(--lv);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.18), 0 0 0 3px var(--surface), 0 0 0 5px var(--lv);
+}
+#ti-levels .gate-card.passed .gate-code{ box-shadow: inset 0 0 0 3px rgba(255,255,255,.3), 0 0 0 3px var(--surface), 0 0 0 6px var(--u-gold); }

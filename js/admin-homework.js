@@ -127,7 +127,7 @@
       '<label class="hw-field"><span>Type</span><select id="hw-kind" class="modal-input"><option value="lesson">Lesson</option><option value="quiz">Grammar quiz</option><option value="verbs">Verb review</option></select></label>' +
       '<label class="hw-field hw-field-wide"><span>What to assign</span><select id="hw-ref" class="modal-input">' + lessons + '</select></label>' +
       '<label class="hw-field"><span>Due date</span><input type="date" id="hw-due" class="modal-input" min="' + localDay(Date.now()) + '"></label>' +
-      '<label class="hw-field hw-field-wide"><span>Note for students (optional)</span><input type="text" id="hw-note" class="modal-input" maxlength="200" placeholder="e.g. Do it before Friday\'s class"></label>' +
+      '<label class="hw-field hw-field-note"><span>Note for students (optional)</span><input type="text" id="hw-note" class="modal-input" maxlength="200" placeholder="e.g. Do it before Friday\'s class"></label>' +
       '<button type="button" class="btn btn-primary hw-assign" id="hw-assign">Assign to ' + esc(group) + '</button>' +
       '</div><p class="hw-msg" id="hw-msg" role="status" aria-live="polite"></p>';
   }
