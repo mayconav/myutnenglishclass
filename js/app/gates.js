@@ -165,6 +165,7 @@
       pendingUnlock = null;
     }
 
+    var gateItems = [];
     LEVELS.forEach(function (lvl, li) {
       var earned = state.stamps.indexOf(lvl.code) !== -1;
       var locked = li > state.currentLevelIndex;
@@ -226,9 +227,11 @@
         unit.appendChild(rev);
       }
       grid.appendChild(unit);
+      gateItems.push({ el: unit, code: lvl.code, status: locked ? "closed" : earned ? "landed" : "boarding" });
       /* avion: en el nodo actual (o el ultimo si todo esta hecho); sin avion en niveles bloqueados */
       var planeIdx = locked ? -1 : nodes.findIndex(function (n) { return !(n.done || earned); });
       if (!locked && planeIdx === -1) planeIdx = nodes.length - 1;
       mountFlight(track, lvl.code, planeIdx);
     });
+    if (typeof boardingGates === "function") boardingGates("learn", gateItems);
   }

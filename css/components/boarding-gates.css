@@ -1,0 +1,20 @@
+/* Puertas de abordar (js/app/boarding-gates.js) */
+.gate-strip{
+  display: flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 7px 12px; min-width: 0;
+  border-radius: 10px; background: var(--u-navy); color: #fff;
+  font: 600 12px var(--font-display); border-bottom: 2px dashed rgba(255,255,255,.28);
+}
+.gate-strip .icon{ width: 15px; height: 15px; flex: 0 0 auto; }
+.gate-strip b{ margin-left: auto; color: var(--u-gold); }
+.gate-strip.is-landed b{ color: #7FE0B5; }
+.gate-strip.is-closed{ background: var(--paper); color: var(--text-muted); border: 1px dashed var(--paper-line); }
+.gate-strip.is-closed b{ color: inherit; }
+.path-unit > .gate-strip{ width: 100%; box-sizing: border-box; }
+.gate-opening{ position: relative; animation: gateGlow 1.4s ease .5s 2; }
+.gate-opening .gate-strip{ animation: gateBoard .7s cubic-bezier(.22,1,.36,1) .5s both; }
+.gate-opening .gate-strip .icon{ animation: gateTakeoff 1.1s cubic-bezier(.22,1,.36,1) 1s both; }
+@keyframes gateGlow{ 0%,100%{ outline: 0 solid transparent; } 45%{ outline: 4px solid var(--u-gold); outline-offset: 4px; } }
+@keyframes gateBoard{ from{ clip-path: inset(0 100% 0 0); } to{ clip-path: inset(0 0 0 0); } }
+@keyframes gateTakeoff{ from{ transform: translateX(-14px) rotate(-20deg); opacity: 0; } to{ transform: none; opacity: 1; } }
+@media (prefers-reduced-motion: reduce){ .gate-opening, .gate-opening .gate-strip, .gate-opening .gate-strip .icon{ animation: none; } }
+:root[data-theme="dark"] .gate-status.done{ color: var(--green-light); }

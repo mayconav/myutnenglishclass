@@ -63,6 +63,7 @@
     document.getElementById("ti-panel").hidden = true;
     var grid = document.getElementById("ti-levels");
     grid.hidden = false; grid.innerHTML = "";
+    var gateItems = [];
     TI_CODES.forEach(function (code, i) {
       var t = TI_TESTS[code], open = tiLevelOpen(i), passed = tiPassed(code);
       var card = document.createElement("article");
@@ -76,7 +77,9 @@
         (passed ? "Retake" : open ? "Start" : "🔒 Locked") + '</button>';
       if (open) card.querySelector(".ti-open").addEventListener("click", function () { openTiLevel(code); });
       grid.appendChild(card);
+      gateItems.push({ el: card, code: code, status: passed ? "landed" : open ? "boarding" : "closed" });
     });
+    if (typeof boardingGates === "function") boardingGates("ti", gateItems);
   }
 
   function openTiLevel(code) {
