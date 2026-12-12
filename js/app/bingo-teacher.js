@@ -32,22 +32,28 @@
 
   /* ============ PESTANAS DEL PANEL DE ADMIN ============ */
   function initAdminTabs() {
-    var tabStudents = bt$("admin-tab-students");
-    var tabBingo = bt$("admin-tab-bingo");
-    var viewStudents = bt$("admin-view-students");
-    var viewBingo = bt$("admin-view-bingo");
-    if (!tabStudents || !tabBingo || !viewStudents || !viewBingo) return;
-    if (tabStudents.dataset.bound === "1" && tabBingo.dataset.bound === "1") return; // evita duplicar listeners si el panel se reinicia
-    tabStudents.dataset.bound = "1"; tabBingo.dataset.bound = "1";
+    var tabs = {
+      students: { btn: bt$("admin-tab-students"), view: bt$("admin-view-students") },
+      bingo:    { btn: bt$("admin-tab-bingo"),    view: bt$("admin-view-bingo") },
+      insights: { btn: bt$("admin-tab-insights"), view: bt$("admin-view-insights") }
+    };
+    var names = Object.keys(tabs);
+    for (var i = 0; i < names.length; i++) if (!tabs[names[i]].btn || !tabs[names[i]].view) return;
+    if (tabs.students.btn.dataset.bound === "1") return; // evita duplicar listeners si el panel se reinicia
     function activate(which) {
-      var isStudents = which === "students";
-      tabStudents.classList.toggle("active", isStudents);
-      tabBingo.classList.toggle("active", !isStudents);
-      viewStudents.hidden = !isStudents;
-      viewBingo.hidden = isStudents;
+      names.forEach(function (n) {
+        tabs[n].btn.classList.toggle("active", n === which);
+        tabs[n].view.hidden = n !== which;
+      });
     }
-    tabStudents.addEventListener("click", function () { activate("students"); });
-    tabBingo.addEventListener("click", function () { activate("bingo"); });
+    names.forEach(function (n) {
+      tabs[n].btn.dataset.bound = "1";
+      tabs[n].btn.addEventListener("click", function () { activate(n); });
+    });
+    var refresh = bt$("insights-refresh");
+    if (refresh) refresh.addEventListener("click", function () {
+      if (typeof window.__UTN_ADMIN_REFRESH__ === "function") window.__UTN_ADMIN_REFRESH__();
+    });
   }
 
   /* ============ SELECTOR DE GRUPO ============ */

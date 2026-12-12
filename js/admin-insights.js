@@ -1,0 +1,332 @@
+"use strict";
+/* Pestana "Insights" del panel del profesor.
+   Usa los MISMOS documentos de /students que ya descarga la pestana Students
+   (cero lecturas extra de Firestore): auth.js llama a __UTN_INSIGHTS__.setStudents(lista).
+
+   Dos partes:
+   1) computeInsights(): calculo puro (sin DOM) para poder probarlo con node --test.
+   2) render: dibuja tarjetas, barras y listas dentro de #admin-view-insights.
+
+   Datos que lee de cada alumno (progress): completedLessons, quizBest, verbStats,
+   tiTests, activeDays, lastActiveDay, skillsXP. Nada se escribe. */
+(function (root) {
+  var DAY_MS = 86400000;
+  var INACTIVE_DAYS = 7;
+  var ACTIVITY_DAYS = 14;
+  var TI_PASS = 4; // mismo valor que TI_PASS en js/app/testing-ti.js
+  var LEVEL_CODES = ["A1", "A2", "B1", "B2", "C1", "C2"];
+  var TOP_N = 8;
+
+  function localDay(ms) {
+    var d = new Date(ms), m = d.getMonth() + 1, day = d.getDate();
+    return d.getFullYear() + "-" + (m < 10 ? "0" : "") + m + "-" + (day < 10 ? "0" : "") + day;
+  }
+  function isDayString(s) { return typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+
+  /* Misma regla que lastActivityMs() de auth.js (se puede reemplazar via opts). */
+  function defaultLastActivityMs(d) {
+    var best = (d.updatedAt && d.updatedAt.toMillis) ? d.updatedAt.toMillis() : 0;
+    var day = d.progress && d.progress.lastActiveDay;
+    if (isDayString(day)) {
+      var p = day.split("-");
+      var t = new Date(+p[0], +p[1] - 1, +p[2]).getTime();
+      if (t > best) best = t;
+    }
+    return best;
+  }
+
+  function num(v) { return typeof v === "number" && isFinite(v) ? v : 0; }
+  function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
+  function arr(v) { return Array.isArray(v) ? v : []; }
+
+  /* students: [{ id, data }]  ·  opts: { group, now, lastActivityMs } */
+  function computeInsights(students, opts) {
+    opts = opts || {};
+    var now = opts.now || Date.now();
+    var group = opts.group || "";
+    var lastMs = opts.lastActivityMs || defaultLastActivityMs;
+
+    var scope = arr(students).filter(function (s) {
+      var d = s.data || {};
+      if (d.disabled) return false;
+      var g = (d.grupo || "").trim();
+      if (group === "__none__") return !g;
+      if (group) return g === group;
+      return true;
+    });
+
+    var out = {
+      total: scope.length,
+      activeThisWeek: 0,
+      neverStarted: 0,
+      avgLessons: 0,
+      avgQuizPct: null,
+      hardVerbs: [],
+      hardQuizzes: [],
+      testingTi: [],
+      levels: [],
+      activity: [],
+      attention: [],
+      attentionTotal: 0
+    };
+    if (!scope.length) {
+      out.testingTi = LEVEL_CODES.map(function (c) { return { code: c, tried: 0, passed: 0 }; });
+      out.levels = LEVEL_CODES.map(function (c) { return { code: c, students: 0, completions: 0 }; });
+      out.activity = lastDays(now, {});
+      return out;
+    }
+
+    var verbAgg = {}, quizAgg = {}, tiAgg = {}, levelAgg = {}, dayCount = {};
+    LEVEL_CODES.forEach(function (c) { tiAgg[c] = { code: c, tried: 0, passed: 0 }; levelAgg[c] = { code: c, students: 0, completions: 0 }; });
+    var lessonSum = 0, quizPctSum = 0, quizPctN = 0;
+    var weekAgo = now - INACTIVE_DAYS * DAY_MS;
+
+    scope.forEach(function (s) {
+      var d = s.data || {}, p = obj(d.progress);
+      var done = arr(p.completedLessons);
+      lessonSum += done.length;
+
+      /* Actividad */
+      var act = lastMs(d);
+      var inactive = !act || act < weekAgo;
+      if (!inactive) out.activeThisWeek++;
+      var started = done.length > 0 || num(p.skillsXP) > 0 || Object.keys(obj(p.quizBest)).length > 0 ||
+        Object.keys(obj(p.verbStats)).length > 0 || arr(p.activeDays).length > 0;
+      if (!started) out.neverStarted++;
+      if (inactive || !started) {
+        out.attentionTotal++;
+        out.attention.push({
+          id: s.id, name: d.nombre || "—", group: (d.grupo || "").trim(), lastMs: act,
+          reason: !started ? "never" : "inactive",
+          lessons: done.length
+        });
+      }
+
+      /* Dias activos (ultimos 14) */
+      var seen = {};
+      arr(p.activeDays).forEach(function (x) { if (isDayString(x)) seen[x] = true; });
+      if (isDayString(p.lastActiveDay)) seen[p.lastActiveDay] = true;
+      Object.keys(seen).forEach(function (x) { dayCount[x] = (dayCount[x] || 0) + 1; });
+
+      /* Lecciones por nivel (ids "A1-0") */
+      var perLevel = {};
+      done.forEach(function (id) {
+        var code = String(id).split("-")[0];
+        if (levelAgg[code]) { levelAgg[code].completions++; perLevel[code] = true; }
+      });
+      Object.keys(perLevel).forEach(function (c) { levelAgg[c].students++; });
+
+      /* Quizzes de gramatica (mejor nota por alumno) */
+      var qb = obj(p.quizBest), qKeys = Object.keys(qb), mySum = 0, myN = 0;
+      qKeys.forEach(function (id) {
+        var pct = num(qb[id]);
+        var a = quizAgg[id] || (quizAgg[id] = { id: id, n: 0, sum: 0 });
+        a.n++; a.sum += pct; mySum += pct; myN++;
+      });
+      if (myN) { quizPctSum += mySum / myN; quizPctN++; }
+
+      /* Verbos: aciertos/errores acumulados */
+      var vs = obj(p.verbStats);
+      Object.keys(vs).forEach(function (key) {
+        var v = obj(vs[key]), ok = num(v.ok), bad = num(v.bad);
+        if (!ok && !bad) return;
+        var a = verbAgg[key] || (verbAgg[key] = { key: key, ok: 0, bad: 0, students: 0, failedBy: 0 });
+        a.ok += ok; a.bad += bad; a.students++;
+        if (bad > 0) a.failedBy++;
+      });
+
+      /* Testing TI */
+      var ti = obj(p.tiTests);
+      LEVEL_CODES.forEach(function (c) {
+        if (ti[c] === undefined) return;
+        tiAgg[c].tried++;
+        if (num(ti[c]) >= TI_PASS) tiAgg[c].passed++;
+      });
+    });
+
+    out.avgLessons = lessonSum / scope.length;
+    out.avgQuizPct = quizPctN ? quizPctSum / quizPctN : null;
+
+    /* Verbos mas dificiles: al menos 3 intentos y 2 errores, y 2+ alumnos si el grupo lo permite */
+    var minStudents = scope.length >= 3 ? 2 : 1;
+    out.hardVerbs = Object.keys(verbAgg).map(function (k) {
+      var a = verbAgg[k];
+      a.rate = a.bad / (a.ok + a.bad);
+      return a;
+    }).filter(function (a) {
+      return (a.ok + a.bad) >= 3 && a.bad >= 2 && a.failedBy >= minStudents;
+    }).sort(function (a, b) { return (b.bad - a.bad) || (b.rate - a.rate); }).slice(0, TOP_N);
+
+    /* Quizzes con peor nota promedio (minimo 2 alumnos, o 1 si el grupo es muy chico) */
+    var minQ = scope.length >= 3 ? 2 : 1;
+    out.hardQuizzes = Object.keys(quizAgg).map(function (id) {
+      var a = quizAgg[id];
+      return { id: id, n: a.n, avg: a.sum / a.n };
+    }).filter(function (a) { return a.n >= minQ; })
+      .sort(function (a, b) { return (a.avg - b.avg) || (b.n - a.n); }).slice(0, TOP_N);
+
+    out.testingTi = LEVEL_CODES.map(function (c) { return tiAgg[c]; });
+    out.levels = LEVEL_CODES.map(function (c) { return levelAgg[c]; });
+    out.activity = lastDays(now, dayCount);
+
+    /* Quien necesita atencion: primero los que nunca empezaron, luego los mas inactivos */
+    out.attention.sort(function (a, b) {
+      if (a.reason !== b.reason) return a.reason === "never" ? -1 : 1;
+      return a.lastMs - b.lastMs;
+    });
+    out.attention = out.attention.slice(0, 10);
+    return out;
+  }
+
+  function lastDays(now, dayCount) {
+    var list = [];
+    for (var i = ACTIVITY_DAYS - 1; i >= 0; i--) {
+      var key = localDay(now - i * DAY_MS);
+      list.push({ day: key, count: dayCount[key] || 0 });
+    }
+    return list;
+  }
+
+  /* ---------------- Render ---------------- */
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+    });
+  }
+  function pct(n) { return Math.round(n) + "%"; }
+  function prettyQuiz(id) {
+    return String(id).replace(/[-_]+/g, " ").replace(/\b[a-z]/g, function (c) { return c.toUpperCase(); });
+  }
+  function prettyVerb(key) {
+    var parts = String(key).split("|");
+    return { base: parts[0], form: parts[1] === "pp" ? "past participle" : "past simple" };
+  }
+  function sinceLabel(ms, now) {
+    if (!ms) return "No activity yet";
+    var days = Math.floor((now - ms) / DAY_MS);
+    if (days <= 0) return "Today";
+    if (days === 1) return "Yesterday";
+    return days + " days ago";
+  }
+  function bar(valuePct, tone) {
+    var w = Math.max(0, Math.min(100, valuePct));
+    return '<span class="ins-bar"><span class="ins-bar-fill ins-tone-' + tone + '" style="width:' + w.toFixed(0) + '%"></span></span>';
+  }
+  function card(title, hint, body) {
+    return '<section class="ins-card"><h3 class="ins-card-title">' + title + '</h3>' +
+      (hint ? '<p class="ins-card-hint">' + hint + '</p>' : "") + body + '</section>';
+  }
+  function empty(msg) { return '<p class="ins-empty">' + msg + '</p>'; }
+
+  function renderHtml(r, now) {
+    var kpis =
+      '<div class="ins-kpis">' +
+      kpi(r.total, "Active students") +
+      kpi(r.activeThisWeek + (r.total ? ' <small>/ ' + r.total + '</small>' : ""), "Active in the last 7 days") +
+      kpi(r.avgLessons.toFixed(1), "Avg. lessons completed") +
+      kpi(r.avgQuizPct === null ? "—" : pct(r.avgQuizPct), "Avg. best quiz score") +
+      '</div>';
+
+    var verbs = r.hardVerbs.length ? '<ol class="ins-list">' + r.hardVerbs.map(function (v) {
+      var pv = prettyVerb(v.key), rate = v.rate * 100;
+      return '<li><span class="ins-list-main"><strong>' + esc(pv.base) + '</strong> <small>' + pv.form + '</small></span>' +
+        bar(rate, rate >= 50 ? "bad" : "mid") +
+        '<span class="ins-list-num">' + v.bad + ' misses · ' + v.failedBy + ' student' + (v.failedBy === 1 ? "" : "s") + '</span></li>';
+    }).join("") + '</ol>' : empty("Not enough verb practice yet. Needs a few answers from the group.");
+
+    var quizzes = r.hardQuizzes.length ? '<ol class="ins-list">' + r.hardQuizzes.map(function (q) {
+      return '<li><span class="ins-list-main"><strong>' + esc(prettyQuiz(q.id)) + '</strong></span>' +
+        bar(q.avg, q.avg < 60 ? "bad" : q.avg < 80 ? "mid" : "good") +
+        '<span class="ins-list-num">' + pct(q.avg) + ' · ' + q.n + ' student' + (q.n === 1 ? "" : "s") + '</span></li>';
+    }).join("") + '</ol>' : empty("No grammar quiz results yet.");
+
+    var maxLv = 0;
+    r.levels.forEach(function (l) { if (l.students > maxLv) maxLv = l.students; });
+    var levels = '<ul class="ins-list ins-list-plain">' + r.levels.map(function (l, i) {
+      var t = r.testingTi[i];
+      return '<li><span class="ins-list-main"><strong>' + l.code + '</strong></span>' +
+        bar(r.total ? (l.students / r.total) * 100 : 0, "good") +
+        '<span class="ins-list-num">' + l.students + ' with lessons · ' + t.passed + '/' + t.tried + ' passed TI</span></li>';
+    }).join("") + '</ul>';
+
+    var maxAct = 1;
+    r.activity.forEach(function (a) { if (a.count > maxAct) maxAct = a.count; });
+    var chart = '<div class="ins-chart" role="img" aria-label="Students active per day, last ' + r.activity.length + ' days">' +
+      r.activity.map(function (a) {
+        var h = a.count ? Math.max(6, (a.count / maxAct) * 100) : 2;
+        var dd = a.day.slice(8);
+        return '<div class="ins-col" title="' + a.day + ': ' + a.count + ' student' + (a.count === 1 ? "" : "s") + '">' +
+          '<span class="ins-col-num">' + (a.count || "") + '</span>' +
+          '<span class="ins-col-bar" style="height:' + h.toFixed(0) + '%"></span>' +
+          '<span class="ins-col-day">' + dd + '</span></div>';
+      }).join("") + '</div>';
+
+    var attn = r.attention.length ? '<ul class="ins-attn">' + r.attention.map(function (a) {
+      return '<li><span class="ins-attn-name">' + esc(a.name) + (a.group ? ' <small>' + esc(a.group) + '</small>' : "") + '</span>' +
+        '<span class="ins-chip ins-chip-' + (a.reason === "never" ? "never" : "idle") + '">' +
+        (a.reason === "never" ? "Never started" : sinceLabel(a.lastMs, now)) + '</span></li>';
+    }).join("") + '</ul>' + (r.attentionTotal > r.attention.length
+      ? '<p class="ins-card-hint">Showing 10 of ' + r.attentionTotal + '. The full list is in the Students tab (filter: Inactive).</p>' : "")
+      : empty("Everyone has been active this week. 🎉");
+
+    return kpis +
+      '<div class="ins-grid">' +
+      card("Verbs the group misses most", "Past simple and past participle drills, from every student's practice history.", verbs) +
+      card("Grammar quizzes with the lowest scores", "Average of each student's best score, so real first-try results are usually lower.", quizzes) +
+      card("Students to check in with", "No activity in 7+ days, or never started.", attn) +
+      card("Progress by level", "Students with at least one lesson done, and Testing TI results (pass = " + TI_PASS + "/6).", levels) +
+      '</div>' +
+      card("Daily activity, last " + r.activity.length + " days", "How many students were active each day.", chart);
+  }
+  function kpi(value, label) {
+    return '<div class="admin-stat-card"><span class="admin-stat-num">' + value + '</span><span class="admin-stat-label">' + label + '</span></div>';
+  }
+
+  /* ---------------- Conexion con el panel ---------------- */
+  var students = [];
+  var hooks = {};
+  function groupsOf(list) {
+    var set = {};
+    list.forEach(function (s) { var g = ((s.data || {}).grupo || "").trim(); if (g) set[g] = true; });
+    return Object.keys(set).sort();
+  }
+  function render() {
+    var host = root.document && root.document.getElementById("insights-body");
+    if (!host) return;
+    init(); // por si el DOM aun no estaba listo cuando cargo el script
+    var sel = root.document.getElementById("insights-group");
+    var current = sel ? sel.value : "";
+    if (sel) {
+      var html = '<option value="">All groups</option><option value="__none__">Unassigned</option>';
+      groupsOf(students).forEach(function (g) { html += '<option value="' + esc(g) + '">' + esc(g) + '</option>'; });
+      sel.innerHTML = html;
+      var ok = false;
+      for (var i = 0; i < sel.options.length; i++) if (sel.options[i].value === current) ok = true;
+      sel.value = ok ? current : "";
+    }
+    var now = Date.now();
+    var r = computeInsights(students, { group: sel ? sel.value : "", now: now, lastActivityMs: hooks.lastActivityMs });
+    host.innerHTML = r.total || students.length
+      ? renderHtml(r, now)
+      : empty("No students registered yet.");
+  }
+  function setStudents(list, h) {
+    students = arr(list);
+    hooks = h || {};
+    render();
+  }
+  function init() {
+    var sel = root.document && root.document.getElementById("insights-group");
+    if (sel && !sel.dataset.bound) { sel.dataset.bound = "1"; sel.addEventListener("change", render); }
+  }
+
+  var api = { computeInsights: computeInsights, setStudents: setStudents, render: render, init: init, TI_PASS: TI_PASS };
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  if (root) {
+    root.__UTN_INSIGHTS__ = api;
+    if (root.document) {
+      if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", init);
+      else init();
+    }
+  }
+})(typeof window !== "undefined" ? window : null);

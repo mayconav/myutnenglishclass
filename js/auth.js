@@ -435,6 +435,7 @@
       renderAdminStats(allStudents);
       refreshGroupFilterOptions();
       applyFilter();
+      if (window.__UTN_INSIGHTS__) window.__UTN_INSIGHTS__.setStudents(allStudents, { lastActivityMs: lastActivityMs });
     }).catch(function () {
       tbody.innerHTML = '<tr><td colspan="8" class="admin-empty">Could not load the list. Check your Firestore rules.</td></tr>';
     });
@@ -606,6 +607,7 @@
   });
 
   function initAdminPanel() {
+    window.__UTN_ADMIN_REFRESH__ = refreshStudents; // lo usa el boton "Refresh data" de Insights
     refreshStudents();
   }
 })();
