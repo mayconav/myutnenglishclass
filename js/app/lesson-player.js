@@ -84,6 +84,74 @@
 
   function lineLabel(i, n) { return i + " / " + n; }
 
+  /* Transcripcion navegable: cada linea es un boton; la que suena se resalta y las ya dichas se atenuan */
+  function setPlayerStatus(txt) { var el = document.getElementById("player-status"); if (el) el.textContent = txt; }
+  function currentLesson() { return LESSONS[LEVELS[activeLevelIndex].code][activeLessonIndex]; }
+  function renderTranscript(lesson) {
+    var ol = document.getElementById("player-transcript");
+    if (!ol) return;
+    ol.innerHTML = "";
+    lesson.captions.forEach(function (c, i) {
+      var li = document.createElement("li");
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "pt-line"; b.dataset.i = i;
+      var n = document.createElement("span"); n.className = "pt-n"; n.textContent = i + 1;
+      var t = document.createElement("span"); t.className = "pt-t"; t.textContent = c.text;
+      b.appendChild(n); b.appendChild(t);
+      b.addEventListener("click", function () { jumpToLine(i, true); });
+      li.appendChild(b); ol.appendChild(li);
+    });
+  }
+  function markLine(i, allDone) {
+    var ol = document.getElementById("player-transcript");
+    if (!ol) return;
+    ol.querySelectorAll(".pt-line").forEach(function (b, k) {
+      b.classList.toggle("current", !allDone && k === i);
+      b.classList.toggle("done", allDone ? true : k < i);
+      if (!allDone && k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    });
+    var cur = ol.querySelector(".pt-line.current");
+    if (cur && ol.scrollHeight > ol.clientHeight + 4) {   // solo mueve la lista interna, nunca la pagina
+      var top = cur.parentNode.offsetTop - ol.offsetTop - 8;
+      try { ol.scrollTo({ top: top, behavior: "smooth" }); } catch (e) { ol.scrollTop = top; }
+    }
+  }
+  /* Salta a una linea (anterior / siguiente / clic en la transcripcion). Si estaba sonando, sigue desde ahi. */
+  function jumpToLine(i, autoplay) {
+    var lesson = currentLesson(), n = lesson.captions.length;
+    i = Math.max(0, Math.min(n - 1, i));
+    player.token = (player.token || 0) + 1;
+    cancelLessonSpeech();
+    player.idx = i;
+    if (autoplay && lessonAudioAvailable()) {
+      player.playing = true; setPlayUi(true);
+      playLessonFrom(i, player.token);
+      return;
+    }
+    player.playing = false; setPlayUi(false);
+    document.getElementById("player-caption").textContent = lesson.captions[i].text;
+    document.getElementById("player-fill").style.width = Math.round((i / n) * 100) + "%";
+    document.getElementById("player-current").textContent = lineLabel(i + 1, n);
+    markLine(i);
+    setPlayerStatus("Line " + (i + 1) + " of " + n);
+  }
+  function buildSpeedSeg() {
+    var seg = document.getElementById("player-speed-seg"), sel = document.getElementById("player-speed-select");
+    if (!seg || !sel || seg.children.length) return;
+    Array.prototype.forEach.call(sel.options, function (o) {
+      var b = document.createElement("button");
+      b.type = "button"; b.setAttribute("role", "radio"); b.dataset.v = o.value; b.textContent = o.text;
+      b.setAttribute("aria-checked", o.selected ? "true" : "false");
+      b.addEventListener("click", function () {
+        sel.value = o.value;
+        player.speed = parseFloat(o.value);
+        Array.prototype.forEach.call(seg.children, function (x) { x.setAttribute("aria-checked", x === b ? "true" : "false"); });
+        if (player.playing) jumpToLine(player.idx || 0, true);   // aplica la nueva velocidad desde la linea actual
+      });
+      seg.appendChild(b);
+    });
+  }
+
   function stopPlayer() {
     player.token = (player.token || 0) + 1;      // invalida cualquier linea que siga sonando
     cancelLessonSpeech();
@@ -97,6 +165,10 @@
     document.getElementById("player-current").textContent = lineLabel(0, lesson ? lesson.captions.length : 0);
     var visual = document.querySelector(".player-visual");
     if (visual) visual.classList.remove("playing");
+    var card = document.querySelector(".player-card");
+    if (card) card.classList.remove("playing");
+    markLine(-1, false);
+    setPlayerStatus("Ready to play");
   }
 
   function formatTime(sec) {
@@ -113,6 +185,8 @@
     document.getElementById("leccion-desc").textContent = "Listen to the audio, follow the transcript, and complete the quiz to stamp your progress.";
     document.getElementById("player-total").textContent = lesson.captions.length + " lines";
     document.getElementById("player-caption").textContent = "Press play to listen and follow the transcript.";
+    renderTranscript(lesson);
+    buildSpeedSeg();
     stopPlayer();
     mountTutor();
     renderLessonTabs(levelIdx, lessonIdx);
@@ -144,6 +218,10 @@
   function setPlayUi(on) {
     document.getElementById("player-play-icon").innerHTML = UTNIcons.svg(on ? "pause" : "play");
     document.querySelector(".player-visual").classList.toggle("playing", on);
+    var card = document.querySelector(".player-card");
+    if (card) card.classList.toggle("playing", on);
+    document.getElementById("player-play").setAttribute("aria-label", on ? "Pause" : "Play");
+    if (!on && player.idx) setPlayerStatus("Paused");
   }
   function playLessonFrom(i, token) {
     if (token !== player.token || !player.playing) return;
@@ -155,9 +233,13 @@
       setPlayUi(false);
       document.getElementById("player-fill").style.width = "100%";
       document.getElementById("player-current").textContent = lineLabel(n, n);
+      markLine(-1, true);
+      setPlayerStatus("Finished. Play again or take the quiz");
       return;
     }
     player.idx = i;
+    markLine(i);
+    setPlayerStatus("Speaking: line " + (i + 1) + " of " + n);
     document.getElementById("player-caption").textContent = lesson.captions[i].text;
     document.getElementById("player-fill").style.width = Math.round((i / n) * 100) + "%";
     document.getElementById("player-current").textContent = lineLabel(i + 1, n);
@@ -174,7 +256,7 @@
     var lesson = LESSONS[LEVELS[activeLevelIndex].code][activeLessonIndex];
     if (!lessonAudioAvailable()) {
       document.getElementById("player-caption").textContent =
-        "This device has no English voice. Read the transcript: " + lesson.captions.map(function (c) { return c.text; }).join(" ");
+        "This device has no English voice. Read the transcript below and follow along.";
       return;
     }
     if (player.playing) {                           // pausa: se retoma desde la misma linea
@@ -192,6 +274,12 @@
 
   document.getElementById("player-speed-select").addEventListener("change", function (e) {
     player.speed = parseFloat(e.target.value);
+  });
+  document.getElementById("player-prev").addEventListener("click", function () {
+    jumpToLine((player.idx || 0) - 1, player.playing);
+  });
+  document.getElementById("player-next").addEventListener("click", function () {
+    jumpToLine((player.idx || 0) + 1, player.playing);
   });
 
   /* ============ QUIZ (mcq / fill / match) ============ */
