@@ -8,7 +8,7 @@
    - Firestore y el resto de dominios externos no se tocan. */
 
 /* BUILD:START (generado por scripts/build.js; no editar a mano) */
-const CACHE = 'myutn-595dc26a';
+const CACHE = 'myutn-17ace5c8';
 const CORE = [
   "/",
   "/index.html",

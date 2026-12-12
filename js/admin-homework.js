@@ -37,7 +37,20 @@
     var day = localDay(c.toMillis());
     return day >= TRACKING_SINCE ? day : null;
   }
+  /* Repaso de verbos. ref = "10" (cualquier verbo, 10 distintos) o "go,take" (esos verbos).
+     Cuenta lo practicado desde que se asigno, segun verbStats[clave].last (acierte o falle). */
+  function verbProgress(a, progress) {
+    var stats = obj(obj(progress).verbStats), since = sinceDay(a) || "", seen = {};
+    Object.keys(stats).forEach(function (k) { if ((obj(stats[k]).last || "") >= since) seen[k.split("|")[0]] = true; });
+    var ref = String(a.ref), count = /^\d+$/.test(ref);
+    var list = count ? [] : ref.split(",");
+    var need = count ? Number(ref) : list.length;
+    var have = count ? Object.keys(seen).length : list.filter(function (b) { return seen[b]; }).length;
+    return { have: Math.min(have, need), need: need, seen: Object.keys(seen), missing: list.filter(function (b) { return !seen[b]; }) };
+  }
+
   function isDone(a, progress) {
+    if (a.kind === "verbs") { var v = verbProgress(a, progress); return v.need > 0 && v.have >= v.need; }
     var p = obj(progress), since = sinceDay(a), done = false, dates = {};
     if (a.kind === "lesson") { done = arr(p.completedLessons).indexOf(a.ref) !== -1; dates = obj(p.lessonDates); }
     if (a.kind === "quiz") { done = typeof obj(p.quizBest)[a.ref] === "number"; dates = obj(p.quizDates); }
@@ -94,11 +107,24 @@
     return html;
   }
 
+  /* Opciones de "Verb review": por cantidad y, si hay datos, los verbos que mas falla el grupo */
+  function verbOptions() {
+    var html = [5, 10, 15, 20].map(function (n) { return '<option value="' + n + '">Review any ' + n + ' verbs</option>'; }).join("");
+    var ins = root.__UTN_INSIGHTS__;
+    if (ins && ins.hardVerbRef) {
+      var ref = ins.hardVerbRef(ins.computeInsights(cur.students, { group: cur.group }).hardVerbs);
+      if (ref) html += '<option value="' + esc(ref) + '">Review: ' + esc(ref.split(",").join(", ")) + '</option>';
+    }
+    return html;
+  }
+  function optionsFor(kind) { return kind === "quiz" ? quizOptions() : kind === "verbs" ? verbOptions() : lessonOptions(); }
+  var KIND_LABEL = { lesson: "Lesson", quiz: "Quiz", verbs: "Verbs" };
+
   function formHtml(group) {
     var lessons = lessonOptions();
     if (lessons === null) return '<p class="ins-empty">The course content is still loading. Switch tabs and come back in a moment.</p>';
     return '<div class="hw-form">' +
-      '<label class="hw-field"><span>Type</span><select id="hw-kind" class="modal-input"><option value="lesson">Lesson</option><option value="quiz">Grammar quiz</option></select></label>' +
+      '<label class="hw-field"><span>Type</span><select id="hw-kind" class="modal-input"><option value="lesson">Lesson</option><option value="quiz">Grammar quiz</option><option value="verbs">Verb review</option></select></label>' +
       '<label class="hw-field hw-field-wide"><span>What to assign</span><select id="hw-ref" class="modal-input">' + lessons + '</select></label>' +
       '<label class="hw-field"><span>Due date</span><input type="date" id="hw-due" class="modal-input" min="' + localDay(Date.now()) + '"></label>' +
       '<label class="hw-field hw-field-wide"><span>Note for students (optional)</span><input type="text" id="hw-note" class="modal-input" maxlength="200" placeholder="e.g. Do it before Friday\'s class"></label>' +
@@ -115,7 +141,7 @@
     else chip = '<span class="hw-chip">Due ' + esc(it.dueDay) + ' · ' + st.due.days + 'd left</span>';
     function names(list) { return list.length ? "<ul class=\"hw-names\">" + list.map(function (r) { return "<li>" + esc(r.name) + "</li>"; }).join("") + "</ul>" : ""; }
     return '<article class="hw-item">' +
-      '<div class="hw-item-head"><div><strong>' + esc(it.title) + '</strong> <span class="hw-kind">' + (it.kind === "quiz" ? "Quiz" : "Lesson") + '</span></div>' +
+      '<div class="hw-item-head"><div><strong>' + esc(it.title) + '</strong> <span class="hw-kind">' + (KIND_LABEL[it.kind] || "Lesson") + '</span></div>' +
       '<div class="hw-item-actions">' + chip + '<button type="button" class="btn-mini btn-mini-danger" data-hw-del="' + esc(it.id) + '">Delete</button></div></div>' +
       (it.note ? '<p class="hw-note">' + esc(it.note) + '</p>' : "") +
       '<div class="hw-progress"><span class="ins-bar"><span class="ins-bar-fill ins-tone-' + (pctDone === 100 ? "good" : "mid") + '" style="width:' + pctDone + '%"></span></span>' +
@@ -159,7 +185,7 @@
     var refSel = root.document.getElementById("hw-ref");
     var due = root.document.getElementById("hw-due").value;
     var note = root.document.getElementById("hw-note").value.trim();
-    if (!refSel.value) { setMsg("Pick a lesson or quiz first.", true); return; }
+    if (!refSel.value) { setMsg("Pick what to assign first.", true); return; }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(due)) { setMsg("Pick a due date.", true); return; }
     if (due < localDay(Date.now())) { setMsg("The due date can't be in the past.", true); return; }
     var opt = refSel.options[refSel.selectedIndex];
@@ -185,7 +211,7 @@
     host.dataset.bound = "1";
     host.addEventListener("change", function (e) {
       if (e.target.id !== "hw-kind") return;
-      var html = e.target.value === "quiz" ? quizOptions() : lessonOptions();
+      var html = optionsFor(e.target.value);
       root.document.getElementById("hw-ref").innerHTML = html || "";
     });
     host.addEventListener("click", function (e) {
@@ -224,7 +250,7 @@
     }
     cur.group = group; cur.items = [];
     host.innerHTML = '<section class="ins-card"><h3 class="ins-card-title">Homework for ' + esc(group) + '</h3>' +
-      '<p class="ins-card-hint">Students see it on their home screen. "Done" is read from their saved progress (lesson completed or quiz attempted) and only counts from the day you assign it.</p>' +
+      '<p class="ins-card-hint">Students see it on their home screen. "Done" is read from their saved progress (lesson completed, quiz attempted or verbs practiced) and only counts from the day you assign it.</p>' +
       formHtml(group) + '<div id="hw-list" class="hw-list"></div></section>';
     bind(host);
     loadList();
@@ -236,8 +262,8 @@
   function prefill(p) {
     var d = root && root.document;
     var kindSel = d && d.getElementById("hw-kind"), refSel = d && d.getElementById("hw-ref");
-    if (!kindSel || !refSel || !p || (p.kind !== "lesson" && p.kind !== "quiz")) return false;
-    var html = p.kind === "quiz" ? quizOptions() : lessonOptions();
+    if (!kindSel || !refSel || !p || !KIND_LABEL[p.kind]) return false;
+    var html = optionsFor(p.kind);
     if (!html) return false;
     kindSel.value = p.kind;
     refSel.innerHTML = html;
@@ -255,7 +281,7 @@
     return true;
   }
 
-  var api = { assignmentStatus: assignmentStatus, dueInfo: dueInfo, isDone: isDone, render: render, prefill: prefill };
+  var api = { assignmentStatus: assignmentStatus, dueInfo: dueInfo, isDone: isDone, verbProgress: verbProgress, render: render, prefill: prefill };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.__UTN_HOMEWORK__ = api;
 })(typeof window !== "undefined" ? window : null);

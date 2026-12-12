@@ -246,6 +246,15 @@
     if (/^review-/.test(String(id)) || !id) return null;
     return { kind: "quiz", ref: String(id) };
   }
+  /* Verbos (sin repetir) de la lista de mas fallados; maximo 8 = una ronda, y 80 caracteres (regla de ref) */
+  function hardVerbRef(list) {
+    var out = [];
+    arr(list).forEach(function (v) {
+      var base = String(v.key).split("|")[0];
+      if (out.indexOf(base) === -1 && out.length < 8 && out.concat(base).join(",").length <= 80) out.push(base);
+    });
+    return out.join(",");
+  }
   function assignBtn(id, label) {
     var t = assignTarget(id);
     if (!t) return "";
@@ -304,7 +313,9 @@
       return '<li><span class="ins-list-main"><strong>' + esc(pv.base) + '</strong> <small>' + pv.form + '</small></span>' +
         bar(rate, rate >= 50 ? "bad" : "mid") +
         '<span class="ins-list-num">' + v.bad + ' misses · ' + v.failedBy + ' student' + (v.failedBy === 1 ? "" : "s") + '</span></li>';
-    }).join("") + '</ol>' : empty("Not enough verb practice yet. Needs a few answers from the group.");
+    }).join("") + '</ol>' +
+      '<div class="ins-q-actions"><button type="button" class="btn-mini ins-assign" data-ins-assign="verbs" data-ref="' + esc(hardVerbRef(r.hardVerbs)) +
+      '" data-note="The verbs our group misses most.">Assign these verbs as homework</button></div>' : empty("Not enough verb practice yet. Needs a few answers from the group.");
 
     var quizzes = r.hardQuizzes.length ? '<ol class="ins-list">' + r.hardQuizzes.map(function (q) {
       return '<li><span class="ins-list-main"><strong>' + esc(prettyQuiz(q.id)) + '</strong></span>' +
@@ -419,7 +430,7 @@
     if (body && !body.dataset.bound) { body.dataset.bound = "1"; body.addEventListener("click", onAssignClick); }
   }
 
-  var api = { computeInsights: computeInsights, setStudents: setStudents, render: render, init: init, TI_PASS: TI_PASS, assignTarget: assignTarget };
+  var api = { computeInsights: computeInsights, setStudents: setStudents, render: render, init: init, TI_PASS: TI_PASS, assignTarget: assignTarget, hardVerbRef: hardVerbRef };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) {
     root.__UTN_INSIGHTS__ = api;

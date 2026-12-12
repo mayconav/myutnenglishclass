@@ -150,6 +150,7 @@ const hwPath = (grupo, id) => "assignments/" + grupo + "/items/" + (id || "t1");
 test("tareas: solo el profesor crea; el alumno no puede, ni sin sesion", async () => {
   await assertSucceeds(teacher().doc(hwPath(GROUP)).set(hw()));
   await assertSucceeds(teacher().doc(hwPath(GROUP, "t2")).set(hw({ kind: "quiz", ref: "passive-quiz-1", slug: "passivevoice", note: "Antes del viernes" })));
+  await assertSucceeds(teacher().doc(hwPath(GROUP, "t4")).set(hw({ kind: "verbs", ref: "go,take", title: "Review: go, take" })));
   await assertFails(student("ana").doc(hwPath(GROUP, "t3")).set(hw()));
   await assertFails(anon().doc(hwPath(GROUP, "t3")).set(hw()));
 });

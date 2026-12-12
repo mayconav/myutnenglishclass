@@ -89,3 +89,36 @@ test("alumno sin grupo o con tareas viejas no ve tarjeta", async () => {
   assert.strictEqual(w.document.getElementById("hw-card").hidden, true, "pendiente vencida hace mas de 30 dias se oculta");
   a.close();
 });
+
+test("verbos: cuenta verbos distintos practicados desde que se asigno (cantidad y lista)", () => {
+  const createdAt = { toMillis: () => new Date(2026, 11, 14, 9).getTime() };
+  const progress = { verbStats: { "go|past": { last: "2026-12-15" }, "go|pp": { last: "2026-12-15" }, "take|past": { last: "2026-12-13" } } };
+  assert.ok(!isDone({ kind: "verbs", ref: "2", createdAt }, progress), "dos formas del mismo verbo cuentan como uno");
+  assert.ok(isDone({ kind: "verbs", ref: "1", createdAt }, progress));
+  assert.ok(isDone({ kind: "verbs", ref: "go", createdAt }, progress));
+  assert.ok(!isDone({ kind: "verbs", ref: "go,take", createdAt }, progress), "lo practicado antes no cuenta");
+});
+
+test("alumno: Start en una tarea de verbos arranca una ronda con esos verbos y la marca hecha", async () => {
+  const a = loadApp(); const w = a.w;
+  a.loginStudent("u1", "Ana", "G1");
+  a.store["assignments/G1/items/v1"] = { kind: "verbs", ref: "go,take", title: "Review: go, take", dueDay: "2099-01-01" };
+  w.__UTN_ASSIGN_SET_STUDENT__("u1", { nombre: "Ana", grupo: "G1" });
+  await new Promise((r) => setTimeout(r, 50));
+  const card = w.document.getElementById("hw-card");
+  assert.ok(card.textContent.includes("0 of 2 verbs"));
+  card.querySelector(".hw-go").click();
+  const asked = [];
+  for (let i = 0; i < 8; i++) {
+    asked.push(w.document.querySelector("#vr-play .vr-base").textContent);
+    const input = w.document.getElementById("vr-input");
+    if (input) { input.value = "x"; w.document.getElementById("vr-check").click(); }
+    else w.document.querySelector("#vr-play .vr-opt").click();
+    w.document.getElementById("vr-next").click();
+  }
+  assert.ok(asked.includes("go") && asked.includes("take"));
+  assert.strictEqual(new Set(asked).size, 8);
+  assert.ok(w.document.getElementById("vr-done").textContent.includes("Homework done"));
+  assert.ok(card.textContent.includes("all done"));
+  assert.deepStrictEqual(a.errors, []);
+});

@@ -24,7 +24,19 @@
     return false;
   }
   /* Solo cuenta lo hecho desde que se asigno (las tareas viejas, sin fecha, usan la regla anterior) */
+  /* Misma regla que verbProgress() de js/admin-homework.js */
+  function hwVerbProgress(it) {
+    var c = it.createdAt, since = c && c.toMillis ? localDayKey(new Date(c.toMillis())) : "";
+    var stats = state.verbStats || {}, seen = {};
+    Object.keys(stats).forEach(function (k) { if ((stats[k].last || "") >= since) seen[k.split("|")[0]] = true; });
+    var ref = String(it.ref), count = /^\d+$/.test(ref);
+    var list = count ? [] : ref.split(",");
+    var need = count ? Number(ref) : list.length;
+    var have = count ? Object.keys(seen).length : list.filter(function (b) { return seen[b]; }).length;
+    return { have: Math.min(have, need), need: need, seen: Object.keys(seen), missing: list.filter(function (b) { return !seen[b]; }) };
+  }
   function hwIsDone(it) {
+    if (it.kind === "verbs") { var v = hwVerbProgress(it); return v.need > 0 && v.have >= v.need; }
     var c = it.createdAt;
     var since = c && c.toMillis ? localDayKey(new Date(c.toMillis())) : null;
     if (!since || since < HW_TRACKING_SINCE) return hwDoneEver(it);
@@ -80,10 +92,11 @@
       else if (r.days === 1) when = "Due tomorrow";
       else when = "Due in " + r.days + " days";
       if (!r.done && hwDoneEver(it)) when += " · do it again to hand it in";
+      if (!r.done && it.kind === "verbs") { var v = hwVerbProgress(it); when += " · " + v.have + " of " + v.need + " verbs"; }
       var cls = r.done ? "is-done" : (r.days < 0 ? "is-overdue" : (r.days <= 1 ? "is-soon" : ""));
-      var ok = it.kind === "lesson" ? !!hwLessonTarget(it.ref) : (typeof GRAMMAR_CONTENT !== "undefined" && !!GRAMMAR_CONTENT[it.slug]);
+      var ok = it.kind === "verbs" ? typeof startVerbReview === "function" : it.kind === "lesson" ? !!hwLessonTarget(it.ref) : (typeof GRAMMAR_CONTENT !== "undefined" && !!GRAMMAR_CONTENT[it.slug]);
       html += '<li class="hw-row ' + cls + '"><div class="hw-row-main"><strong>' + hwEsc(it.title) + '</strong>' +
-        '<span class="hw-row-when">' + (it.kind === "quiz" ? "Quiz" : "Lesson") + ' · ' + when + '</span>' +
+        '<span class="hw-row-when">' + (it.kind === "quiz" ? "Quiz" : it.kind === "verbs" ? "Verbs" : "Lesson") + ' · ' + when + '</span>' +
         (it.note ? '<span class="hw-row-note">' + hwEsc(it.note) + '</span>' : "") + '</div>' +
         '<button type="button" class="btn ' + (r.done ? "btn-ghost" : "btn-primary") + ' hw-go" data-i="' + i + '"' + (ok ? "" : " disabled") + '>' +
         (r.done ? "Review" : "Start") + '</button></li>';
@@ -101,7 +114,10 @@
     var row = box && box._rows && box._rows[parseInt(btn.getAttribute("data-i"), 10)];
     if (!row) return;
     var it = row.it;
-    if (it.kind === "lesson") {
+    if (it.kind === "verbs") {
+      goto("repaso");
+      startVerbReview(row.done ? null : it);
+    } else if (it.kind === "lesson") {
       var t = hwLessonTarget(it.ref);
       if (!t) return;
       activeLevelIndex = t.level;

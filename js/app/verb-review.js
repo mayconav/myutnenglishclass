@@ -56,15 +56,24 @@
   }
 
   /* ============ ARMADO DE LA RONDA ============ */
-  function buildItems() {
-    var picks = [], used = {};
+  /* hw (opcional): tarea de verbos. Primero salen los verbos pedidos que faltan; en las tareas por
+     cantidad no se repiten los ya practicados. En ambos casos, un verbo por ronda para que cuente. */
+  function buildItems(hw) {
+    var picks = [], used = {}, usedBase = {};
+    var prog = hw ? hwVerbProgress(hw) : null;
+    if (prog && /^\d+$/.test(String(hw.ref))) prog.seen.forEach(function (b) { usedBase[b] = 1; });
     function take(key) {
       if (used[key]) return false;
       var it = verbItemFromKey(key);
-      if (!it) return false;
-      used[key] = 1; picks.push(it); return true;
+      if (!it || (hw && usedBase[it.base])) return false;
+      used[key] = 1; usedBase[it.base] = 1; picks.push(it); return true;
     }
-    verbStatsDue().slice(0, SESSION_SIZE).forEach(function (e) { take(e.key); });
+    if (prog) prog.missing.slice(0, SESSION_SIZE).forEach(function (base) {
+      var st = verbStatsStore();
+      var past = st[bingoMakeKey(base, "past")], pp = st[bingoMakeKey(base, "pp")];
+      take(bingoMakeKey(base, pp && (!past || pp.bad > past.bad) ? "pp" : "past"));
+    });
+    verbStatsDue().forEach(function (e) { if (picks.length < SESSION_SIZE) take(e.key); });
 
     var unseen = verbStatsUnseen();
     var quota = Math.min(SESSION_SIZE - picks.length, picks.length ? MAX_NEW_WHEN_DUE : SESSION_SIZE);
@@ -169,14 +178,15 @@
     $("vr-start").addEventListener("click", startRound);
   }
 
-  function startRound() {
-    var items = buildItems();
+  function startRound(hw) {
+    hw = hw && hw.kind === "verbs" ? hw : null;              // el boton "Start" pasa un evento
+    var items = buildItems(hw);
     if (items.length < 3) {
       var host = $("vr-home");
       if (host) host.insertAdjacentHTML("afterbegin", '<p class="vr-empty" role="alert">There are not enough verbs to build a round yet.</p>');
       return;
     }
-    sess = { qs: items.map(makeQuestion), idx: 0, correct: 0, misses: [], answered: false, done: false };
+    sess = { qs: items.map(makeQuestion), idx: 0, correct: 0, misses: [], answered: false, done: false, hw: hw };
     showOnly("vr-play");
     renderQuestion();
   }
@@ -302,19 +312,24 @@
     var xpLine = xp > 0 ? "+" + xp + " XP earned"
       : "You already earned XP from " + XP_ROUNDS_PER_DAY + " rounds today. Keep practicing, it still strengthens your verbs.";
 
+    var hw = sess.hw, hwProg = hw ? hwVerbProgress(hw) : null;
+    var hwLeft = !!hwProg && hwProg.have < hwProg.need;
+    var hwLine = !hwProg ? "" : '<p class="vr-xp is-on">' + (hwLeft ? "Homework: " + hwProg.have + " of " + hwProg.need + " verbs practiced." : "Homework done! 🎉") + "</p>";
+
     var host = $("vr-done");
     host.innerHTML =
       '<div class="vr-result"><p class="vr-score"><b>' + sess.correct + "</b> / " + total + "</p>" +
       '<p class="vr-result-msg">' + esc(msg) + "</p>" +
-      '<p class="vr-xp' + (xp > 0 ? " is-on" : "") + '">' + esc(xpLine) + "</p></div>" +
+      '<p class="vr-xp' + (xp > 0 ? " is-on" : "") + '">' + esc(xpLine) + "</p>" + hwLine + "</div>" +
       missHtml +
-      '<div class="vr-actions"><button type="button" class="btn btn-primary" id="vr-again">Another round</button>' +
+      '<div class="vr-actions"><button type="button" class="btn btn-primary" id="vr-again">' + (hwLeft ? "Continue homework" : "Another round") + "</button>" +
       '<button type="button" class="btn btn-ghost-light" id="vr-back">Back to overview</button></div>';
     showOnly("vr-done");
-    $("vr-again").addEventListener("click", function () { sess = null; startRound(); });
+    $("vr-again").addEventListener("click", function () { sess = null; startRound(hwLeft ? hw : null); });
     $("vr-back").addEventListener("click", function () { sess = null; initVerbReviewView(); });
     if (typeof renderHomeExtras === "function") renderHomeExtras();
     if (typeof renderReminderCard === "function") renderReminderCard();
+    if (typeof renderAssignments === "function") renderAssignments();
   }
 
   /* ============ ENTRADA ============ */
@@ -338,6 +353,13 @@
     showOnly("vr-home");
   }
   window.initVerbReviewView = initVerbReviewView;
+
+  /* Lo llama la tarjeta Homework: empieza una ronda nueva (con la tarea, si sigue pendiente) */
+  window.startVerbReview = function (hw) {
+    if (!isStudent()) return;
+    sess = null;
+    startRound(hw);
+  };
 
   /* Enter avanza a la siguiente pregunta o comprueba la respuesta escrita */
   document.addEventListener("keydown", function (e) {
