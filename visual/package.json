@@ -1,0 +1,11 @@
+{
+  "name": "myutnenglishclass-visual",
+  "private": true,
+  "description": "Capturas y revisiones de layout de las pantallas principales (Playwright). Carpeta aparte para no tocar el package.json del APK ni el de tests/.",
+  "scripts": {
+    "capture": "node capture.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

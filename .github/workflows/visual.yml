@@ -1,0 +1,45 @@
+name: Visual
+
+# Toma capturas de las pantallas principales (celular y escritorio, claro y oscuro) y revisa que ninguna tenga
+# scroll horizontal. Las capturas quedan como artefacto "capturas" en la pestana Actions (se descargan en un ZIP).
+# No compara pixeles contra una referencia: solo detecta pantallas rotas y te deja VER el resultado.
+
+on:
+  pull_request:
+    paths: ["css/**", "js/**", "partials/**", "index.html", "visual/**"]
+  push:
+    branches: [main]
+    paths: ["css/**", "js/**", "partials/**", "index.html", "visual/**"]
+  workflow_dispatch:
+
+jobs:
+  capturas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: visual
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm install --no-audit --no-fund
+
+      - run: npx playwright install --with-deps chromium
+
+      - name: Capturar y revisar
+        run: node capture.js
+
+      - name: Resumen en la pagina del job
+        if: always()
+        run: cat out/report.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - name: Subir capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas
+          path: visual/out/
+          retention-days: 14

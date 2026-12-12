@@ -1,0 +1,94 @@
+/* ==========================================================================
+   UNIFIED PASS — ultima capa de la cascada (despues de today-skills-ti-pass.css).
+   Lleva el lenguaje navy/dorado (sellos, medallas, tarjetas compactas) a la ruta de
+   Niveles, las pestanas de grupo (Learn / Games / Grammar), el menu de Gramatica y
+   la entrada de los Juegos. Solo tokens existentes; el movimiento va aparte.
+   Los colores por categoria de Gramatica NO se tocan: son codigo de color funcional.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1) Pestanas de grupo (Learn / Games / Grammar)
+   -------------------------------------------------------------------------- */
+.group-tabbar{ border-radius: 999px; background: var(--ng-glass-solid, var(--surface)); border-color: var(--ng-line, var(--border)); }
+.group-tab.active{
+  color: #fff; border-color: transparent;
+  background: linear-gradient(180deg, var(--lp-navy-1), var(--lp-navy-3));
+  box-shadow: inset 0 -3px 0 var(--lp-gold), 0 8px 16px -10px rgba(6,27,69,.7);
+}
+.group-tab:focus-visible{ outline: 2px solid var(--lp-gold); outline-offset: 2px; }
+
+/* --------------------------------------------------------------------------
+   2) Ruta de Niveles — mismo pasaporte: hecho = dorado, actual = navy con anillo, bloqueado = punteado
+   -------------------------------------------------------------------------- */
+.path-hint{ background: linear-gradient(180deg, var(--lp-navy-1), var(--lp-navy-3)); box-shadow: 0 10px 22px -12px rgba(6,27,69,.7); }
+.path-unit-head, .path-unit:nth-of-type(3n+2) .path-unit-head, .path-unit:nth-of-type(3n+3) .path-unit-head{
+  background: linear-gradient(180deg, var(--lp-navy-1), var(--lp-navy-2));
+  border: 1px solid rgba(255,255,255,.14); border-radius: 20px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 18px 34px -22px rgba(6,27,69,.8);
+}
+.path-unit-code{ color: var(--lp-gold); }
+.path-unit-badge{ background: rgba(255,194,60,.18); color: var(--lp-gold); border: 1px solid rgba(255,194,60,.4); }
+.path-unit.locked .path-unit-head{ background: var(--paper); border: 2px dashed var(--paper-line); box-shadow: none; color: var(--text-secondary); }
+.path-unit.locked .path-unit-code{ color: var(--text-muted); }
+.path-unit.locked .path-unit-badge{ background: var(--border); color: var(--text-secondary); border-color: transparent; }
+
+/* Nodo hecho: sello dorado */
+.path-node-disc{
+  color: var(--lp-ink-on-gold);
+  background: radial-gradient(circle at 32% 26%, #FFEAA8 0%, #FFC83D 45%, #D79A00 100%);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.5), 0 6px 0 var(--lp-gold-deep);
+}
+.path-node:active .path-node-disc{ box-shadow: inset 0 0 0 3px rgba(255,255,255,.5), 0 2px 0 var(--lp-gold-deep); }
+/* Nodo actual: navy con anillo dorado */
+.path-node.current .path-node-disc{
+  color: #fff; background: linear-gradient(180deg, var(--lp-navy-1), var(--lp-navy-3));
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.12), 0 0 0 3px var(--surface), 0 0 0 6px var(--lp-gold), 0 8px 0 rgba(0,0,0,.2);
+}
+/* Sello de nivel: dorado con doble aro */
+.path-node.stamp .path-node-disc{
+  color: var(--lp-ink-on-gold);
+  background: radial-gradient(circle at 32% 26%, #FFEAA8 0%, #FFC83D 45%, #D79A00 100%);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), inset 0 0 0 5px rgba(185,131,0,.55), 0 6px 0 var(--lp-gold-deep);
+}
+/* Bloqueado: punteado */
+.path-node.locked .path-node-disc{
+  color: var(--text-muted); background: var(--paper); border: 2px dashed var(--paper-line);
+  box-shadow: none;
+}
+.path-node-start{ background: var(--lp-gold); color: var(--lp-ink-on-gold); }
+.path-node:focus-visible{ outline: 2px solid var(--lp-gold); outline-offset: 6px; border-radius: 40px; }
+.path-unlock{ background: color-mix(in srgb, var(--lp-gold) 22%, var(--surface)); color: var(--text-primary); border: 1px solid var(--lp-gold); border-radius: 18px; }
+
+/* --------------------------------------------------------------------------
+   3) Gramatica — buscador, plantilla y temas listos
+   -------------------------------------------------------------------------- */
+.grammar-search{ border-radius: 18px; }
+.grammar-search:focus-within{ border-color: var(--lp-gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--lp-gold) 35%, transparent); }
+.grammar-template-card{ border-top-width: 1px; border-radius: 24px; position: relative; overflow: hidden; }
+.grammar-template-card::before{ content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--lp-navy-1), var(--lp-gold)); }
+.grammar-cat{ border-radius: 20px; }
+.grammar-topic{ border-radius: 99px; padding: 6px 13px; }
+.grammar-topic.is-ready{
+  color: var(--lp-navy-1); background: var(--blue-tint);
+  border-color: color-mix(in srgb, var(--lp-navy-1) 35%, var(--paper-line));
+  transition: background .15s ease, color .15s ease, border-color .15s ease;
+}
+:root[data-theme="dark"] .grammar-topic.is-ready{ color: #9DBCF0; background: rgba(59,116,214,.16); }
+.grammar-topic.is-ready:hover{ background: var(--lp-navy-1); color: #fff; border-color: var(--lp-gold); }
+.grammar-topic.is-ready:focus-visible{ outline: 2px solid var(--lp-gold); outline-offset: 2px; }
+
+/* --------------------------------------------------------------------------
+   4) Juegos — entrada (Bingo) con la misma medalla navy/dorada
+   -------------------------------------------------------------------------- */
+.bingo-start-card{ border-radius: 24px; }
+.bingo-start-icon{
+  width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; font-size: 0;
+  color: var(--lp-gold); background: linear-gradient(180deg, var(--lp-navy-1), var(--lp-navy-3));
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.12), 0 0 0 3px var(--surface), 0 0 0 5px var(--lp-gold);
+}
+.bingo-start-icon .icon{ width: 28px; height: 28px; }
+
+@media (max-width: 620px){
+  .path-unit-head{ border-radius: 16px; }
+  .grammar-topic{ border-radius: 12px; }
+}
