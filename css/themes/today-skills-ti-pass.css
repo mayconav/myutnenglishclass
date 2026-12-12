@@ -218,6 +218,21 @@ body.is-student .features{ display: none; }
 @media (prefers-reduced-motion: no-preference){
   .ti-result.pass::before{ animation: ppStamp .5s cubic-bezier(.34,1.56,.64,1) both; }
 }
+/* Repaso de errores: mismas fichas ✓/✕ que las opciones de quiz */
+.ti-review{ margin: 18px 0 6px; text-align: left; }
+.ti-review .quiz-heading{ margin-bottom: 10px; }
+.ti-review-list{ list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.ti-review-list li{ padding: 12px 14px; border-radius: 16px; background: var(--paper); border: 1px solid var(--border); }
+.ti-review-q{ margin: 0 0 8px; font-family: var(--font-display); font-weight: 600; font-size: 15px; line-height: 1.35; color: var(--text-primary); }
+.ti-review-a{ display: flex; align-items: center; gap: 10px; margin: 4px 0 0; font-size: 14px; line-height: 1.35; }
+.ti-review-a span{
+  flex: 0 0 auto; width: 24px; height: 24px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+  font: 700 12px var(--font-display); color: #fff;
+}
+.ti-review-a.bad span{ background: var(--red); }
+.ti-review-a.ok span{ background: var(--green); }
+.ti-review-a.bad{ color: var(--text-secondary); }
+
 @media (max-width: 620px){
   #ti-levels{ grid-template-columns: 1fr; }
   #ti-levels .gate-card{ min-height: 0; }

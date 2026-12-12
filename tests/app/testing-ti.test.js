@@ -44,9 +44,18 @@ test("aprobar A1 desbloquea A2; reprobar no", () => {
   a.close();
 });
 
-test("cada nivel tiene 6 preguntas y 6 terminos", () => {
+test("cada nivel tiene un banco de 15 preguntas (sin repetidas) y 6 terminos; cada intento usa 6", () => {
   const a = loadApp(); const w = a.w;
-  w.TI_CODES.forEach((c) => { assert.strictEqual(w.TI_TESTS[c].qs.length, 6, c); assert.strictEqual(w.TI_TESTS[c].terms.length, 6, c); });
+  w.TI_CODES.forEach((c) => {
+    const qs = w.TI_TESTS[c].qs;
+    assert.strictEqual(qs.length, 15, c);
+    assert.strictEqual(new Set(qs.map((q) => q.q)).size, 15, c + " sin repetidas");
+    qs.forEach((q) => assert.strictEqual(new Set(q.o).size, q.o.length, c + ": opciones repetidas en " + q.q));
+    assert.strictEqual(w.TI_TESTS[c].terms.length, 6, c);
+  });
+  w.state.stamps.push("A1"); w.goto("testingti"); w.openTiLevel("A1"); w.document.getElementById("ti-start").click();
+  assert.strictEqual(w.tiRun.qs.length, w.TI_RUN_SIZE);
+  assert.strictEqual(new Set(w.tiRun.qs.map((q) => q.q)).size, 6);
   a.close();
 });
 
@@ -87,4 +96,45 @@ test("Testing TI: el nivel aprobado se marca como sello dorado (passed) y el sig
   assert.ok(cards[0].classList.contains("passed"));
   assert.ok(!cards[1].classList.contains("passed") && !cards[1].classList.contains("locked"));
   assert.ok(cards[2].classList.contains("locked"));
+});
+
+test("Testing TI: el segundo intento prefiere preguntas que no salieron en el primero", () => {
+  const a = loadApp(); const w = a.w;
+  w.state.stamps.push("A1"); w.goto("testingti");
+  w.openTiLevel("A1"); w.document.getElementById("ti-start").click();
+  const first = w.tiRun.qs.map((q) => q.q);
+  w.openTiLevel("A1"); w.document.getElementById("ti-start").click();
+  assert.ok(w.tiRun.qs.every((q) => !first.includes(q.q)), "las 6 son nuevas (quedan 9 sin ver)");
+  a.close();
+});
+
+test("Testing TI: al fallar muestra el repaso de errores y permite repetir solo las falladas sin tocar puntaje ni XP", () => {
+  const a = loadApp(); const w = a.w;
+  w.state.stamps.push("A1"); w.goto("testingti");
+  w.openTiLevel("A1"); w.document.getElementById("ti-start").click();
+  answerAll(w, false);
+  const items = [...w.document.querySelectorAll("#ti-panel-inner .ti-review-list li")];
+  assert.strictEqual(items.length, 6);
+  assert.ok(items[0].querySelector(".ti-review-a.ok") && items[0].querySelector(".ti-review-a.bad"));
+  const xp = w.state.skillsXP, best = JSON.stringify(w.state.tiTests || {});
+  w.document.getElementById("ti-retry-missed").click();
+  assert.strictEqual(w.tiRun.practice, true);
+  assert.strictEqual(w.tiRun.qs.length, 6);
+  answerAll(w, true);
+  assert.ok(w.document.querySelector("#ti-panel-inner .ti-result.pass"), "todo repasado");
+  assert.strictEqual(w.document.getElementById("ti-retry-missed"), null);
+  assert.strictEqual(w.state.skillsXP, xp, "practica sin XP");
+  assert.strictEqual(JSON.stringify(w.state.tiTests || {}), best, "practica no cambia el puntaje");
+  assert.strictEqual(w.tiPassed("A1"), false);
+  a.close();
+});
+
+test("Testing TI: si aciertas todo no aparece repaso de errores", () => {
+  const a = loadApp(); const w = a.w;
+  w.state.stamps.push("A1"); w.goto("testingti");
+  w.openTiLevel("A1"); w.document.getElementById("ti-start").click();
+  answerAll(w, true);
+  assert.strictEqual(w.document.querySelector("#ti-panel-inner .ti-review"), null);
+  assert.strictEqual(w.document.getElementById("ti-retry-missed"), null);
+  a.close();
 });
