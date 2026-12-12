@@ -239,6 +239,20 @@
   }
   function empty(msg) { return '<p class="ins-empty">' + msg + '</p>'; }
 
+  /* "Assign as homework": de un id de quiz saca que se asigna. "lesson:A1-0" es la leccion A1-0; "review-A1" (repaso de nivel) no se asigna. */
+  function assignTarget(id) {
+    var m = /^lesson:([A-Z]\d-\d+)$/.exec(String(id));
+    if (m) return { kind: "lesson", ref: m[1] };
+    if (/^review-/.test(String(id)) || !id) return null;
+    return { kind: "quiz", ref: String(id) };
+  }
+  function assignBtn(id, label) {
+    var t = assignTarget(id);
+    if (!t) return "";
+    return '<button type="button" class="btn-mini ins-assign" data-ins-assign="' + t.kind + '" data-ref="' + esc(t.ref) +
+      '" data-note="' + esc(("Review: " + label).slice(0, 190)) + '">Assign as homework</button>';
+  }
+
   /* Texto y respuesta de una pregunta, sacados del contenido del curso (ya es HTML propio de la app) */
   function questionInfo(quizId, i) {
     var G = root && root.GRAMMAR_CONTENT, found = null;
@@ -295,7 +309,7 @@
     var quizzes = r.hardQuizzes.length ? '<ol class="ins-list">' + r.hardQuizzes.map(function (q) {
       return '<li><span class="ins-list-main"><strong>' + esc(prettyQuiz(q.id)) + '</strong></span>' +
         bar(q.avg, q.avg < 60 ? "bad" : q.avg < 80 ? "mid" : "good") +
-        '<span class="ins-list-num">' + pct(q.avg) + ' · ' + q.n + ' student' + (q.n === 1 ? "" : "s") + '</span></li>';
+        '<span class="ins-list-num">' + pct(q.avg) + ' · ' + q.n + ' student' + (q.n === 1 ? "" : "s") + '</span>' + assignBtn(q.id, prettyQuiz(q.id)) + '</li>';
     }).join("") + '</ol>' : empty("No grammar quiz results yet.");
 
     var questions = r.hardQuestions.length ? '<ol class="ins-list ins-questions">' + r.hardQuestions.map(function (m) {
@@ -303,7 +317,8 @@
       return '<li><p class="ins-q-text">' + info.text + '</p>' +
         '<p class="ins-q-meta">' + info.label + (info.answer ? ' · Answer: <strong>' + info.answer + '</strong>' : "") + '</p>' +
         '<div class="ins-q-stat">' + bar((m.failed / m.tried) * 100, m.failed / m.tried >= 0.5 ? "bad" : "mid") +
-        '<span class="ins-list-num">' + m.failed + ' of ' + m.tried + ' student' + (m.tried === 1 ? "" : "s") + ' missed it</span></div></li>';
+        '<span class="ins-list-num">' + m.failed + ' of ' + m.tried + ' student' + (m.tried === 1 ? "" : "s") + ' missed it</span></div>' +
+        (assignBtn(m.quiz, info.label) ? '<div class="ins-q-actions">' + assignBtn(m.quiz, info.label) + '</div>' : "") + '</li>';
     }).join("") + '</ol>' : empty("No data yet. It fills up as students take lesson and grammar quizzes from now on.");
 
     var maxLv = 0;
@@ -383,12 +398,28 @@
     hooks = h || {};
     render();
   }
+  function assignMsg(text, bad) {
+    var el = root.document.getElementById("ins-assign-msg");
+    if (el) { el.textContent = text || ""; el.className = "hw-msg ins-assign-msg" + (bad ? " hw-msg-bad" : ""); }
+  }
+  function onAssignClick(e) {
+    var b = e.target.closest && e.target.closest("[data-ins-assign]");
+    if (!b) return;
+    var sel = root.document.getElementById("insights-group");
+    var group = sel ? sel.value : "";
+    if (!group || group === "__none__") { assignMsg("Pick a group in the filter above first, then press Assign as homework again.", true); return; }
+    var hw = root.__UTN_HOMEWORK__;
+    var ok = !!(hw && hw.prefill && hw.prefill({ kind: b.getAttribute("data-ins-assign"), ref: b.getAttribute("data-ref"), note: b.getAttribute("data-note") }));
+    assignMsg(ok ? "Homework form filled in. Pick a due date and press Assign." : "That item can't be assigned from here. Pick it in the homework form instead.", !ok);
+  }
   function init() {
     var sel = root.document && root.document.getElementById("insights-group");
     if (sel && !sel.dataset.bound) { sel.dataset.bound = "1"; sel.addEventListener("change", render); }
+    var body = root.document && root.document.getElementById("insights-body");
+    if (body && !body.dataset.bound) { body.dataset.bound = "1"; body.addEventListener("click", onAssignClick); }
   }
 
-  var api = { computeInsights: computeInsights, setStudents: setStudents, render: render, init: init, TI_PASS: TI_PASS };
+  var api = { computeInsights: computeInsights, setStudents: setStudents, render: render, init: init, TI_PASS: TI_PASS, assignTarget: assignTarget };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) {
     root.__UTN_INSIGHTS__ = api;

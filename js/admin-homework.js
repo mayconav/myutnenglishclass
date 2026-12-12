@@ -230,7 +230,32 @@
     loadList();
   }
 
-  var api = { assignmentStatus: assignmentStatus, dueInfo: dueInfo, isDone: isDone, render: render };
+  /* Rellena el formulario con una leccion o quiz (lo usa Insights: "Assign as homework").
+     No guarda nada: el profesor elige la fecha y pulsa Assign. Devuelve false si el formulario no esta
+     (no hay grupo elegido) o si la leccion/quiz no existe en el curso. */
+  function prefill(p) {
+    var d = root && root.document;
+    var kindSel = d && d.getElementById("hw-kind"), refSel = d && d.getElementById("hw-ref");
+    if (!kindSel || !refSel || !p || (p.kind !== "lesson" && p.kind !== "quiz")) return false;
+    var html = p.kind === "quiz" ? quizOptions() : lessonOptions();
+    if (!html) return false;
+    kindSel.value = p.kind;
+    refSel.innerHTML = html;
+    refSel.value = p.ref;
+    if (refSel.value !== p.ref) { // no existe esa opcion: deja el formulario como estaba
+      kindSel.value = "lesson"; refSel.innerHTML = lessonOptions() || "";
+      return false;
+    }
+    var note = d.getElementById("hw-note");
+    if (note && p.note && !note.value) note.value = String(p.note).slice(0, 200);
+    var due = d.getElementById("hw-due");
+    var host = d.getElementById("insights-homework");
+    if (host && host.scrollIntoView) host.scrollIntoView({ behavior: "smooth", block: "start" });
+    if (due && due.focus) due.focus({ preventScroll: true });
+    return true;
+  }
+
+  var api = { assignmentStatus: assignmentStatus, dueInfo: dueInfo, isDone: isDone, render: render, prefill: prefill };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (root) root.__UTN_HOMEWORK__ = api;
 })(typeof window !== "undefined" ? window : null);
