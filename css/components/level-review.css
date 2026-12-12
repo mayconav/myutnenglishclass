@@ -1,0 +1,20 @@
+/* Examen de repaso por nivel: boton en la ruta y pantalla del examen */
+.path-review{ display:block; margin: 4px auto 18px; }
+.review-card{
+  max-width: 640px; margin: 0 auto; background: var(--surface); border: 1px solid var(--border);
+  border-radius: var(--radius-md); padding: 22px; box-shadow: var(--shadow-card);
+}
+.review-count{ margin: 0 0 6px; font-size: 13px; color: var(--text-secondary); }
+.review-bar{ height: 6px; border-radius: 99px; background: var(--border); overflow: hidden; }
+.review-bar i{ display:block; height:100%; background: var(--blue); }
+.review-q, .review-score{ font-family: var(--font-display); color: var(--ink); margin: 18px 0 14px; }
+.review-input{ width: 100%; box-sizing: border-box; }
+.review-next{ margin-top: 18px; }
+.review-next:disabled{ opacity: .5; cursor: default; }
+.review-missed{ list-style: none; margin: 14px 0 0; padding: 0; }
+.review-missed li{ padding: 12px 0; border-top: 1px solid var(--border); }
+.review-missed p{ margin: 0 0 6px; font-weight: 600; color: var(--ink); }
+.review-missed span{ display:block; font-size: 13.5px; }
+.review-yours{ color: var(--red); }
+.review-right{ color: var(--green-dark); }
+.review-actions{ display:flex; flex-wrap:wrap; gap: 10px; margin-top: 18px; }

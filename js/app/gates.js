@@ -216,6 +216,15 @@
         track.appendChild(btn);
       });
       unit.appendChild(track);
+      if (earned) {
+        var best = state.quizBest && state.quizBest["review-" + lvl.code];
+        var rev = document.createElement("button");
+        rev.type = "button";
+        rev.className = "btn btn-primary path-review";
+        rev.textContent = "Take the " + lvl.code + " review exam" + (typeof best === "number" ? " (best " + best + "%)" : "");
+        rev.addEventListener("click", function () { openLevelReview(lvl.code); });
+        unit.appendChild(rev);
+      }
       grid.appendChild(unit);
       /* avion: en el nodo actual (o el ultimo si todo esta hecho); sin avion en niveles bloqueados */
       var planeIdx = locked ? -1 : nodes.findIndex(function (n) { return !(n.done || earned); });

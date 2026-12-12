@@ -10,14 +10,14 @@
      Progress, and Grammar; each group reveals its real views as internal
      tabs so no existing section is lost. */
   var GROUPS = {
-    aprender: ["niveles", "leccion", "habilidades"],
+    aprender: ["niveles", "leccion", "examen", "habilidades"],
     recursos: ["gramatica", "material"],
     juegos: ["bingo", "crucigrama", "sopa", "memorama", "repaso"]
   };
   var lastGroupView = { aprender: "niveles", recursos: "gramatica", juegos: "bingo" };
 
   /* Orden de las pantallas (igual que la barra inferior): decide hacia donde se desliza la nueva */
-  var VIEW_ORDER = ["inicio", "niveles", "leccion", "habilidades", "bingo", "crucigrama", "sopa", "memorama", "repaso", "progreso", "gramatica", "material", "testingti"];
+  var VIEW_ORDER = ["inicio", "niveles", "leccion", "examen", "habilidades", "bingo", "crucigrama", "sopa", "memorama", "repaso", "progreso", "gramatica", "material", "testingti"];
 
   function groupOf(view) {
     for (var g in GROUPS) {
@@ -35,7 +35,8 @@
     /* "Grammar" (grupo recursos) SIEMPRE abre en Grammar; Support Material se elige con su pestana. */
     var target = name === "recursos" ? "gramatica" : (GROUPS[name] ? (lastGroupView[name] || GROUPS[name][0]) : name);
     var activeGroup = groupOf(target);
-    if (activeGroup) lastGroupView[activeGroup] = target;
+    /* El examen no se recuerda: al volver a "Learn" se entra a la ruta, no a un examen nuevo */
+    if (activeGroup && target !== "examen") lastGroupView[activeGroup] = target;
 
     /* Historial: cada seccion queda en el historial para que el boton "atras" del celular
        (y el gesto de volver) regrese a la seccion anterior en vez de salir de la app. */
@@ -92,6 +93,7 @@
     if (target === "inicio" && typeof renderHomeDash === "function") renderHomeDash();
     if (target === "leccion") renderLesson(activeLevelIndex, activeLessonIndex);
     if (target === "niveles") renderGates();
+    if (target === "examen") renderLevelReview();
     if (target === "progreso") renderProgress();
     if (target === "testingti") renderTestingTI();
     if (target === "habilidades") openSkillsHub();

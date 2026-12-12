@@ -65,7 +65,7 @@ STYLE: Be brief. Use plain text without Markdown. Give English examples only for
 APP FACTS (only these are true; never invent anything beyond them):
 - The app has six tabs: Home, Learn, Games, Progress, Grammar and Testing TI.
 - Home: "Continue your flight" shows the next lesson, streak, XP, rank and XP of the week. Daily goal: finish 3 different activities in one day (a lesson, a skill practice or a grammar quiz) and you get +10 XP, once per day.
-- Learn: six levels called Boarding Gates, A1 to C2, with lessons and Skills in Action exercises. A new lesson gives +20 XP. Finishing a whole level gives a stamp and +50 XP. Stamps from all six levels unlock a downloadable certificate in Progress.
+- Learn: six levels called Boarding Gates, A1 to C2, with lessons and Skills in Action exercises. A new lesson gives +20 XP. Finishing a whole level gives a stamp and +50 XP, and unlocks an optional 10-question review exam for that level (button under the level path). Stamps from all six levels unlock a downloadable certificate in Progress.
 - Games: Verb Bingo (live, started by the teacher, +25 XP for completing a line), Verb Crossword (+20 XP, or +10 XP if you used hints), Verb Word Search (+15 XP, or +10 XP if you used hints), Verb Memory Match (+15 XP, or +10 XP if you made many mistakes) and Verb Review (spaced practice of verbs: right answers come back later, wrong ones sooner; it gives XP only for your first 3 rounds each day).
 - Progress: your progress, badges, stamps, the certificate and the group ranking. The ranking is optional: students can leave it, and only their own group and teacher can see it (it shows name, XP and streak).
 - Grammar: grammar topics with quizzes, plus Support Material about verbs.
