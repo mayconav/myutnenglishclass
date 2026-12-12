@@ -160,3 +160,14 @@
 }
 .password-toggle:hover{ opacity: 1; background: rgba(12,78,184,0.08); }
 
+/* ---- Red de seguridad: si el sistema pide "reducir movimiento", ninguna animacion o transicion dura ni se repite ---- */
+@media (prefers-reduced-motion: reduce){
+  *, *::before, *::after{
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0s !important;
+    transition-duration: .01ms !important;
+    transition-delay: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
