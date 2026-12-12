@@ -1,0 +1,59 @@
+/* ============ VIDRIO EN LO QUE FLOTA ============
+   Va al final de css-order.json. Cristal SOLO en: encabezado, barra inferior, pestanas,
+   pase de abordar, modales y chat. Lo que se lee (lecciones, gramatica, tablas) sigue solido. */
+:root{
+  --gf-blur: 18px;
+  --gf-nav: linear-gradient(180deg, rgba(10,42,102,.68), rgba(6,27,69,.74));
+  --gf-panel: rgba(255,255,255,.64);
+  --gf-card: rgba(255,255,255,.80);
+  --gf-edge: rgba(255,255,255,.80);
+  --gf-shine: inset 0 1px 0 rgba(255,255,255,.70);
+}
+:root[data-theme="dark"]{
+  --gf-panel: rgba(17,28,56,.62);
+  --gf-card: rgba(14,24,50,.82);
+  --gf-edge: rgba(255,255,255,.16);
+  --gf-shine: inset 0 1px 0 rgba(255,255,255,.12);
+}
+
+/* Fondo con color: sin el, el cristal no se nota. Degradados suaves, sin filter (mas ligero). */
+body::before{
+  display: block; filter: none; animation: none;
+  background:
+    radial-gradient(60% 40% at 0% 18%,   rgba(12,78,184,.24),  transparent 70%),
+    radial-gradient(50% 34% at 100% 36%, rgba(232,185,58,.24), transparent 70%),
+    radial-gradient(60% 40% at 92% 100%, rgba(59,116,214,.26), transparent 70%),
+    radial-gradient(48% 32% at 4% 92%,   rgba(232,185,58,.18), transparent 70%);
+}
+
+.site-header.site-header, .admin-header.admin-header{
+  background: var(--gf-nav);
+  -webkit-backdrop-filter: blur(var(--gf-blur)) saturate(180%); backdrop-filter: blur(var(--gf-blur)) saturate(180%);
+}
+html body .bottom-nav, html body .group-tabbar{
+  background: var(--gf-panel); border: 1px solid var(--gf-edge);
+  -webkit-backdrop-filter: blur(var(--gf-blur)) saturate(180%); backdrop-filter: blur(var(--gf-blur)) saturate(180%);
+}
+html body .boarding-pass{
+  background: var(--gf-card); border: 1px solid var(--gf-edge);
+  -webkit-backdrop-filter: blur(var(--gf-blur)) saturate(170%); backdrop-filter: blur(var(--gf-blur)) saturate(170%);
+}
+/* Modales: el velo se aclara para que el panel tenga algo que desenfocar */
+html body .modal-overlay, html body .auth-gate{ background: rgba(6,27,69,.42); }
+html body .modal-card, html body .auth-card, html body .congrats-card, html body .chat-box{
+  background: var(--gf-card); border: 1px solid var(--gf-edge);
+  -webkit-backdrop-filter: blur(24px) saturate(170%); backdrop-filter: blur(24px) saturate(170%);
+}
+html body .chat-box .chat-head{ background: var(--gf-nav); }
+html body .chat-box .chat-msg:not(.me){ background: var(--gf-panel); border-color: var(--gf-edge); box-shadow: var(--gf-shine); }
+
+/* Celular: menos desenfoque para que el scroll no se trabe */
+@media (max-width: 760px){ :root{ --gf-blur: 12px; } }
+
+/* Sin soporte o con "reducir transparencia": paneles casi solidos */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))){
+  :root{ --gf-panel: var(--surface); --gf-card: var(--surface); --gf-nav: var(--u-navy); }
+}
+@media (prefers-reduced-transparency: reduce){
+  :root, :root[data-theme="dark"]{ --gf-panel: var(--surface); --gf-card: var(--surface); --gf-nav: var(--u-navy); }
+}
