@@ -350,7 +350,10 @@
       var total = 0;
       var correct = 0;
       var missedRules = [];
+      var missedItems = [];
+      var answeredAny = Array.prototype.some.call(card.querySelectorAll(".practice-blank"), function (i) { return i.value.trim() !== ""; });
       quiz.items.forEach(function (item, ii) {
+        var before = total - correct;
         var pluralInput = card.querySelector('.practice-blank[data-item="' + ii + '"][data-kind="plural"]');
         total++;
         var pluralVal = pluralInput.value.trim().toLowerCase();
@@ -373,6 +376,7 @@
           setFieldFeedback("article", ii, articleOk, item.article[0], articleVal, null);
           if (articleOk) correct++;
         }
+        if (total - correct > before) missedItems.push(ii);
       });
       checkBtn.disabled = true;
       resultEl.hidden = false;
@@ -393,7 +397,7 @@
         msg += " Focus on: " + missedRules.join("; ") + ".";
       }
       resultEl.textContent = msg;
-      if (typeof rewardGrammarQuiz === "function") rewardGrammarQuiz(quiz.id, correct, total);
+      if (typeof rewardGrammarQuiz === "function") rewardGrammarQuiz(quiz.id, correct, total, answeredAny ? missedItems : null);
       else if (typeof recordDailyActivity === "function") recordDailyActivity("quiz:" + quiz.id);
       refreshHeight();
     });
@@ -465,6 +469,7 @@
       }
 
       var correct = 0;
+      var missedItems = [];
       quiz.questions.forEach(function (q, qi) {
         var item = card.querySelector('.practice-mcq-item[data-item="' + qi + '"]');
         var buttons = Array.prototype.slice.call(item.querySelectorAll(".quiz-option"));
@@ -484,6 +489,7 @@
           feedback.textContent = "✓ Correct" + (q.explain ? " — " + q.explain : "");
           feedback.classList.add("ok");
         } else {
+          missedItems.push(qi);
           feedback.textContent = "✗ Correct answer: " + String.fromCharCode(97 + q.correct) + ") " + q.options[q.correct] + (q.explain ? " — " + q.explain : "");
           feedback.classList.add("bad");
         }
@@ -499,7 +505,7 @@
         resultEl.textContent = "You got " + correct + " out of " + total + " correct. Review the red answers above, then try Reset to practice again.";
         resultEl.classList.add("needs-work");
       }
-      if (typeof rewardGrammarQuiz === "function") rewardGrammarQuiz(quiz.id, correct, total);
+      if (typeof rewardGrammarQuiz === "function") rewardGrammarQuiz(quiz.id, correct, total, missedItems);
       else if (typeof recordDailyActivity === "function") recordDailyActivity("quiz:" + quiz.id);
       refreshHeight();
     });

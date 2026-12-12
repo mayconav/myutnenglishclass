@@ -396,6 +396,8 @@
       var hadStamp = state.stamps.indexOf(levelCode) !== -1;
       var prevXp = state.skillsXP;
       if (isNewLesson) state.completedLessons.push(lid);
+      if (!state.lessonDates) state.lessonDates = {};
+      state.lessonDates[lid] = localDayKey(); // ultima vez que la hizo (cuenta para las tareas)
 
       /* El nivel solo se sella cuando ya estan hechas las lecciones Y aprobados los 4 skill tests */
       completeLevelIfReady(levelCode);

@@ -4,10 +4,12 @@
    - Se guarda en Firestore: assignments/{grupo}/items/{id}  (ver firestore.rules).
    - "Entregada" NO se guarda: se calcula con el progreso que cada alumno ya sincroniza
      (leccion completada / quiz intentado), asi no hay escrituras extra ni nada que pueda falsificarse.
-   Limite conocido: el progreso no guarda fechas, asi que cuenta tambien lo hecho ANTES de asignar la tarea.
+   Solo cuenta lo hecho desde el dia en que se asigno (progress.lessonDates / quizDates). Las tareas creadas
+   antes de TRACKING_SINCE usan la regla anterior, porque entonces no se guardaban fechas.
    El calculo (assignmentStatus) es puro y se prueba con node --test. */
 (function (root) {
   var DAY_MS = 86400000;
+  var TRACKING_SINCE = "2026-12-12"; // mismo valor en js/app/assignments.js
   function arr(v) { return Array.isArray(v) ? v : []; }
   function obj(v) { return v && typeof v === "object" && !Array.isArray(v) ? v : {}; }
 
@@ -28,11 +30,20 @@
     return diff > 0 ? { state: "upcoming", days: diff } : { state: "overdue", days: -diff };
   }
 
+  /* Dia desde el que cuenta la entrega, o null si la tarea es anterior al registro de fechas */
+  function sinceDay(a) {
+    var c = a.createdAt;
+    if (!c || !c.toMillis) return null;
+    var day = localDay(c.toMillis());
+    return day >= TRACKING_SINCE ? day : null;
+  }
   function isDone(a, progress) {
-    var p = obj(progress);
-    if (a.kind === "lesson") return arr(p.completedLessons).indexOf(a.ref) !== -1;
-    if (a.kind === "quiz") return typeof obj(p.quizBest)[a.ref] === "number";
-    return false;
+    var p = obj(progress), since = sinceDay(a), done = false, dates = {};
+    if (a.kind === "lesson") { done = arr(p.completedLessons).indexOf(a.ref) !== -1; dates = obj(p.lessonDates); }
+    if (a.kind === "quiz") { done = typeof obj(p.quizBest)[a.ref] === "number"; dates = obj(p.quizDates); }
+    /* un quiz con 0% no entra en quizBest: la fecha basta como prueba de que lo intento */
+    if (since) return (dates[a.ref] || "") >= since;
+    return done;
   }
 
   /* a: { kind, ref, dueDay }  ·  students: [{ id, data }]  ·  group: nombre del grupo */
@@ -213,7 +224,7 @@
     }
     cur.group = group; cur.items = [];
     host.innerHTML = '<section class="ins-card"><h3 class="ins-card-title">Homework for ' + esc(group) + '</h3>' +
-      '<p class="ins-card-hint">Students see it on their home screen. "Done" is read from their saved progress (lesson completed or quiz attempted), so it also counts work finished before you assigned it.</p>' +
+      '<p class="ins-card-hint">Students see it on their home screen. "Done" is read from their saved progress (lesson completed or quiz attempted) and only counts from the day you assign it.</p>' +
       formHtml(group) + '<div id="hw-list" class="hw-list"></div></section>';
     bind(host);
     loadList();

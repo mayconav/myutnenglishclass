@@ -8,7 +8,7 @@
    2) render: dibuja tarjetas, barras y listas dentro de #admin-view-insights.
 
    Datos que lee de cada alumno (progress): completedLessons, quizBest, verbStats,
-   tiTests, activeDays, lastActiveDay, skillsXP. Nada se escribe. */
+   quizMiss, tiTests, activeDays, lastActiveDay, skillsXP. Nada se escribe. */
 (function (root) {
   var DAY_MS = 86400000;
   var INACTIVE_DAYS = 7;
@@ -16,6 +16,7 @@
   var TI_PASS = 4; // mismo valor que TI_PASS en js/app/testing-ti.js
   var LEVEL_CODES = ["A1", "A2", "B1", "B2", "C1", "C2"];
   var TOP_N = 8;
+  var TOP_QUESTIONS = 5;
 
   function localDay(ms) {
     var d = new Date(ms), m = d.getMonth() + 1, day = d.getDate();
@@ -63,6 +64,7 @@
       avgQuizPct: null,
       hardVerbs: [],
       hardQuizzes: [],
+      hardQuestions: [],
       testingTi: [],
       levels: [],
       activity: [],
@@ -76,7 +78,7 @@
       return out;
     }
 
-    var verbAgg = {}, quizAgg = {}, tiAgg = {}, levelAgg = {}, dayCount = {};
+    var verbAgg = {}, quizAgg = {}, tiAgg = {}, levelAgg = {}, dayCount = {}, missAgg = {}, missTried = {};
     LEVEL_CODES.forEach(function (c) { tiAgg[c] = { code: c, tried: 0, passed: 0 }; levelAgg[c] = { code: c, students: 0, completions: 0 }; });
     var lessonSum = 0, quizPctSum = 0, quizPctN = 0;
     var weekAgo = now - INACTIVE_DAYS * DAY_MS;
@@ -125,6 +127,18 @@
       });
       if (myN) { quizPctSum += mySum / myN; quizPctN++; }
 
+      /* Preguntas falladas: cuenta alumnos, no intentos */
+      var qm = obj(p.quizMiss);
+      Object.keys(qm).forEach(function (id) {
+        if (!Array.isArray(qm[id])) return;
+        missTried[id] = (missTried[id] || 0) + 1;
+        qm[id].forEach(function (i) {
+          var k = id + "#" + i;
+          var a = missAgg[k] || (missAgg[k] = { quiz: id, q: i, failed: 0 });
+          a.failed++;
+        });
+      });
+
       /* Verbos: aciertos/errores acumulados */
       var vs = obj(p.verbStats);
       Object.keys(vs).forEach(function (key) {
@@ -164,6 +178,13 @@
       return { id: id, n: a.n, avg: a.sum / a.n };
     }).filter(function (a) { return a.n >= minQ; })
       .sort(function (a, b) { return (a.avg - b.avg) || (b.n - a.n); }).slice(0, TOP_N);
+
+    out.hardQuestions = Object.keys(missAgg).map(function (k) {
+      var a = missAgg[k];
+      a.tried = missTried[a.quiz];
+      return a;
+    }).filter(function (a) { return a.failed >= minStudents; })
+      .sort(function (a, b) { return (b.failed - a.failed) || (b.failed / b.tried - a.failed / a.tried); }).slice(0, TOP_QUESTIONS);
 
     out.testingTi = LEVEL_CODES.map(function (c) { return tiAgg[c]; });
     out.levels = LEVEL_CODES.map(function (c) { return levelAgg[c]; });
@@ -218,6 +239,33 @@
   }
   function empty(msg) { return '<p class="ins-empty">' + msg + '</p>'; }
 
+  /* Texto y respuesta de una pregunta, sacados del contenido del curso (ya es HTML propio de la app) */
+  function questionInfo(quizId, i) {
+    var G = root && root.GRAMMAR_CONTENT, found = null;
+    Object.keys(G || {}).some(function (slug) {
+      var t = G[slug];
+      return arr(t && t.practice).some(function (quiz) {
+        if (quiz.id !== quizId) return false;
+        var label = (t.label || slug) + " · " + (quiz.title || quiz.id);
+        if (quiz.type === "mc") {
+          var q = arr(quiz.questions)[i];
+          if (q) found = { label: label, text: q.text, answer: q.options[q.correct] };
+        } else {
+          var it = arr(quiz.items)[i];
+          if (it) found = {
+            label: label,
+            text: it.text + " ⇒ " + (it.prefix || "") + " ____ " + (it.suffix || ""),
+            answer: (it.article ? it.article[0] + " / " : "") + it.answers[0]
+          };
+        }
+        return true;
+      });
+    });
+    var strip = function (s) { return String(s).replace(/<\/?[a-z][^>]*>/gi, ""); };
+    return found ? { label: strip(found.label), text: strip(found.text), answer: strip(found.answer) }
+      : { label: esc(prettyQuiz(quizId)), text: "Question " + (i + 1), answer: "" };
+  }
+
   function renderHtml(r, now) {
     var kpis =
       '<div class="ins-kpis">' +
@@ -239,6 +287,14 @@
         bar(q.avg, q.avg < 60 ? "bad" : q.avg < 80 ? "mid" : "good") +
         '<span class="ins-list-num">' + pct(q.avg) + ' · ' + q.n + ' student' + (q.n === 1 ? "" : "s") + '</span></li>';
     }).join("") + '</ol>' : empty("No grammar quiz results yet.");
+
+    var questions = r.hardQuestions.length ? '<ol class="ins-list ins-questions">' + r.hardQuestions.map(function (m) {
+      var info = questionInfo(m.quiz, m.q);
+      return '<li><p class="ins-q-text">' + info.text + '</p>' +
+        '<p class="ins-q-meta">' + info.label + (info.answer ? ' · Answer: <strong>' + info.answer + '</strong>' : "") + '</p>' +
+        '<div class="ins-q-stat">' + bar((m.failed / m.tried) * 100, m.failed / m.tried >= 0.5 ? "bad" : "mid") +
+        '<span class="ins-list-num">' + m.failed + ' of ' + m.tried + ' student' + (m.tried === 1 ? "" : "s") + ' missed it</span></div></li>';
+    }).join("") + '</ol>' : empty("No data yet. It fills up as students take grammar quizzes from now on.");
 
     var maxLv = 0;
     r.levels.forEach(function (l) { if (l.students > maxLv) maxLv = l.students; });
@@ -270,6 +326,7 @@
       : empty("Everyone has been active this week. 🎉");
 
     return kpis +
+      card("Questions to review in class", "The " + TOP_QUESTIONS + " grammar quiz questions most students got wrong.", questions) +
       '<div class="ins-grid">' +
       card("Verbs the group misses most", "Past simple and past participle drills, from every student's practice history.", verbs) +
       card("Grammar quizzes with the lowest scores", "Average of each student's best score, so real first-try results are usually lower.", quizzes) +

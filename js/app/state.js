@@ -27,6 +27,10 @@
       daily: null,
       goalDays: 0,
       quizBest: {},
+      /* Para el profesor: dia en que se completo cada leccion/quiz y preguntas falladas de cada quiz */
+      lessonDates: {},
+      quizDates: {},
+      quizMiss: {},
       badges: [],
       skillProgress: { reading: [], writing: [], speaking: [], letter: [] },
       bingoStats: { wins: 0, played: 0 },
@@ -60,6 +64,9 @@
           daily: parsed.daily && typeof parsed.daily === "object" && Array.isArray(parsed.daily.done) ? parsed.daily : null,
           goalDays: typeof parsed.goalDays === "number" ? parsed.goalDays : 0,
           quizBest: parsed.quizBest && typeof parsed.quizBest === "object" && !Array.isArray(parsed.quizBest) ? parsed.quizBest : {},
+          lessonDates: parsed.lessonDates && typeof parsed.lessonDates === "object" && !Array.isArray(parsed.lessonDates) ? parsed.lessonDates : {},
+          quizDates: parsed.quizDates && typeof parsed.quizDates === "object" && !Array.isArray(parsed.quizDates) ? parsed.quizDates : {},
+          quizMiss: parsed.quizMiss && typeof parsed.quizMiss === "object" && !Array.isArray(parsed.quizMiss) ? parsed.quizMiss : {},
           badges: Array.isArray(parsed.badges) ? parsed.badges : [],
           skillProgress: parsed.skillProgress && typeof parsed.skillProgress === "object" ? {
             reading: Array.isArray(parsed.skillProgress.reading) ? parsed.skillProgress.reading : [],

@@ -80,3 +80,10 @@
   .hw-form{ grid-template-columns: 1fr; }
   .hw-names{ columns: 1; }
 }
+
+/* Preguntas mas falladas: texto completo arriba, barra y conteo abajo */
+.ins-questions > li{ display: block; }
+.ins-q-text{ margin: 0; font-size: 14px; font-weight: 600; color: var(--ink); }
+.ins-q-meta{ margin: 2px 0 6px; font-size: 12px; color: var(--text-muted); }
+.ins-q-stat{ display: flex; align-items: center; gap: 10px; }
+.ins-q-stat .ins-bar{ flex: 1; }

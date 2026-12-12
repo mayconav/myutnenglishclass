@@ -17,10 +17,19 @@
     var a = new Date(localDayKey() + "T00:00:00"), b = new Date(dueDay + "T00:00:00");
     return Math.round((b - a) / 86400000);
   }
-  function hwIsDone(it) {
+  var HW_TRACKING_SINCE = "2026-12-12"; // mismo valor en js/admin-homework.js
+  function hwDoneEver(it) {
     if (it.kind === "lesson") return (state.completedLessons || []).indexOf(it.ref) !== -1;
     if (it.kind === "quiz") return !!state.quizBest && typeof state.quizBest[it.ref] === "number";
     return false;
+  }
+  /* Solo cuenta lo hecho desde que se asigno (las tareas viejas, sin fecha, usan la regla anterior) */
+  function hwIsDone(it) {
+    var c = it.createdAt;
+    var since = c && c.toMillis ? localDayKey(new Date(c.toMillis())) : null;
+    if (!since || since < HW_TRACKING_SINCE) return hwDoneEver(it);
+    var dates = (it.kind === "quiz" ? state.quizDates : state.lessonDates) || {};
+    return (dates[it.ref] || "") >= since;
   }
   function hwLessonTarget(ref) {
     var m = /^([A-Z]\d)-(\d+)$/.exec(ref || "");
@@ -70,6 +79,7 @@
       else if (r.days === 0) when = "Due today";
       else if (r.days === 1) when = "Due tomorrow";
       else when = "Due in " + r.days + " days";
+      if (!r.done && hwDoneEver(it)) when += " · do it again to hand it in";
       var cls = r.done ? "is-done" : (r.days < 0 ? "is-overdue" : (r.days <= 1 ? "is-soon" : ""));
       var ok = it.kind === "lesson" ? !!hwLessonTarget(it.ref) : (typeof GRAMMAR_CONTENT !== "undefined" && !!GRAMMAR_CONTENT[it.slug]);
       html += '<li class="hw-row ' + cls + '"><div class="hw-row-main"><strong>' + hwEsc(it.title) + '</strong>' +
