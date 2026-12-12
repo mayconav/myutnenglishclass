@@ -38,6 +38,98 @@
     return nodes;
   }
 
+  /* ---- Ruta de vuelo: una curva continua por los nodos y un avion que navega nivel por nivel ----
+     El avion queda un poco antes del nodo actual (o al final si el nivel ya tiene sello). Al subir de
+     paso, vuela desde donde estaba; la primera vez despega desde el inicio de la unidad. */
+  var flightMemory = {};          // codigo de nivel -> ultimo nodo donde se quedo el avion (solo en memoria)
+  var FLIGHT_GAP = 46;            // px antes del centro del nodo donde se detiene el avion
+  var SVGNS = "http://www.w3.org/2000/svg";
+  function svgEl(tag, attrs) {
+    var el = document.createElementNS(SVGNS, tag);
+    for (var k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function flightD(pts) {
+    var d = "M" + pts[0].x + " " + pts[0].y;
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], b = pts[i], my = (a.y + b.y) / 2;
+      d += " C" + a.x + " " + my + " " + b.x + " " + my + " " + b.x + " " + b.y;
+    }
+    return d;
+  }
+
+  function mountFlight(track, code, targetIdx) {
+    var nodes = track.querySelectorAll(".path-node");
+    if (!nodes.length) return;
+    var route = svgEl("svg", { "class": "path-flight", "aria-hidden": "true" });
+    var base = svgEl("path", { "class": "path-route" });
+    var done = svgEl("path", { "class": "path-route-done" });
+    var probe = svgEl("path", { "fill": "none" });                       // mide el largo hasta cada nodo
+    route.appendChild(base); route.appendChild(done); route.appendChild(probe);
+    track.insertBefore(route, track.firstChild);
+
+    var plane = null;
+    if (targetIdx >= 0) {
+      plane = svgEl("svg", { "class": "path-plane", "aria-hidden": "true" });
+      var g = svgEl("g", {}), bob = svgEl("g", { "class": "path-plane-bob" });
+      bob.appendChild(svgEl("path", { "class": "path-plane-body", transform: "scale(1)",
+        d: "M22 0C22-2 18-3 14-3L2-3L-6-15L-11-15L-7-3L-15-3L-19-8L-23-8L-20 0L-23 8L-19 8L-15 3L-7 3L-11 15L-6 15L2 3L14 3C18 3 22 2 22 0Z" }));
+      g.appendChild(bob); plane.appendChild(g);
+      track.appendChild(plane);
+      plane._g = g;
+    }
+
+    var anim = 0, started = false;
+    function draw() {
+      var w = track.clientWidth, h = track.clientHeight;
+      if (!w || !h) return;                                          // vista oculta: se dibuja al mostrarse
+      cancelAnimationFrame(anim);
+      var narrow = window.innerWidth <= 420, pts = [];
+      nodes.forEach(function (n) {
+        var disc = n.querySelector(".path-node-disc");
+        var x = parseFloat(n.style.getPropertyValue("--x")) || 0;
+        pts.push({ x: Math.round(n.offsetLeft + disc.offsetLeft + disc.offsetWidth / 2 + x * (narrow ? .55 : 1)),
+                   y: Math.round(n.offsetTop + disc.offsetTop + disc.offsetHeight / 2) });
+      });
+      pts.unshift({ x: pts[0].x, y: 0 });                            // la ruta arranca en el borde superior
+      [route, plane].forEach(function (s) {
+        if (s) { s.setAttribute("viewBox", "0 0 " + w + " " + h); s.setAttribute("width", w); s.setAttribute("height", h); }
+      });
+      var dAll = flightD(pts), lens = [0];
+      base.setAttribute("d", dAll);
+      done.setAttribute("d", dAll);
+      for (var i = 1; i < pts.length; i++) { probe.setAttribute("d", flightD(pts.slice(0, i + 1))); lens.push(probe.getTotalLength()); }
+      var total = lens[lens.length - 1];
+      if (!plane) { done.style.display = "none"; return; }
+
+      function restLen(idx) {                                        // lens[idx + 1] = centro del nodo idx
+        return Math.max(0, lens[idx + 1] - FLIGHT_GAP);
+      }
+      function place(len) {
+        var p = base.getPointAtLength(len);
+        var q = base.getPointAtLength(Math.min(total, len + 2)), r = base.getPointAtLength(Math.max(0, len - 2));
+        var ang = Math.atan2(q.y - r.y, q.x - r.x) * 180 / Math.PI;
+        plane._g.setAttribute("transform", "translate(" + p.x + " " + p.y + ") rotate(" + ang + ")");
+        done.style.display = len < 1 ? "none" : "";
+        done.style.strokeDasharray = len + " " + (total + 10);
+      }
+      var to = restLen(targetIdx);
+      var from = (flightMemory[code] === undefined) ? 0 : restLen(flightMemory[code]);
+      flightMemory[code] = targetIdx;
+      var reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (started || reduce || from === to) { started = true; place(to); return; }
+      started = true;
+      var dur = Math.min(2600, Math.max(700, Math.abs(to - from) * 2.4)), t0 = null;
+      (function step(ts) {
+        if (t0 === null) t0 = ts;
+        var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+        place(from + (to - from) * e);
+        if (k < 1) anim = requestAnimationFrame(step);
+      })(performance.now());
+    }
+    if (window.ResizeObserver) new ResizeObserver(draw).observe(track); else draw();
+  }
+
   var pathHintTimer = null;
   function pathHint(msg) {
     var el = document.getElementById("path-hint");
@@ -125,5 +217,9 @@
       });
       unit.appendChild(track);
       grid.appendChild(unit);
+      /* avion: en el nodo actual (o el ultimo si todo esta hecho); sin avion en niveles bloqueados */
+      var planeIdx = locked ? -1 : nodes.findIndex(function (n) { return !(n.done || earned); });
+      if (!locked && planeIdx === -1) planeIdx = nodes.length - 1;
+      mountFlight(track, lvl.code, planeIdx);
     });
   }
