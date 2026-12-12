@@ -66,7 +66,7 @@
     TI_CODES.forEach(function (code, i) {
       var t = TI_TESTS[code], open = tiLevelOpen(i), passed = tiPassed(code);
       var card = document.createElement("article");
-      card.className = "gate-card" + (open ? "" : " locked");
+      card.className = "gate-card" + (open ? "" : " locked") + (passed ? " passed" : "");
       card.innerHTML =
         '<div class="gate-top"><span class="gate-code">' + code + '</span>' +
         '<span class="gate-status ' + (passed ? "done" : open ? "active" : "locked") + '">' +

@@ -119,6 +119,8 @@
     document.getElementById("hd-xp").textContent = state.skillsXP;
     document.getElementById("hd-stamps").textContent = state.stamps.length + "/" + LEVELS.length;
     root.querySelector(".hd-stat-streak").classList.toggle("is-on", streak > 0);
+    root.querySelector(".hd-stat-xp").classList.toggle("is-on", state.skillsXP > 0);
+    root.querySelector(".hd-stat-stamps").classList.toggle("is-on", state.stamps.length > 0);
 
     var d = (state.daily && state.daily.day === localDayKey()) ? state.daily : { done: [], bonus: false };
     var count = Math.min(d.done.length, DAILY_GOAL);

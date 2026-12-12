@@ -88,9 +88,11 @@
     wrap.innerHTML = "";
     LEVELS.forEach(function (lvl, i) {
       var locked = i > state.currentLevelIndex;
+      var allPassed = SKILL_ORDER.every(function (k) { return state.skillProgress[k].indexOf(lvl.code) !== -1; });
       var chip = document.createElement("button");
       chip.type = "button";
-      chip.className = "skills-level-chip" + (lvl.code === activeSkillsLevel ? " active" : "") + (locked ? " locked" : "");
+      chip.className = "skills-level-chip" + (lvl.code === activeSkillsLevel ? " active" : "") + (allPassed ? " passed" : "") + (locked ? " locked" : "");
+      chip.setAttribute("aria-label", lvl.code + (allPassed ? " (all skills passed)" : ""));
       chip.textContent = lvl.code;
       chip.disabled = locked;
       chip.addEventListener("click", function () {

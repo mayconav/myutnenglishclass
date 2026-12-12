@@ -76,3 +76,15 @@ test("el boton de un nivel de Testing TI bloqueado queda gris (deshabilitado)", 
   assert.ok(!btns[0].disabled && btns.slice(1).every((b) => b.disabled));
   a.close();
 });
+
+test("Testing TI: el nivel aprobado se marca como sello dorado (passed) y el siguiente queda abierto", () => {
+  const a = loadApp(); const w = a.w;
+  w.state.stamps.push("A1"); w.saveProgress(w.state);
+  w.goto("testingti");
+  w.state.tiTests = { A1: 6 }; w.saveProgress(w.state);
+  w.renderTestingTI();
+  const cards = [...w.document.querySelectorAll("#ti-levels .gate-card")];
+  assert.ok(cards[0].classList.contains("passed"));
+  assert.ok(!cards[1].classList.contains("passed") && !cards[1].classList.contains("locked"));
+  assert.ok(cards[2].classList.contains("locked"));
+});

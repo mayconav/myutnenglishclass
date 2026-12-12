@@ -1,0 +1,223 @@
+/* ==========================================================================
+   TODAY + SKILL TESTS + TESTING TI — ultima capa de la cascada (despues de
+   lesson-progress-pass.css). Lleva a estas tres pantallas el mismo lenguaje de
+   la leccion y Progreso: navy/dorado, medallas, tarjetas compactas y opciones
+   A/B/C con estados ✓/✕ (esas ya vienen de .quiz-option en lesson-progress-pass).
+   Solo tokens existentes (--lp-*, --blue, --green...) para que oscuro y cristal sigan bien.
+   El movimiento va dentro de prefers-reduced-motion: no-preference.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1) TODAY — portada del alumno: una accion clara primero, progreso despues
+   -------------------------------------------------------------------------- */
+body.is-student .hero-student .hd-title{ margin-top: 14px; }
+body.is-student .hero-student .hd-sub{ font-family: var(--font-mono); font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: rgba(255,255,255,.78); }
+
+/* Barra de avance del nivel: dorada, mas gruesa */
+.hd-level{ height: 10px; background: rgba(255,255,255,.18); }
+.hd-level-fill{ background: linear-gradient(90deg, #FFD468, var(--lp-gold)); box-shadow: 0 0 14px rgba(255,194,60,.45); }
+
+/* Boton principal: dorado tipo "play" de la leccion */
+body.is-student .hd-continue{
+  background: linear-gradient(180deg, #FFD468, var(--lp-gold)); color: var(--lp-ink-on-gold); border: 0;
+  box-shadow: 0 4px 0 var(--lp-gold-deep), 0 16px 26px -12px rgba(255,194,60,.65);
+  font-weight: 700; padding-inline: 26px; transition: transform .12s ease, box-shadow .12s ease;
+}
+body.is-student .hd-continue:hover{ background: linear-gradient(180deg, #FFDB82, #FFCB52); }
+body.is-student .hd-continue:active{ transform: translateY(3px); box-shadow: 0 1px 0 var(--lp-gold-deep); }
+body.is-student .hero-student .btn-ghost{ border-color: rgba(255,255,255,.35); color: #fff; background: rgba(255,255,255,.08); }
+body.is-student .hero-student .btn-ghost:hover{ background: rgba(255,255,255,.16); }
+body.is-student .hero-student .btn-ghost:focus-visible, body.is-student .hd-continue:focus-visible{ outline: 2px solid var(--lp-gold); outline-offset: 3px; }
+
+/* Franja Today: medallas */
+.home-dash{ border-top-color: var(--lp-gold); border-radius: 24px; }
+.home-dash.goal-done{ border-top-color: var(--green); }
+.hd-stat{ position: relative; border-radius: 18px; padding: 14px 6px 12px; transition: transform .2s ease, box-shadow .2s ease; }
+.hd-stat-num .icon{ width: 22px; height: 22px; }
+.hd-stat:nth-child(n) .icon{ color: var(--text-muted); }
+.hd-stat.is-on{
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lp-gold) 20%, var(--surface)), var(--surface) 78%);
+  border-color: color-mix(in srgb, var(--lp-gold) 65%, var(--border));
+  box-shadow: 0 12px 22px -16px rgba(215,154,0,.75);
+}
+.hd-stat.is-on .icon{ color: var(--lp-gold-deep); }
+.hd-stat-streak.is-on .icon{ color: var(--orange); }
+.hd-stat.is-on::after{
+  content: ""; position: absolute; top: 8px; right: 8px; width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, #FFEAA8, #D79A00);
+}
+
+/* Rango: barra dorada */
+.home-dash .hd-rank-bar, .home-dash .rk-fill{ border-radius: 99px; }
+.home-dash .rk-fill{ background: linear-gradient(90deg, #FFD468, var(--lp-gold)); }
+
+/* Meta diaria: monedas doradas */
+.hd-goal{ border-radius: 18px; }
+.hd-pip{ width: 20px; height: 20px; border-width: 2px; }
+.hd-pip.on{
+  border-color: var(--lp-gold-deep);
+  background: radial-gradient(circle at 32% 26%, #FFEAA8 0%, #FFC83D 50%, #D79A00 100%);
+  box-shadow: inset 0 0 0 2px rgba(255,255,255,.5);
+}
+
+/* El alumno ya conoce el programa: la promocion (tarjetas de funciones) estorba entre su progreso y su practica */
+body.is-student .features{ display: none; }
+
+@media (max-width: 620px){
+  .hd-stats{ gap: 8px; }
+  .hd-stat{ padding: 12px 4px 10px; }
+  body.is-student .hero-student .hero-actions{ flex-direction: column; align-items: stretch; gap: 10px; }
+  body.is-student .hero-student .hero-actions .btn{ width: 100%; justify-content: center; }
+}
+
+/* --------------------------------------------------------------------------
+   2) SKILL TESTS — barra de estado, tarjetas y encabezado del ejercicio
+   -------------------------------------------------------------------------- */
+.skills-statusbar{
+  border-radius: 22px; padding: 14px 18px; gap: 14px 22px;
+  background: linear-gradient(180deg, var(--lp-navy-1) 0%, var(--lp-navy-2) 60%, var(--lp-navy-3) 100%);
+  border: 1px solid rgba(255,255,255,.14); color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14), 0 24px 44px -26px rgba(6,27,69,.8);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.skills-statusbar .skills-stat-icon{
+  width: 40px; height: 40px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  color: var(--lp-ink-on-gold);
+  background: radial-gradient(circle at 32% 26%, #FFEAA8 0%, #FFC83D 50%, #D79A00 100%);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.45), 0 6px 12px -6px rgba(215,154,0,.8);
+}
+.skills-statusbar .skills-stat-icon .icon{ width: 20px; height: 20px; }
+.skills-statusbar .skills-stat-num{ color: #fff; }
+.skills-statusbar .skills-stat-label{ color: rgba(255,255,255,.72); font-family: var(--font-mono); letter-spacing: .06em; }
+
+/* Selector de nivel: sellos pequenos */
+.skills-level-chip{
+  min-width: 44px; padding: 7px 12px; background: rgba(255,255,255,.10); border: 1px solid rgba(255,255,255,.18); color: rgba(255,255,255,.85);
+  backdrop-filter: none; -webkit-backdrop-filter: none;
+}
+.skills-level-chip:hover{ color: #fff; background: rgba(255,255,255,.2); }
+.skills-level-chip.passed{ color: var(--lp-ink-on-gold); background: linear-gradient(180deg, #FFD468, var(--lp-gold)); border-color: var(--lp-gold-deep); }
+.skills-level-chip.active{ color: #fff; background: rgba(255,255,255,.14); border-color: var(--lp-gold); box-shadow: 0 0 0 2px var(--lp-gold); }
+.skills-level-chip.active.passed{ color: var(--lp-ink-on-gold); background: linear-gradient(180deg, #FFD468, var(--lp-gold)); }
+.skills-level-chip:focus-visible{ outline: 2px solid var(--lp-gold); outline-offset: 2px; }
+
+/* Tarjetas compactas */
+.skill-grid{ grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+.skill-card{ border-radius: 22px; padding: 18px 18px 16px; gap: 8px; border-top-width: 1px; }
+.skill-card::before{ content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: var(--skill-accent, var(--blue)); }
+.skill-card .skill-card-icon{
+  width: 46px; height: 46px; border-radius: 50%; border: 0; color: var(--lp-gold);
+  background: linear-gradient(180deg, var(--lp-navy-1), var(--lp-navy-3));
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.12);
+}
+.skill-card-icon .icon{ width: 22px; height: 22px; }
+.skill-card h3{ font-size: 17px; }
+.skill-card p{ min-height: 0; }
+.skill-ring-fill{ stroke: var(--lp-gold); }
+.skill-card-cta{ background: linear-gradient(180deg, var(--lp-navy-1), var(--lp-navy-3)); color: #fff; padding: 7px 16px; }
+.skill-card-xp{ color: var(--lp-gold-deep); }
+:root[data-theme="dark"] .skill-card-xp{ color: var(--lp-gold); }
+
+/* Aprobada: medalla dorada, igual que el pasaporte */
+.skill-card.done{
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lp-gold) 16%, var(--surface)), var(--surface) 70%);
+  border-color: color-mix(in srgb, var(--lp-gold) 65%, var(--border));
+  box-shadow: 0 12px 24px -16px rgba(215,154,0,.7);
+}
+.skill-card.done::before{ background: linear-gradient(90deg, #FFD468, var(--lp-gold)); }
+.skill-card.done::after{ display: none; }
+.skill-card.done .skill-card-icon{
+  color: var(--lp-ink-on-gold);
+  background: radial-gradient(circle at 32% 26%, #FFEAA8 0%, #FFC83D 50%, #D79A00 100%);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), 0 8px 16px -8px rgba(215,154,0,.8);
+}
+.skill-card.done .skill-card-xp{ color: var(--green-dark); }
+:root[data-theme="dark"] .skill-card.done .skill-card-xp{ color: var(--green-light); }
+.skill-card.done .skill-card-cta{ background: transparent; color: var(--text-primary); border: 1px solid var(--lp-gold-deep); }
+.skill-card:focus-visible{ outline: 2px solid var(--lp-gold); }
+@media (hover: hover) and (prefers-reduced-motion: no-preference){
+  .skill-card.done:hover{ transform: translateY(-4px) rotate(-.6deg); }
+}
+
+/* Panel del ejercicio (Skill Tests y Testing TI): encabezado navy */
+.skill-panel{ border-radius: 24px; }
+.skill-panel-head{
+  margin: 0 0 18px; padding: 16px 18px; border-radius: 18px; color: #fff;
+  background: linear-gradient(180deg, var(--lp-navy-1), var(--lp-navy-2));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+}
+.skill-panel-head .eyebrow{ color: var(--lp-gold); }
+.skill-panel-head h3{ color: #fff; }
+.skill-panel-head p:not(.eyebrow){ color: rgba(255,255,255,.8); margin: 0; font-size: 14.5px; }
+.skill-back:focus-visible{ outline: 2px solid var(--lp-gold); outline-offset: 2px; }
+
+/* --------------------------------------------------------------------------
+   3) TESTING TI — niveles como sellos, progreso y resultado
+   -------------------------------------------------------------------------- */
+#ti-levels{ grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+#ti-levels .gate-card{ border-radius: 22px; border-left-width: 1px; padding: 18px; gap: 8px; }
+#ti-levels .gate-card:not(.locked):hover{ border-left-color: var(--border); }
+#ti-levels .gate-top{ justify-content: flex-start; gap: 12px; }
+#ti-levels .gate-code{
+  width: 56px; height: 56px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 19px; color: #fff; flex: 0 0 auto;
+  background: linear-gradient(180deg, var(--lp-navy-1), var(--lp-navy-3));
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.12), 0 0 0 3px var(--surface), 0 0 0 5px var(--lp-gold);
+}
+#ti-levels .gate-status{ margin-left: auto; }
+#ti-levels .gate-status.active{ background: color-mix(in srgb, var(--lp-gold) 28%, transparent); color: var(--lp-gold-deep); }
+:root[data-theme="dark"] #ti-levels .gate-status.active{ color: var(--lp-gold); }
+#ti-levels .gate-name{ font-size: 15px; }
+
+#ti-levels .gate-card.passed{
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lp-gold) 16%, var(--surface)), var(--surface) 70%);
+  border-color: color-mix(in srgb, var(--lp-gold) 65%, var(--border));
+  box-shadow: 0 12px 24px -16px rgba(215,154,0,.7);
+}
+#ti-levels .gate-card.passed .gate-code{
+  color: var(--lp-ink-on-gold);
+  background: radial-gradient(circle at 32% 26%, #FFEAA8 0%, #FFC83D 45%, #D79A00 100%);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), inset 0 0 0 5px rgba(185,131,0,.55), 0 10px 20px -8px rgba(215,154,0,.7);
+}
+#ti-levels .gate-card.locked{ opacity: 1; background: var(--paper); }
+#ti-levels .gate-card.locked .gate-code{
+  color: var(--text-muted); background: var(--paper); border: 2px dashed var(--paper-line); box-shadow: none;
+}
+#ti-levels .gate-card.locked .gate-name{ color: var(--text-secondary); }
+#ti-levels .ti-open{ align-self: flex-start; margin-top: auto; }
+
+/* Progreso de preguntas: misma logica que el pasaporte */
+.ti-progress{ gap: 5px; }
+.ti-progress i{ height: 8px; background: var(--paper-line); }
+.ti-progress i.done{ background: linear-gradient(90deg, #FFD468, var(--lp-gold)); }
+.ti-progress i.now{ background: var(--lp-navy-1); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--lp-gold); }
+
+/* Terminos clave: tarjetas compactas */
+.ti-terms{ grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+.ti-terms li{ border-radius: 14px; background: var(--paper); align-items: baseline; }
+.ti-terms b{ color: var(--lp-navy-1); }
+:root[data-theme="dark"] .ti-terms b{ color: #7FA8EA; }
+.ti-q{ font-size: 17px; line-height: 1.4; }
+
+/* Resultado: sello grande */
+.ti-result{ border-top-width: 1px !important; padding-top: 28px; }
+.ti-result::before{
+  content: "✓"; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px;
+  width: 72px; height: 72px; border-radius: 50%; font: 700 30px var(--font-display);
+  color: var(--lp-ink-on-gold);
+  background: radial-gradient(circle at 32% 26%, #FFEAA8 0%, #FFC83D 45%, #D79A00 100%);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.55), inset 0 0 0 5px rgba(185,131,0,.55), 0 10px 20px -8px rgba(215,154,0,.7);
+}
+.ti-result.fail::before{
+  content: "↻"; color: #fff; background: linear-gradient(180deg, var(--lp-navy-1), var(--lp-navy-3));
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.12), 0 0 0 3px var(--surface), 0 0 0 5px var(--lp-gold);
+}
+.ti-score{ color: var(--text-primary); }
+@media (prefers-reduced-motion: no-preference){
+  .ti-result.pass::before{ animation: ppStamp .5s cubic-bezier(.34,1.56,.64,1) both; }
+}
+@media (max-width: 620px){
+  #ti-levels{ grid-template-columns: 1fr; }
+  .skill-panel{ padding: 16px; }
+  .skill-panel-head{ padding: 14px; }
+}
