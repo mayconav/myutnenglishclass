@@ -16,7 +16,8 @@
 
 /* ---------- 1) Botones: relieve que se hunde al tocar ---------- */
 .btn{ border-radius: 16px; font-weight: 700; letter-spacing: .005em; }
-.btn-primary{ box-shadow: 0 4px 0 var(--red-dark), 0 14px 22px -10px rgba(226,20,27,.55); }
+.btn-primary{ box-shadow: 0 4px 0 var(--blue-dark), 0 14px 22px -10px rgba(12,78,184,.6); }
+:root[data-theme="dark"] .btn-primary{ box-shadow: 0 4px 0 var(--blue), 0 14px 22px -10px rgba(0,0,0,.6); }
 .hero .btn-primary, .site-header .btn-primary,
 :root[data-theme="dark"] .hero .btn-primary, :root[data-theme="dark"] .site-header .btn-primary{
   background: linear-gradient(180deg, #FFD468, var(--v-gold));
@@ -24,9 +25,11 @@
   box-shadow: 0 4px 0 var(--v-gold-edge), 0 14px 24px -10px rgba(255,194,60,.55);
 }
 .btn-primary:active, .hero .btn-primary:active{
-  transform: translateY(3px); box-shadow: 0 1px 0 var(--red-dark);
+  transform: translateY(3px); box-shadow: 0 1px 0 var(--blue-dark);
 }
-.hero .btn-primary:active, .site-header .btn-primary:active{ box-shadow: 0 1px 0 var(--v-gold-edge); }
+:root[data-theme="dark"] .btn-primary:active{ box-shadow: 0 1px 0 var(--blue); }
+.hero .btn-primary:active, .site-header .btn-primary:active,
+:root[data-theme="dark"] .hero .btn-primary:active, :root[data-theme="dark"] .site-header .btn-primary:active{ box-shadow: 0 1px 0 var(--v-gold-edge); }
 .btn-ghost{ border-width: 2px; box-shadow: 0 3px 0 rgba(255,255,255,.14); }
 .btn-ghost:active{ transform: translateY(2px); box-shadow: 0 1px 0 rgba(255,255,255,.14); }
 
@@ -236,3 +239,77 @@ body.is-student .features{ display: none; }
 :root[data-theme="dark"] .path-band{ background: linear-gradient(160deg, color-mix(in srgb, var(--band, var(--blue)) 24%, #12161C), #12161C 75%); }
 :root[data-theme="dark"] .teacher-intro-text.v-collapsible::after{ background: linear-gradient(transparent, #12161C); }
 :root[data-theme="dark"] .v-cloud{ background: rgba(255,255,255,.07); }
+
+
+/* ==========================================================================
+   VIVID II — alineacion de tarjetas, quizzes de completar y juegos
+   ========================================================================== */
+
+/* ---------- A) Tarjetas de nivel (Testing TI y niveles): el boton siempre queda al fondo ---------- */
+.gates-grid{ align-items: stretch; }
+.gates-grid .gate-card .gate-desc{ flex: 1 1 auto; }
+.gates-grid .gate-card .ti-open, .gates-grid .gate-card .gate-card-btn{ margin-top: auto; width: 100%; }
+.gate-card .ti-open{ min-height: 46px; }
+
+/* ---------- B) Grammar: quizzes de completar ---------- */
+.practice-quiz-card{ border-radius: 22px; padding: 22px 22px 20px; box-shadow: 0 4px 0 color-mix(in srgb, var(--accent-bright, var(--blue)) 25%, transparent), var(--shadow-card); }
+.practice-quiz-instructions{ font-size: 14.5px; color: var(--text-primary); font-weight: 600; font-family: var(--font-display); }
+.practice-quiz-example{
+  display: inline-block; padding: 6px 12px; border-radius: 12px; font-size: 13px;
+  background: color-mix(in srgb, var(--accent-bright, var(--blue)) 10%, var(--surface));
+}
+.practice-quiz-items{ gap: 10px; }
+.practice-quiz-row{ padding: 8px 10px; border-radius: 14px; transition: background .2s ease; }
+.practice-quiz-row:focus-within{ background: color-mix(in srgb, var(--accent-bright, var(--blue)) 8%, transparent); }
+.practice-quiz-num{
+  min-width: 26px; height: 26px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 12.5px; color: #fff; background: var(--accent-bright, var(--blue));
+}
+.practice-blank{
+  border: 2px solid var(--border); border-radius: 12px; padding: 8px 12px; min-height: 40px;
+  box-shadow: 0 3px 0 var(--border); transition: border-color .2s ease, box-shadow .2s ease, transform .15s ease;
+}
+.practice-blank:focus{
+  outline: none; border-color: var(--accent-bright, var(--blue)); transform: translateY(-1px);
+  box-shadow: 0 3px 0 var(--accent-bright, var(--blue)), 0 0 0 4px color-mix(in srgb, var(--accent-bright, var(--blue)) 20%, transparent);
+}
+.practice-blank.correct{ border-color: var(--green); background: color-mix(in srgb, var(--green) 10%, var(--surface)); box-shadow: 0 3px 0 var(--green); }
+.practice-blank.incorrect{ border-color: var(--red); background: color-mix(in srgb, var(--red) 8%, var(--surface)); box-shadow: 0 3px 0 var(--red); }
+.practice-feedback{ padding: 3px 10px; border-radius: 999px; }
+.practice-feedback.ok{ background: color-mix(in srgb, var(--green) 14%, transparent); }
+.practice-feedback.bad{ background: color-mix(in srgb, var(--red) 10%, transparent); }
+.practice-quiz-actions{ gap: 12px; flex-wrap: wrap; }
+.practice-quiz-result{ border-radius: 16px; padding: 12px 16px; font-size: 15px; }
+.quiz-tab{ border-radius: 999px; border-bottom: 1px solid var(--border); margin-bottom: 10px; }
+.quiz-tab.active{ background: var(--accent-bright, var(--blue)); color: #fff; border-color: transparent; box-shadow: 0 3px 0 color-mix(in srgb, var(--accent-bright, var(--blue)) 55%, #000); }
+.quiz-tab.active .quiz-tab-num{ background: #fff; color: var(--accent, var(--blue)); }
+.quiz-box{ border-radius: 24px; }
+
+@media (prefers-reduced-motion: no-preference){
+  .practice-blank.correct{ animation: vCorrect .5s var(--v-pop); }
+  .practice-blank.incorrect{ animation: vShake .42s ease; }
+  .practice-quiz-result.perfect{ animation: vCelebrate .7s var(--v-pop); }
+  @keyframes vCelebrate{ 0%{ transform: scale(.85); opacity: 0; } 60%{ transform: scale(1.06); opacity: 1; } 100%{ transform: none; } }
+  .quiz-tab{ transition: background .2s ease, color .2s ease, transform .2s var(--v-pop); }
+  .quiz-tab:active{ transform: scale(.95); }
+}
+
+/* ---------- C) Juegos: bingo ---------- */
+.bingo-cell{ border-radius: 16px; box-shadow: 0 3px 0 var(--border); }
+.bingo-cell:active:not(.marked):not(.free){ transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+.bingo-cell.marked{ box-shadow: 0 3px 0 var(--green-dark); }
+.bingo-cell.free{ box-shadow: 0 3px 0 color-mix(in srgb, var(--blue) 45%, transparent); }
+.bingo-chip{ border-radius: 999px; }
+.bingo-start-card{ border-radius: 24px; }
+@media (prefers-reduced-motion: no-preference){
+  .bingo-cell.marked{ animation: vStamp .45s var(--v-pop); }
+  @keyframes vStamp{ 0%{ transform: scale(1.35) rotate(-6deg); } 70%{ transform: scale(.95); } 100%{ transform: none; } }
+  .bingo-chip.current{ animation: vPulseChip 1.4s ease-in-out infinite; }
+  @keyframes vPulseChip{ 0%,100%{ box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent-bright, var(--blue)) 45%, transparent); } 50%{ box-shadow: 0 0 0 7px transparent; } }
+}
+
+/* ---------- D) Juegos: memorama y crucigrama (solo relieve, sin tocar el giro de las cartas) ---------- */
+.mm-face{ box-shadow: 0 4px 0 rgba(0,0,0,.14); }
+.cw-cell{ border-radius: 6px; }
+.puz-win-card{ border-radius: 28px; }
+.puz-flight-plane{ filter: drop-shadow(0 4px 6px rgba(0,0,0,.25)); }
