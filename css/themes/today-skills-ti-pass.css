@@ -154,20 +154,22 @@ body.is-student .features{ display: none; }
 /* --------------------------------------------------------------------------
    3) TESTING TI — niveles como sellos, progreso y resultado
    -------------------------------------------------------------------------- */
-#ti-levels{ grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
-#ti-levels .gate-card{ border-radius: 22px; border-left-width: 1px; padding: 18px; gap: 8px; }
+#ti-levels{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; max-width: none; }
+@media (max-width: 900px){ #ti-levels{ grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#ti-levels .gate-card{ border-radius: 22px; border-left-width: 1px; padding: 22px 24px 24px; gap: 10px; min-height: 250px; }
 #ti-levels .gate-card:not(.locked):hover{ border-left-color: var(--border); }
 #ti-levels .gate-top{ justify-content: flex-start; gap: 12px; }
 #ti-levels .gate-code{
-  width: 56px; height: 56px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
-  font-size: 19px; color: #fff; flex: 0 0 auto;
+  width: 64px; height: 64px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center;
+  font-size: 22px; color: #fff; flex: 0 0 auto;
   background: linear-gradient(180deg, var(--lp-navy-1), var(--lp-navy-3));
   box-shadow: inset 0 0 0 3px rgba(255,255,255,.12), 0 0 0 3px var(--surface), 0 0 0 5px var(--lp-gold);
 }
 #ti-levels .gate-status{ margin-left: auto; }
 #ti-levels .gate-status.active{ background: color-mix(in srgb, var(--lp-gold) 28%, transparent); color: var(--lp-gold-deep); }
 :root[data-theme="dark"] #ti-levels .gate-status.active{ color: var(--lp-gold); }
-#ti-levels .gate-name{ font-size: 15px; }
+#ti-levels .gate-name{ font-size: 17px; margin-top: 6px; }
+#ti-levels .gate-desc{ font-size: 14px; line-height: 1.5; }
 
 #ti-levels .gate-card.passed{
   background: linear-gradient(180deg, color-mix(in srgb, var(--lp-gold) 16%, var(--surface)), var(--surface) 70%);
@@ -184,7 +186,7 @@ body.is-student .features{ display: none; }
   color: var(--text-muted); background: var(--paper); border: 2px dashed var(--paper-line); box-shadow: none;
 }
 #ti-levels .gate-card.locked .gate-name{ color: var(--text-secondary); }
-#ti-levels .ti-open{ align-self: flex-start; margin-top: auto; }
+#ti-levels .ti-open{ align-self: stretch; margin-top: auto; }
 
 /* Progreso de preguntas: misma logica que el pasaporte */
 .ti-progress{ gap: 5px; }
@@ -218,6 +220,7 @@ body.is-student .features{ display: none; }
 }
 @media (max-width: 620px){
   #ti-levels{ grid-template-columns: 1fr; }
+  #ti-levels .gate-card{ min-height: 0; }
   .skill-panel{ padding: 16px; }
   .skill-panel-head{ padding: 14px; }
 }
