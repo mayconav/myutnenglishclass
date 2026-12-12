@@ -142,3 +142,36 @@ test("ranking: el alumno puede salirse; solo el profesor quita a otros", async (
   await assertFails(student("ana").doc("leaderboards/" + GROUP + "/members/beto").delete());
   await assertSucceeds(teacher().doc("leaderboards/" + GROUP + "/members/beto").delete());
 });
+
+/* ============ TAREAS DEL PROFESOR ============ */
+const hw = (extra) => Object.assign({ kind: "lesson", ref: "A1-0", title: "A1 · Essential Vocabulary", dueDay: "2026-12-18", createdAt: TS() }, extra || {});
+const hwPath = (grupo, id) => "assignments/" + grupo + "/items/" + (id || "t1");
+
+test("tareas: solo el profesor crea; el alumno no puede, ni sin sesion", async () => {
+  await assertSucceeds(teacher().doc(hwPath(GROUP)).set(hw()));
+  await assertSucceeds(teacher().doc(hwPath(GROUP, "t2")).set(hw({ kind: "quiz", ref: "passive-quiz-1", slug: "passivevoice", note: "Antes del viernes" })));
+  await assertFails(student("ana").doc(hwPath(GROUP, "t3")).set(hw()));
+  await assertFails(anon().doc(hwPath(GROUP, "t3")).set(hw()));
+});
+test("tareas: rechaza tipo invalido, campos extra, fecha mal escrita y textos largos", async () => {
+  await assertFails(teacher().doc(hwPath(GROUP)).set(hw({ kind: "examen" })));
+  await assertFails(teacher().doc(hwPath(GROUP)).set(hw({ extra: 1 })));
+  await assertFails(teacher().doc(hwPath(GROUP)).set(hw({ dueDay: "18/12/2026" })));
+  await assertFails(teacher().doc(hwPath(GROUP)).set(hw({ note: "x".repeat(201) })));
+  await assertFails(teacher().doc(hwPath(GROUP)).set(hw({ title: "" })));
+});
+test("tareas: las leen los alumnos de ESE grupo y el profesor; otro grupo y sin sesion, no", async () => {
+  await seed(async (db) => { await db.doc(hwPath(GROUP)).set(hw()); });
+  await assertSucceeds(student("ana").doc(hwPath(GROUP)).get());
+  await assertSucceeds(student("ana").collection("assignments/" + GROUP + "/items").get());
+  await assertSucceeds(teacher().doc(hwPath(GROUP)).get());
+  await assertFails(student("carla").doc(hwPath(GROUP)).get());   // carla es de 902V
+  await assertFails(anon().doc(hwPath(GROUP)).get());
+});
+test("tareas: solo el profesor edita y borra", async () => {
+  await seed(async (db) => { await db.doc(hwPath(GROUP)).set(hw()); });
+  await assertFails(student("ana").doc(hwPath(GROUP)).update({ dueDay: "2027-01-01" }));
+  await assertFails(student("ana").doc(hwPath(GROUP)).delete());
+  await assertSucceeds(teacher().doc(hwPath(GROUP)).update({ dueDay: "2027-01-01" }));
+  await assertSucceeds(teacher().doc(hwPath(GROUP)).delete());
+});

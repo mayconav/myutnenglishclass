@@ -235,6 +235,9 @@
     $("nav-student-name").textContent = data.nombre || "UTN Student";
 
     if (typeof window.__UTN_BINGO_SET_STUDENT__ === "function") window.__UTN_BINGO_SET_STUDENT__(uid, data);
+    /* Tareas del profesor: se guarda el contexto por si assignments.js aun no termino de cargar */
+    window.__UTN_STUDENT_CTX__ = { uid: uid, data: data };
+    if (typeof window.__UTN_ASSIGN_SET_STUDENT__ === "function") window.__UTN_ASSIGN_SET_STUDENT__(uid, data);
 
     if (window.__UTN_UID__ === uid) return; // this student's state was already loaded
 
@@ -256,6 +259,8 @@
     show($("app-header"));
     show($("main"));
     if (typeof window.__UTN_BINGO_SET_STUDENT__ === "function") window.__UTN_BINGO_SET_STUDENT__(null, null);
+    window.__UTN_STUDENT_CTX__ = null;
+    if (typeof window.__UTN_ASSIGN_SET_STUDENT__ === "function") window.__UTN_ASSIGN_SET_STUDENT__(null, null);
   }
 
   /* ============ SESSION ============ */

@@ -28,6 +28,7 @@ function loadApp(opts) {
     collection: (c) => collRef(p + "/" + c)
   });
   const collRef = (p) => ({
+    orderBy: () => collRef(p),
     doc: (id) => docRef(p + "/" + id),
     onSnapshot: () => () => {},
     get: () => {

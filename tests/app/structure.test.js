@@ -50,7 +50,7 @@ test("cada vista de un grupo de navegacion existe en el HTML", () => {
 
 test("las reglas de Firestore cubren las colecciones que usa la app", () => {
   const rules = read("firestore.rules");
-  for (const m of ["match /students/", "match /bingoSessions/", "match /leaderboards/"]) {
+  for (const m of ["match /students/", "match /bingoSessions/", "match /leaderboards/", "match /assignments/"]) {
     assert.ok(rules.includes(m), "firestore.rules no tiene " + m);
   }
 });

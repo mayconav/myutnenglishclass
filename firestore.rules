@@ -100,6 +100,30 @@ service cloud.firestore {
       }
     }
 
+    // ============ TAREAS DEL PROFESOR (por grupo) ============
+    // assignments/{grupo}/items/{id}: una tarea (leccion o quiz) con fecha limite.
+    // Solo el profesor crea, edita y borra. Cada alumno solo lee las de SU grupo
+    // (el grupo va en la ruta, igual que el ranking). La entrega NO se guarda aqui:
+    // se calcula con el progreso que el alumno ya guarda en /students.
+    function validAssignment(d) {
+      return d.keys().hasOnly(['kind', 'ref', 'slug', 'title', 'dueDay', 'note', 'createdAt'])
+          && d.keys().hasAll(['kind', 'ref', 'title', 'dueDay'])
+          && d.kind in ['lesson', 'quiz']
+          && d.ref is string && d.ref.size() > 0 && d.ref.size() <= 80
+          && d.title is string && d.title.size() > 0 && d.title.size() <= 140
+          && d.dueDay is string && d.dueDay.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && d.get('slug', '') is string && d.get('slug', '').size() <= 80
+          && d.get('note', '') is string && d.get('note', '').size() <= 200;
+    }
+
+    match /assignments/{grupo}/items/{itemId} {
+      allow read: if signedIn()
+                  && (isTeacher()
+                      || get(/databases/$(database)/documents/students/$(request.auth.uid)).data.grupo == grupo);
+      allow create, update: if isTeacher() && validAssignment(request.resource.data);
+      allow delete: if isTeacher();
+    }
+
     // ============ RANKING POR GRUPO ============
     // leaderboards/{grupo}/members/{uid}: un documento pequeno por alumno (nombre a mostrar,
     // XP total, XP de la semana, racha). Solo lo leen los alumnos de ESE grupo y el profesor.

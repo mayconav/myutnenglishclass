@@ -1,0 +1,26 @@
+/* Tareas del profesor: tarjeta del alumno en la portada (assignments.js) */
+.hw-card{ display: none; }
+body.is-student .hw-card:not([hidden]){
+  display: block; margin: 0 0 16px; padding: 18px 20px; min-width: 0;
+  background: var(--surface); border: 1px solid var(--border); border-top: 3px solid var(--orange, #e08a1e);
+  border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+}
+.hw-head{ margin-bottom: 10px; }
+.hw-title{ font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--ink); margin: 2px 0 0; }
+.hw-list-s{ list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.hw-row{
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 12px 14px;
+  background: var(--paper); border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: var(--radius-md);
+}
+.hw-row.is-soon{ border-left-color: #e0a02e; }
+.hw-row.is-overdue{ border-left-color: var(--red); }
+.hw-row.is-done{ border-left-color: var(--green); opacity: .85; }
+.hw-row-main{ display: flex; flex-direction: column; gap: 2px; min-width: 0; font-family: var(--font-display); font-size: 14px; color: var(--text-primary); }
+.hw-row-when{ font-size: 12px; color: var(--text-secondary); }
+.hw-row.is-overdue .hw-row-when{ color: var(--red); font-weight: 600; }
+.hw-row-note{ font-size: 12.5px; color: var(--text-muted); }
+.hw-go{ flex: 0 0 auto; padding: 8px 16px; font-size: 13px; }
+@media (max-width: 480px){
+  .hw-row{ flex-direction: column; align-items: stretch; }
+  .hw-go{ width: 100%; }
+}

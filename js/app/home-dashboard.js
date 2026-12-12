@@ -141,6 +141,7 @@
     root.classList.toggle("goal-done", !!d.bonus);
     if (typeof renderRewardsUI === "function") renderRewardsUI();
     if (typeof renderHomeExtras === "function") renderHomeExtras();
+    if (typeof renderAssignments === "function") renderAssignments();
   }
 
   /* body.is-student: con sesion de alumno la portada muestra su proxima leccion y la franja Today;

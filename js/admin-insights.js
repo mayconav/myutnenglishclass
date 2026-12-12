@@ -309,6 +309,7 @@
     host.innerHTML = r.total || students.length
       ? renderHtml(r, now)
       : empty("No students registered yet.");
+    if (root.__UTN_HOMEWORK__) root.__UTN_HOMEWORK__.render(sel ? sel.value : "", students);
   }
   function setStudents(list, h) {
     students = arr(list);

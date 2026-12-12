@@ -48,3 +48,35 @@
   .ins-list li{ grid-template-columns: 1fr auto; }
   .ins-list li .ins-bar{ grid-column: 1 / -1; order: 3; }
 }
+
+/* ---- Tareas (profesor) ---- */
+.ins-homework{ margin: 0 0 16px; }
+.hw-form{ display:grid; grid-template-columns: 150px 1fr 170px; gap: 12px; align-items:end; margin-bottom: 8px; }
+.hw-field{ display:flex; flex-direction:column; gap:4px; font-family: var(--font-display); font-size: 12px; color: var(--text-secondary); min-width:0; }
+.hw-field .modal-input{ margin: 0; width: 100%; }
+.hw-field-wide{ grid-column: span 1; }
+.hw-assign{ grid-column: 1 / -1; justify-self: start; }
+.hw-msg{ min-height: 18px; font-size: 12.5px; color: var(--green); margin: 4px 0 8px; }
+.hw-msg-bad{ color: var(--red); }
+.hw-list{ display:flex; flex-direction:column; gap: 12px; margin-top: 6px; }
+.hw-item{ background: var(--paper); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px 14px; }
+.hw-item-head{ display:flex; justify-content: space-between; align-items:flex-start; gap: 10px; flex-wrap: wrap; font-family: var(--font-display); font-size: 13.5px; }
+.hw-item-actions{ display:flex; align-items:center; gap: 8px; }
+.hw-kind{ font-size: 10.5px; font-weight:700; text-transform: uppercase; letter-spacing:.04em; color: var(--text-muted); margin-left: 6px; }
+.hw-note{ font-size: 12.5px; color: var(--text-secondary); margin: 6px 0 0; }
+.hw-chip{ font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); color: var(--text-secondary); white-space: nowrap; }
+.hw-chip-soon{ background: #e0a02e; border-color: #e0a02e; color: #fff; }
+.hw-chip-overdue{ background: var(--red-light); border-color: var(--red-light); color: #fff; }
+.hw-progress{ display:grid; grid-template-columns: 1fr auto; align-items:center; gap: 10px; margin: 10px 0 4px; }
+.hw-count{ font-family: var(--font-display); font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+.hw-item details{ margin-top: 6px; font-size: 12.5px; color: var(--text-secondary); }
+.hw-item summary{ cursor:pointer; font-weight:600; color: var(--text-primary); }
+.hw-names{ margin: 6px 0 0; padding-left: 18px; columns: 2; column-gap: 20px; }
+@media (max-width: 860px){
+  .hw-form{ grid-template-columns: 1fr 1fr; }
+  .hw-field-wide{ grid-column: 1 / -1; }
+}
+@media (max-width: 480px){
+  .hw-form{ grid-template-columns: 1fr; }
+  .hw-names{ columns: 1; }
+}
