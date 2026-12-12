@@ -94,6 +94,31 @@ function weekStripHtml() {
   }).join("") + "</ol>";
 }
 
+/* ============ TU SEMANA ============ */
+/* Lecciones y quizzes salen de las fechas guardadas desde el lunes; los verbos dificiles son de todo el historial. */
+function weekSummaryHtml() {
+  var start = weekStartKey();
+  function since(map) { return Object.keys(map || {}).filter(function (k) { return map[k] >= start; }).length; }
+  var tiles = [
+    [weekDays().filter(function (d) { return d.active; }).length, "Days practiced"],
+    [since(state.lessonDates), "Lessons practiced"],
+    [since(state.quizDates), "Grammar quizzes and exams"],
+    [weeklyXpNow(), "XP earned"]
+  ];
+  var verbs = verbStatsWeakest(3).map(function (e) {
+    var it = verbItemFromKey(e.key);
+    return '<li><span><strong>' + lbEsc(it.base) + '</strong> → ' + lbEsc(it.answer) +
+      ' <small>' + (it.form === "pp" ? "past participle" : "past simple") + '</small></span>' +
+      '<span class="week-miss">missed ' + e.bad + '×</span></li>';
+  }).join("");
+  return '<ul class="week-tiles">' + tiles.map(function (t) {
+      return '<li><b>' + t[0] + '</b><span>' + t[1] + '</span></li>';
+    }).join("") + '</ul>' +
+    '<div class="week-verbs"><h4>Your toughest verbs</h4>' +
+    (verbs ? '<ul>' + verbs + '</ul>' : '<p>Nothing missed yet. The verbs you get wrong will show up here.</p>') +
+    '<button type="button" class="btn btn-primary week-practice">Practice verbs</button></div>';
+}
+
 /* ============ RANKING: utilidades ============ */
 function lbEsc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
 function lbUid() { return window.__UTN_UID__ || null; }
@@ -378,7 +403,11 @@ function renderProgressMotivation() {
   wireRankingControls();
   renderGroupRanking();
   var strip = document.getElementById("pg-week");
-  if (strip) strip.innerHTML = weekStripHtml();
+  if (strip) {
+    strip.innerHTML = weekStripHtml() + weekSummaryHtml();
+    var practice = strip.querySelector(".week-practice");
+    if (practice) practice.addEventListener("click", function () { goto("repaso"); });
+  }
   if (typeof renderReminderCard === "function") renderReminderCard();
 }
 
