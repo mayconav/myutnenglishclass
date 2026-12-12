@@ -204,6 +204,7 @@
     var answered = new Array(lesson.quiz.length).fill(false);
     var results = new Array(lesson.quiz.length).fill(null);
     var correctCount = 0;
+    var slipped = {}; // relacionar siempre termina bien: aqui se anota si hubo algun par equivocado
 
     /* Progreso del quiz: un segmento por pregunta (verde = bien, rojo = mal) */
     var progEl = document.getElementById("quiz-progress");
@@ -229,6 +230,11 @@
     function checkAllAnswered() {
       updateQuizProgress();
       if (answered.every(Boolean)) {
+        /* Para el profesor: que preguntas de esta leccion se fallaron */
+        var missed = [];
+        results.forEach(function (ok, i) { if (!ok || slipped[i]) missed.push(i); });
+        recordQuizMiss("lesson:" + lessonId(levelCode, lessonIdx), missed);
+        saveProgress(state);
         var total = lesson.quiz.length;
         var tip = correctCount === total ? "Perfect score!"
           : (correctCount >= total / 2 ? "Nice work." : "Keep going: you can retry the quiz before you continue.");
@@ -342,6 +348,7 @@
                   checkAllAnswered();
                 }
               } else {
+                slipped[qi] = true;
                 btn.classList.add("shake");
                 selectedLeft.classList.add("shake");
                 setTimeout(function () {

@@ -53,3 +53,26 @@ test("alumno: al calificar un quiz se guardan fecha y preguntas falladas, y sobr
   assert.strictEqual(again.quizDates[quiz.id], w.localDayKey());
   assert.deepStrictEqual(a.errors, []);
 });
+
+test("leccion: al terminar el quiz se guardan las falladas (incluye pares mal unidos) y el panel muestra la pregunta", () => {
+  const a = loadApp(); const w = a.w, d = a.d;
+  w.HTMLElement.prototype.scrollIntoView = () => {}; // jsdom no lo trae
+  w.activeLevelIndex = 0; w.activeLessonIndex = 1; // A1 leccion 2: completar + relacionar
+  w.goto("leccion");
+  d.querySelector(".fill-input").value = "zzz";
+  d.querySelector(".fill-check").click();
+  const left = [...d.querySelectorAll('.match-item[data-side="left"]')];
+  const right = (i) => d.querySelector('.match-item[data-side="right"][data-idx="' + i + '"]');
+  left[0].click(); right(left[1].dataset.idx).click(); // par equivocado
+  left.forEach((b) => { b.click(); right(b.dataset.idx).click(); });
+  assert.deepStrictEqual(Array.from(w.state.quizMiss["lesson:A1-1"]), [0, 1]);
+
+  const s = d.createElement("script");
+  s.textContent = require("fs").readFileSync(a.ROOT + "/js/admin-insights.js", "utf8");
+  d.body.appendChild(s);
+  w.__UTN_INSIGHTS__.setStudents([{ id: "u", data: { nombre: "Ana", progress: { quizMiss: { "lesson:A1-1": [0] } } } }]);
+  const text = d.querySelector(".ins-questions").textContent;
+  assert.ok(text.includes("A1 · Lesson 2 · Greetings and Farewells"), text);
+  assert.ok(text.includes("Answer: morning"), text);
+  assert.deepStrictEqual(a.errors, []);
+});

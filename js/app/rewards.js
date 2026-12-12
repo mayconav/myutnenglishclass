@@ -178,16 +178,19 @@
     renderBadgeShelf();
   }
 
+  /* Une las preguntas falladas con las de intentos anteriores. [] tambien cuenta: lo intento y no fallo nada. */
+  function recordQuizMiss(quizId, missed) {
+    if (!state.quizMiss) state.quizMiss = {};
+    var seen = state.quizMiss[quizId] || [];
+    missed.forEach(function (i) { if (seen.indexOf(i) === -1) seen.push(i); });
+    state.quizMiss[quizId] = seen;
+  }
+
   /* missed: indices de las preguntas falladas en este intento (null = no registrar, p. ej. envio en blanco) */
   function rewardGrammarQuiz(quizId, correct, total, missed) {
     if (!state.quizDates) state.quizDates = {};
     state.quizDates[quizId] = localDayKey();
-    if (missed) {
-      if (!state.quizMiss) state.quizMiss = {};
-      var seen = state.quizMiss[quizId] || [];
-      missed.forEach(function (i) { if (seen.indexOf(i) === -1) seen.push(i); });
-      state.quizMiss[quizId] = seen; // [] tambien cuenta: lo intento y no fallo nada
-    }
+    if (missed) recordQuizMiss(quizId, missed);
     var prev = state.skillsXP;
     var pct = total ? Math.round(100 * correct / total) : 0;
     if (!state.quizBest) state.quizBest = {};

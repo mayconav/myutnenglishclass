@@ -242,6 +242,16 @@
   /* Texto y respuesta de una pregunta, sacados del contenido del curso (ya es HTML propio de la app) */
   function questionInfo(quizId, i) {
     var G = root && root.GRAMMAR_CONTENT, found = null;
+    var les = /^lesson:([A-Z]\d)-(\d+)$/.exec(quizId);
+    if (les) {
+      var lesson = arr(obj(root && root.LESSONS)[les[1]])[+les[2]];
+      var lq = lesson && arr(lesson.quiz)[i];
+      if (lq) found = {
+        label: les[1] + " · Lesson " + (+les[2] + 1) + " · " + lesson.title,
+        text: lq.q || lq.instructions || "Match the concepts.",
+        answer: lq.type === "fill" ? lq.answer[0] : lq.options ? lq.options[lq.correct] : ""
+      };
+    }
     Object.keys(G || {}).some(function (slug) {
       var t = G[slug];
       return arr(t && t.practice).some(function (quiz) {
@@ -294,7 +304,7 @@
         '<p class="ins-q-meta">' + info.label + (info.answer ? ' · Answer: <strong>' + info.answer + '</strong>' : "") + '</p>' +
         '<div class="ins-q-stat">' + bar((m.failed / m.tried) * 100, m.failed / m.tried >= 0.5 ? "bad" : "mid") +
         '<span class="ins-list-num">' + m.failed + ' of ' + m.tried + ' student' + (m.tried === 1 ? "" : "s") + ' missed it</span></div></li>';
-    }).join("") + '</ol>' : empty("No data yet. It fills up as students take grammar quizzes from now on.");
+    }).join("") + '</ol>' : empty("No data yet. It fills up as students take lesson and grammar quizzes from now on.");
 
     var maxLv = 0;
     r.levels.forEach(function (l) { if (l.students > maxLv) maxLv = l.students; });
@@ -326,7 +336,7 @@
       : empty("Everyone has been active this week. 🎉");
 
     return kpis +
-      card("Questions to review in class", "The " + TOP_QUESTIONS + " grammar quiz questions most students got wrong.", questions) +
+      card("Questions to review in class", "The " + TOP_QUESTIONS + " lesson and grammar quiz questions most students got wrong.", questions) +
       '<div class="ins-grid">' +
       card("Verbs the group misses most", "Past simple and past participle drills, from every student's practice history.", verbs) +
       card("Grammar quizzes with the lowest scores", "Average of each student's best score, so real first-try results are usually lower.", quizzes) +
