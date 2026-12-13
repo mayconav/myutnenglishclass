@@ -161,7 +161,7 @@
         queueReward({
           kind: "rank", icon: "crown", confetti: true,
           title: "New rank: " + after.name,
-          text: "You reached " + state.skillsXP + " XP. Keep flying!"
+          text: "You're at " + state.skillsXP + " XP now. Keep climbing."
         });
       }
     }

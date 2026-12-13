@@ -606,7 +606,7 @@
       span.addEventListener("click", function () { openGrammarTopic(slug); });
       span.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGrammarTopic(slug); } });
     } else {
-      span.addEventListener("click", function () { showGenericToast("This topic is coming soon."); });
+      span.addEventListener("click", function () { showGenericToast("Not ready yet. This topic is on its way."); });
     }
   });
 

@@ -26,8 +26,8 @@
       });
     }
     return shuffleArray(picked).map(function (q) {
-      if (q.type === "fill") return { type: "fill", q: q.q, answer: q.answer };
-      return { type: "mcq", q: q.q, options: shuffleArray(q.options.slice()), right: q.options[q.correct] };
+      if (q.type === "fill") return { type: "fill", q: q.q, answer: q.answer, explain: q.explain };
+      return { type: "mcq", q: q.q, options: shuffleArray(q.options.slice()), right: q.options[q.correct], explain: q.explain };
     });
   }
 
@@ -99,10 +99,11 @@
     var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
     var box = document.getElementById("review-body");
     box.innerHTML = '<h3 class="review-score" tabindex="-1">' + ok + ' of ' + total + ' correct</h3>' +
-      '<p>' + (!missed.length ? "Perfect score. You have mastered this level." : "Look at these before you try again.") + '</p>' +
+      '<p>' + (!missed.length ? "Perfect score. This level is yours." : "Check these first, then try again. You're close.") + '</p>' +
       (missed.length ? '<ul class="review-missed">' + missed.map(function (x) {
         return '<li><p>' + x.q.q + '</p><span class="review-yours">Your answer: ' + esc(x.a) + '</span>' +
-          '<span class="review-right">Correct answer: ' + (x.q.type === "fill" ? x.q.answer[0] : x.q.right) + '</span></li>';
+          '<span class="review-right">Correct answer: ' + (x.q.type === "fill" ? x.q.answer[0] : x.q.right) + '</span>' +
+          (x.q.explain ? '<span class="review-why">' + esc(x.q.explain) + '</span>' : "") + '</li>';
       }).join("") + '</ul>' : "") +
       '<div class="review-actions"><button type="button" class="btn btn-primary" data-review="retry">Try another exam</button>' +
       '<button type="button" class="btn btn-ghost" data-review="back">Back to Levels</button></div>';

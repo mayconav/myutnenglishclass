@@ -160,7 +160,7 @@
     if (pendingUnlock) {
       var ban = document.createElement("div");
       ban.className = "path-unlock";
-      ban.textContent = "🎉 Level " + pendingUnlock + " unlocked! Your new path is ready.";
+      ban.textContent = "Gate " + pendingUnlock + " is open. Your next route is ready.";
       grid.appendChild(ban);
       pendingUnlock = null;
     }

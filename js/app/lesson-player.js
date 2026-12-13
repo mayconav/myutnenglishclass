@@ -182,9 +182,9 @@
     var lesson = LESSONS[lvl.code][lessonIdx];
     document.getElementById("leccion-eyebrow").textContent = "Level " + lvl.code + " · Lesson " + (lessonIdx + 1) + " of " + LESSONS[lvl.code].length;
     document.getElementById("leccion-title").textContent = lesson.title;
-    document.getElementById("leccion-desc").textContent = "Listen to the audio, follow the transcript, and complete the quiz to stamp your progress.";
+    document.getElementById("leccion-desc").textContent = "Listen, read along, then take the quiz. Finish it and the lesson counts toward your stamp.";
     document.getElementById("player-total").textContent = lesson.captions.length + " lines";
-    document.getElementById("player-caption").textContent = "Press play to listen and follow the transcript.";
+    document.getElementById("player-caption").textContent = "Press play and read along as you listen.";
     renderTranscript(lesson);
     buildSpeedSeg();
     stopPlayer();
@@ -292,6 +292,16 @@
     var answered = new Array(lesson.quiz.length).fill(false);
     var results = new Array(lesson.quiz.length).fill(null);
     var correctCount = 0;
+    /* Comparacion tolerante: mayusculas, espacios de mas, punto final y apostrofe curvo no cuentan como error */
+    function normAnswer(s) {
+      return String(s).trim().toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/\s+/g, " ").replace(/[.!?,;:]+$/, "");
+    }
+    /* Mensaje tras responder: veredicto corto + la razon (q.explain) para que el error ensene algo */
+    var RIGHT_SAYS = ["Correct!", "Exactly.", "Nice one.", "That's it."];
+    function feedbackText(ok, q, qi, answerText) {
+      var head = ok ? RIGHT_SAYS[qi % RIGHT_SAYS.length] : "Not this time. The answer: " + answerText + ".";
+      return q.explain ? head + " " + q.explain : head;
+    }
     var slipped = {}; // relacionar siempre termina bien: aqui se anota si hubo algun par equivocado
 
     /* Progreso del quiz: un segmento por pregunta (verde = bien, rojo = mal) */
@@ -324,8 +334,9 @@
         recordQuizMiss("lesson:" + lessonId(levelCode, lessonIdx), missed);
         saveProgress(state);
         var total = lesson.quiz.length;
-        var tip = correctCount === total ? "Perfect score!"
-          : (correctCount >= total / 2 ? "Nice work." : "Keep going: you can retry the quiz before you continue.");
+        var tip = correctCount === total ? "Flawless. Not a single mistake."
+          : (correctCount >= total / 2 ? "Solid. Read the red ones, then keep going."
+          : "That one was tough. Retry it: the second round is where it sticks.");
         var scoreText = "You got " + correctCount + " out of " + total + " correct. " + tip;
         document.getElementById("quiz-score-text").textContent = scoreText;
         resultBox.hidden = false;
@@ -365,8 +376,8 @@
         var checkFill = function () {
           if (answered[qi]) return;
           var input = qEl.querySelector(".fill-input");
-          var val = input.value.trim().toLowerCase();
-          var ok = q.answer.some(function (a) { return a.toLowerCase() === val; });
+          var val = normAnswer(input.value);
+          var ok = q.answer.some(function (a) { return normAnswer(a) === val; });
           answered[qi] = true;
           results[qi] = ok;
           tutorDo(function (t) { t.react(ok ? "happy" : "surprise"); });
@@ -376,11 +387,11 @@
           if (ok) {
             correctCount++;
             input.classList.add("correct");
-            fb.textContent = "Correct!";
+            fb.textContent = feedbackText(true, q, qi);
             fb.className = "fill-feedback ok";
           } else {
             input.classList.add("incorrect");
-            fb.textContent = "Expected answer: " + q.answer[0];
+            fb.textContent = feedbackText(false, q, qi, q.answer[0]);
             fb.className = "fill-feedback bad";
           }
           checkAllAnswered();
@@ -479,7 +490,7 @@
         /* Mensaje inmediato (igual que en las preguntas de completar) */
         var fbEl = document.createElement("p");
         fbEl.className = "fill-feedback " + (oi === q.correct ? "ok" : "bad");
-        fbEl.textContent = oi === q.correct ? "Correct!" : "Correct answer: " + q.options[q.correct];
+        fbEl.textContent = feedbackText(oi === q.correct, q, qi, q.options[q.correct]);
         group[0].parentNode.parentNode.appendChild(fbEl);
         checkAllAnswered();
       });

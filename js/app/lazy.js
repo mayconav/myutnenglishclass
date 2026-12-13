@@ -34,7 +34,7 @@
         // Sin conexión y sin copia guardada: se puede reintentar al volver a entrar.
         document.body.classList.remove("loading-" + name);
         delete waiting[name];
-        showGenericToast("Could not load this section. Check your connection.");
+        showGenericToast("This section didn't load. Check your connection and try again.");
       });
     });
   }
