@@ -2,12 +2,12 @@
 /* Contenido: niveles (A1-C2) y lecciones con captions y quizzes (app.js original: L4-L222) */
   /* ============ CONTENT DATA ============ */
   var LEVELS = [
-    { code: "A1", name: "Beginner", skill: "Essential Vocabulary", desc: "Greetings, introductions, and everyday vocabulary." },
-    { code: "A2", name: "Elementary", skill: "Daily Routines", desc: "Describing routines, places, and simple plans." },
-    { code: "B1", name: "Intermediate", skill: "Fluent Speaking", desc: "Conversations about studies, work, and opinions." },
-    { code: "B2", name: "Upper Intermediate", skill: "Listening Comprehension", desc: "Listening to and discussing academic topics." },
-    { code: "C1", name: "Advanced", skill: "Academic Writing", desc: "Essay writing and argumentation." },
-    { code: "C2", name: "Mastery", skill: "Professional Fluency", desc: "Presentations and specialized communication." }
+    { code: "A1", name: "Beginner", skill: "Essential Vocabulary", desc: "Greetings, introductions, and everyday vocabulary.", stamp: "Neza Departures", blurb: "First steps out of Neza." },
+    { code: "A2", name: "Elementary", skill: "Daily Routines", desc: "Describing routines, places, and simple plans.", stamp: "Pantitlán Transfer", blurb: "Change lines, change tenses." },
+    { code: "B1", name: "Intermediate", skill: "Fluent Speaking", desc: "Conversations about studies, work, and opinions.", stamp: "Terminal Aérea", blurb: "Next stop: the airport." },
+    { code: "B2", name: "Upper Intermediate", skill: "Listening Comprehension", desc: "Listening to and discussing academic topics.", stamp: "Open Skies", blurb: "Now you can follow the conversation." },
+    { code: "C1", name: "Advanced", skill: "Academic Writing", desc: "Essay writing and argumentation.", stamp: "Cruising Altitude", blurb: "Long essays, steady flight." },
+    { code: "C2", name: "Mastery", skill: "Professional Fluency", desc: "Presentations and specialized communication.", stamp: "Global Arrivals", blurb: "Landing anywhere in English." }
   ];
 
   /* Each level has 2 lessons. Lesson 1 uses multiple choice;
@@ -52,7 +52,7 @@
         duration: 40,
         captions: [
           { t: 0, text: "I usually wake up at seven in the morning." },
-          { t: 10, text: "Then I have breakfast and go to class." },
+          { t: 10, text: "Then I have breakfast and take the Metro to class." },
           { t: 20, text: "In the afternoon, I study at the library." },
           { t: 30, text: "What is your daily routine like?" }
         ],
@@ -67,7 +67,7 @@
         captions: [
           { t: 0, text: "Next weekend I am going to visit my family." },
           { t: 10, text: "We are planning to go to the park." },
-          { t: 20, text: "After that, we will have lunch downtown." }
+          { t: 20, text: "After that, we will have tacos downtown." }
         ],
         quiz: [
           { type: "fill", q: "Complete: 'I am going ___ visit my family.' (future plan preposition)", answer: ["to"], explain: "\"Going to\" + verb is for plans. \"I am going to visit\" = Voy a visitar." },
@@ -212,6 +212,12 @@
       }
     ]
   };
+
+  /* Nombre del sello de cada nivel en el pasaporte (la ruta sale de Neza, pasa por Pantitlan y Terminal Aerea) */
+  function levelStamp(code) {
+    for (var i = 0; i < LEVELS.length; i++) if (LEVELS[i].code === code) return LEVELS[i].stamp || "";
+    return "";
+  }
 
   var AVATARS = UTNIcons.avatars;
 
