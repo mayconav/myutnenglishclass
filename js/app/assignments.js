@@ -123,7 +123,7 @@
       if (!r.done && hwDoneEver(it)) when += " · do it again to hand it in";
       if (!r.done && it.kind === "verbs") { var v = hwVerbProgress(it); when += " · " + v.have + " of " + v.need + " verbs"; }
       var cls = r.done ? "is-done" : (r.days < 0 ? "is-overdue" : (r.days <= 1 ? "is-soon" : ""));
-      var ok = it.kind === "verbs" ? typeof startVerbReview === "function" : it.kind === "lesson" ? !!hwLessonTarget(it.ref) : (typeof GRAMMAR_CONTENT !== "undefined" && !!GRAMMAR_CONTENT[it.slug]);
+      var ok = it.kind === "verbs" ? typeof startVerbReview === "function" : it.kind === "lesson" ? !!hwLessonTarget(it.ref) : (typeof GRAMMAR_CONTENT === "undefined" || !!GRAMMAR_CONTENT[it.slug]);
       html += '<li class="hw-row ' + cls + '"><div class="hw-row-main"><strong>' + hwEsc(it.title) + '</strong>' +
         '<span class="hw-row-when">' + (it.kind === "quiz" ? "Quiz" : it.kind === "verbs" ? "Verbs" : "Lesson") + ' · ' + when + '</span>' +
         (it.note ? '<span class="hw-row-note">' + hwEsc(it.note) + '</span>' : "") + '</div>' +
@@ -152,9 +152,9 @@
       activeLevelIndex = t.level;
       activeLessonIndex = t.lesson;
       goto("leccion");
-    } else if (typeof GRAMMAR_CONTENT !== "undefined" && GRAMMAR_CONTENT[it.slug]) {
+    } else {
       goto("gramatica");
-      openGrammarTopic(it.slug);
+      utnNeed("grammar", function () { openGrammarTopic(it.slug); });
     }
   });
 

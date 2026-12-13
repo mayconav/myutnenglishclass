@@ -176,3 +176,6 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Gramática mientras se descarga (js/app/lazy.js) */
+body.loading-grammar #grammar-browse{ opacity:.45; pointer-events:none; }

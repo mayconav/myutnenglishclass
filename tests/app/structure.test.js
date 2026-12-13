@@ -12,8 +12,13 @@ const html = read("index.html");
 const appScripts = [];
 read("index.html").match(/var APP_SCRIPTS = \[([\s\S]*?)\];/)[1].replace(/"([^"]+)"/g, (_, p) => appScripts.push(p));
 
-test("todos los scripts de APP_SCRIPTS existen", () => {
+const lazyScripts = [];
+html.match(/window\.__UTN_LAZY__ = \{([\s\S]*?)\n    \};/)[1].replace(/"([^"]+)"/g, (_, p) => lazyScripts.push(p));
+appScripts.push(...lazyScripts);
+
+test("todos los scripts de la app (al inicio y bajo demanda) existen", () => {
   assert.ok(appScripts.length > 30);
+  assert.ok(lazyScripts.length > 30);
   for (const p of appScripts) assert.ok(fs.existsSync(path.join(ROOT, p)), "falta " + p);
 });
 

@@ -69,6 +69,9 @@ function loadApp(opts) {
   const order = ["js/icons.js"];
   const list = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/var APP_SCRIPTS = \[([\s\S]*?)\];/)[1];
   list.replace(/"([^"]+)"/g, (_, p) => order.push(p));
+  /* Los grupos que la app carga bajo demanda se incluyen de una vez en las pruebas */
+  const lazy = fs.readFileSync(path.join(ROOT, "index.html"), "utf8").match(/window\.__UTN_LAZY__ = \{([\s\S]*?)\n    \};/)[1];
+  lazy.replace(/"([^"]+)"/g, (_, p) => order.push(p));
   for (const p of order) {
     const s = d.createElement("script");
     s.textContent = fs.readFileSync(path.join(ROOT, p), "utf8");
