@@ -31,7 +31,7 @@ var ADMIN_EMAIL = "maap044@gmail.com";
 /* Dominio institucional obligatorio para el registro de estudiantes.
    Ejemplo: "utn-ejemplo.edu.mx" exige correos que terminen en ese dominio.
    Déjalo vacío ("") para aceptar cualquier correo válido. */
-var ALLOWED_EMAIL_DOMAIN = "";
+var ALLOWED_EMAIL_DOMAIN = "alumnos.utn.edu.mx";
 
 firebase.initializeApp(firebaseConfig);
 var auth = firebase.auth();

@@ -20,14 +20,15 @@ function emulatorHostPort() {
   return { host, port: Number(port) };
 }
 
-const student = (uid) => env.authenticatedContext(uid, { email: uid + "@alumnos.test" }).firestore();
+const student = (uid) => env.authenticatedContext(uid, { email: uid + "@alumnos.utn.edu.mx", email_verified: true }).firestore();
+const unverified = (uid) => env.authenticatedContext(uid, { email: uid + "@alumnos.utn.edu.mx", email_verified: false }).firestore();
 const teacher = () => env.authenticatedContext("teacher", { email: TEACHER_EMAIL }).firestore();
 const anon = () => env.unauthenticatedContext().firestore();
 const TS = () => firebase.firestore.FieldValue.serverTimestamp();
 
 async function seed(fn) { await env.withSecurityRulesDisabled(async (ctx) => { await fn(ctx.firestore()); }); }
 
-const studentDoc = (extra) => Object.assign({ nombre: "Ana", correo: "ana@alumnos.test", boleta: "123", grupo: GROUP, disabled: false, progress: {}, updatedAt: "x" }, extra || {});
+const studentDoc = (extra) => Object.assign({ nombre: "Ana", correo: "ana@alumnos.utn.edu.mx", boleta: "123", grupo: GROUP, disabled: false, progress: {}, updatedAt: "x" }, extra || {});
 const lb = (extra) => Object.assign({ nombre: "Ana", xp: 40, weekXp: 10, weekKey: "2026-11-23", streak: 2, updatedAt: TS() }, extra || {});
 
 test.before(async () => {
@@ -52,10 +53,24 @@ test.beforeEach(async () => {
 
 /* ============ ALUMNOS ============ */
 test("alumno: crea su propio documento sin grupo y activo", async () => {
-  await assertSucceeds(student("nuevo").doc("students/nuevo").set({ nombre: "N", correo: "n@a.test", boleta: "1", grupo: "", disabled: false, createdAt: "x", updatedAt: "x", progress: {} }));
+  await assertSucceeds(student("nuevo").doc("students/nuevo").set({ nombre: "N", correo: "nuevo@alumnos.utn.edu.mx", boleta: "222241009", grupo: "", disabled: false, createdAt: "x", updatedAt: "x", progress: {} }));
+});
+test("alumno: solo se registra con correo institucional, que coincida con su cuenta, y matricula de exactamente 9 digitos", async () => {
+  const base = { nombre: "N", correo: "nuevo@alumnos.utn.edu.mx", boleta: "222241009", grupo: "", disabled: false, progress: {} };
+  const otro = env.authenticatedContext("nuevo", { email: "nuevo@gmail.com" }).firestore();
+  await assertFails(otro.doc("students/nuevo").set(Object.assign({}, base, { correo: "nuevo@gmail.com" })));
+  await assertFails(student("nuevo").doc("students/nuevo").set(Object.assign({}, base, { correo: "otra@alumnos.utn.edu.mx" })));
+  await assertFails(student("nuevo").doc("students/nuevo").set(Object.assign({}, base, { boleta: "2222410091" })));
+  await assertFails(student("nuevo").doc("students/nuevo").set(Object.assign({}, base, { boleta: "22224100A" })));
+  await assertFails(student("nuevo").doc("students/nuevo").set(Object.assign({}, base, { boleta: "22224100" })));
+  await assertFails(student("nuevo").doc("students/nuevo").set(Object.assign({}, base, { boleta: "" })));
+  await assertSucceeds(student("nuevo").doc("students/nuevo").set(Object.assign({}, base, { boleta: "222241009" })));
+});
+test("chat: una cuenta con correo sin verificar no puede usar el contador de preguntas", async () => {
+  await assertFails(unverified("ana").doc("chatUsage/ana").set({ day: Math.floor((Date.now() - 21600000) / 86400000), count: 1 }));
 });
 test("alumno: no puede crearse con grupo, ni crear el documento de otro, ni con campos extra", async () => {
-  const base = { nombre: "N", correo: "n@a.test", boleta: "1", grupo: "", disabled: false, progress: {} };
+  const base = { nombre: "N", correo: "nuevo@alumnos.utn.edu.mx", boleta: "222241009", grupo: "", disabled: false, progress: {} };
   await assertFails(student("nuevo").doc("students/nuevo").set(Object.assign({}, base, { grupo: GROUP })));
   await assertFails(student("nuevo").doc("students/otro").set(base));
   await assertFails(student("nuevo").doc("students/nuevo").set(Object.assign({}, base, { esAdmin: true })));

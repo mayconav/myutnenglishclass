@@ -21,8 +21,15 @@
   function emailDomainOk(email) {
     if (!ALLOWED_EMAIL_DOMAIN) return true;
     var domain = ALLOWED_EMAIL_DOMAIN.toLowerCase().replace(/^@/, "");
-    return normalizeEmail(email).endsWith("@" + domain);
+    var parts = normalizeEmail(email).split("@");
+    return parts.length === 2 && parts[0].length > 0 && parts[1] === domain;
   }
+
+  /* Matricula: exactamente 9 digitos (ej. 222241009). Debe coincidir con firestore.rules. */
+  function studentIdOk(v) { return /^[0-9]{9}$/.test(v); }
+
+  var registering = false;       // mientras se crea la cuenta, el listener de sesion no interviene
+  var verifyMailSent = {};       // evita reenviar el correo de verificacion en cada intento
 
   /* ============ AUTH-GATE UI ============ */
   var gate = $("auth-gate");
@@ -175,12 +182,16 @@
     if (pass !== pass2) { setGateError("Passwords do not match."); return; }
     if (normalizeEmail(email) === normalizeEmail(ADMIN_EMAIL)) { setGateError("That email is reserved for the administrator."); return; }
     if (!emailDomainOk(email)) { setGateError("Use your institutional email (@" + ALLOWED_EMAIL_DOMAIN + ")."); return; }
+    if (!studentIdOk(studentId)) { setGateError("Student ID must be exactly 9 digits, for example 222241009."); return; }
 
     var btn = $("register-submit");
     btn.disabled = true; btn.textContent = "Creating account…";
 
+    var createdUser = null;
+    registering = true;
     auth.createUserWithEmailAndPassword(email, pass)
       .then(function (cred) {
+        createdUser = cred.user;
         return db.collection("students").doc(cred.user.uid).set({
           nombre: name,
           correo: email,
@@ -192,10 +203,26 @@
           progress: defaultProgress(name)
         });
       })
+      .then(function () {
+        return createdUser.sendEmailVerification();
+      })
+      .then(function () {
+        verifyMailSent[createdUser.uid] = true;
+        suppressNextNullReset = true;
+        return auth.signOut();
+      })
+      .then(function () {
+        switchTab("login");
+        $("login-email").value = email;
+        setGateError("Account created. We sent a verification link to " + email + ". Open it (check your spam folder too) and then log in.");
+      })
       .catch(function (err) {
+        suppressNextNullReset = false;
+        if (createdUser) { createdUser.delete().catch(function () {}); } // para que pueda intentarlo de nuevo
         setGateError(friendlyAuthError(err));
       })
       .finally(function () {
+        registering = false;
         btn.disabled = false; btn.textContent = "Create Account";
       });
   });
@@ -265,6 +292,7 @@
 
   /* ============ SESSION ============ */
   auth.onAuthStateChanged(function (user) {
+    if (registering) return;
     if (suppressNextNullReset && !user) { suppressNextNullReset = false; return; }
 
     if (!user) {
@@ -283,6 +311,22 @@
       $("admin-name").textContent = user.email;
       initAdminPanel();
       if (typeof window.__UTN_BINGO_HOST_INIT__ === "function") window.__UTN_BINGO_HOST_INIT__();
+      return;
+    }
+
+    /* Un alumno solo entra con el correo verificado (demuestra que el correo institucional es suyo). */
+    if (!user.emailVerified) {
+      var needsMail = !verifyMailSent[user.uid];
+      verifyMailSent[user.uid] = true;
+      var notice = "Verify your email first. " + (needsMail ? "We sent a verification link to " + user.email + ". " : "Use the link we sent to " + user.email + ". ") + "Check your spam folder, open the link, and then log in again.";
+      var sendMail = needsMail ? user.sendEmailVerification().catch(function () {}) : Promise.resolve();
+      sendMail.then(function () {
+        switchTab("login");
+        setGateError(notice);
+        show(gate);
+        suppressNextNullReset = true;
+        auth.signOut();
+      });
       return;
     }
 

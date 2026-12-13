@@ -6,6 +6,11 @@ service cloud.firestore {
       return request.auth != null;
     }
 
+    // Correo confirmado (el alumno abrio el enlace que se le envio). Se exige donde hay costo o riesgo de abuso.
+    function verified() {
+      return signedIn() && request.auth.token.email_verified == true;
+    }
+
     // El profesor se identifica por su correo (mismo valor que ADMIN_EMAIL en js/firebase-config.js).
     function isTeacher() {
       return signedIn() && request.auth.token.email == "maap044@gmail.com";
@@ -21,6 +26,12 @@ service cloud.firestore {
                     && request.auth.uid == studentId
                     && request.resource.data.disabled == false
                     && request.resource.data.grupo == ""
+                    // Solo correo institucional (el mismo con el que inicio sesion) y matricula de exactamente 9 digitos.
+                    && request.resource.data.correo is string
+                    && request.resource.data.correo == request.auth.token.email
+                    && request.resource.data.correo.matches('^[^@]+@alumnos\\.utn\\.edu\\.mx$')
+                    && request.resource.data.boleta is string
+                    && request.resource.data.boleta.matches('^[0-9]{9}$')
                     && request.resource.data.keys().hasOnly(
                          ['nombre', 'correo', 'boleta', 'grupo', 'disabled',
                           'createdAt', 'updatedAt', 'progress']);
@@ -47,12 +58,12 @@ service cloud.firestore {
     // ============ CHAT DE AYUDA: tope de 20 preguntas por alumno al dia ============
     // day = numero de dia segun el reloj del servidor (UTC-6). Sin delete: nadie reinicia su contador.
     match /chatUsage/{userId} {
-      allow read: if signedIn() && request.auth.uid == userId;
-      allow create: if signedIn() && request.auth.uid == userId
+      allow read: if verified() && request.auth.uid == userId;
+      allow create: if verified() && request.auth.uid == userId
                     && request.resource.data.keys().hasOnly(['day', 'count'])
                     && request.resource.data.day == (request.time.toMillis() - 21600000) / 86400000
                     && request.resource.data.count == 1;
-      allow update: if signedIn() && request.auth.uid == userId
+      allow update: if verified() && request.auth.uid == userId
                     && request.resource.data.keys().hasOnly(['day', 'count'])
                     && request.resource.data.day == (request.time.toMillis() - 21600000) / 86400000
                     && ((request.resource.data.day == resource.data.day

@@ -3,6 +3,7 @@ const crypto = require("crypto");
 const FIREBASE_KEY = "AIzaSyBDzm1oEEnfkUYGdpnrtqq7MN96ROad_jU"; // clave web pública (js/firebase-config.js)
 const MODEL = "gemini-3.5-flash-lite";
 const DAILY_LIMIT = 20; // debe coincidir con firestore.rules
+const STUDENTS = "https://firestore.googleapis.com/v1/projects/myutn-english-class/databases/(default)/documents/students/";
 const USAGE = "https://firestore.googleapis.com/v1/projects/myutn-english-class/databases/(default)/documents/chatUsage/";
 
 const dayNumber = () => Math.floor((Date.now() - 6 * 3600000) / 86400000); // día en hora del centro de México
@@ -118,7 +119,14 @@ module.exports = async (req, res) => {
     });
     if (!auth.ok) return fail(401, "Your session expired. Please sign in again.");
 
-    const uid = (await auth.json()).users[0].localId;
+    const account = (await auth.json()).users[0];
+    const uid = account.localId;
+    // Solo alumnos reales: correo verificado, registro de alumno existente y cuenta no desactivada.
+    if (!account.emailVerified) return fail(403, "Verify your institutional email to use the help assistant.");
+    const stu = await fetch(STUDENTS + uid, { headers: { Authorization: "Bearer " + idToken } });
+    if (!stu.ok) return fail(403, "Your student record was not found. Contact your teacher.");
+    const sf = (await stu.json()).fields || {};
+    if (sf.disabled && sf.disabled.booleanValue === true) return fail(403, "Your account was disabled. Contact your teacher.");
     const raw = Array.isArray(req.body && req.body.messages) ? req.body.messages.slice(-8) : [];
     const contents = buildContents(uid, raw);
     const lastTurn = contents[contents.length - 1];
