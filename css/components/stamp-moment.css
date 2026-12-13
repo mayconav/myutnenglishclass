@@ -1,0 +1,49 @@
+/* Sello en el pasaporte (js/app/stamp-moment.js). Solo transform y opacity. No toca el vidrio. */
+.stamp-moment{
+  position: fixed; left: 0; right: 0; top: 0; bottom: 0; z-index: 160; pointer-events: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding-bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+}
+.stamp-moment[hidden]{ display: none; }
+.stamp-moment{ --sm: var(--blue); }
+.stamp-moment.kind-homework{ --sm: var(--green); }
+.stamp-moment.kind-gate{ --sm: var(--red); }
+.sm-stamp{
+  width: 150px; height: 150px; border-radius: 50%; box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  color: var(--sm); background: var(--surface); text-align: center;
+  border: 4px solid var(--sm);
+  box-shadow: inset 0 0 0 5px var(--surface), inset 0 0 0 7px var(--sm), 0 10px 28px rgba(10,42,102,.28);
+  transform: rotate(-8deg); font-family: var(--font-display);
+}
+.sm-stamp .icon{ width: 28px; height: 28px; stroke-width: 2.2; margin-bottom: 2px; }
+.sm-stamp b{ font-size: 15px; letter-spacing: .08em; line-height: 1.15; text-transform: uppercase; }
+.sm-stamp .sm-bottom{ font-size: 18px; }
+.stamp-moment.kind-gate .sm-stamp{ width: 170px; height: 170px; }
+.sm-sub{
+  margin: 0; padding: 6px 14px; border-radius: 999px; background: var(--u-navy); color: #fff;
+  font: 600 12.5px var(--font-display); max-width: 80vw; text-align: center;
+}
+:root[data-theme="dark"] .stamp-moment{ --sm: #8DB4FF; }
+:root[data-theme="dark"] .stamp-moment.kind-homework{ --sm: var(--green-light, #4FD39A); }
+:root[data-theme="dark"] .stamp-moment.kind-gate{ --sm: #FF7B80; }
+:root[data-theme="dark"] .sm-sub{ background: var(--u-gold); color: var(--u-navy-deep, #061633); }
+
+.stamp-moment .sm-stamp, .stamp-moment .sm-sub{ opacity: 0; }
+.stamp-moment.show .sm-stamp, .stamp-moment.show .sm-sub{ opacity: 1; }
+
+@media (prefers-reduced-motion: no-preference){
+  .stamp-moment.show .sm-stamp{ animation: smThud .5s cubic-bezier(.2,.9,.3,1.2) both, smOut .3s ease-in 1.75s both; }
+  .stamp-moment.show .sm-sub{ animation: smSub .35s ease-out .28s both, smOut .3s ease-in 1.75s both; }
+  @keyframes smThud{
+    0%{ transform: translateY(-40px) scale(1.7) rotate(-18deg); opacity: 0; }
+    55%{ transform: translateY(0) scale(.94) rotate(-8deg); opacity: 1; }
+    100%{ transform: translateY(0) scale(1) rotate(-8deg); opacity: 1; }
+  }
+  @keyframes smSub{ from{ transform: translateY(8px); opacity: 0; } to{ transform: none; opacity: 1; } }
+  @keyframes smOut{ to{ opacity: 0; } }
+}
+@media (prefers-reduced-motion: reduce){
+  .stamp-moment .sm-stamp, .stamp-moment .sm-sub{ transition: opacity .2s ease; }
+}
+@media (min-width: 621px){ .stamp-moment{ padding-bottom: 0; } }

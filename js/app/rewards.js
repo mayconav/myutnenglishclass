@@ -213,6 +213,7 @@
     } else if (best > 0 && typeof showGenericToast === "function") {
       showGenericToast("Your best is " + best + "%. Beat it to earn more XP.");
     }
+    if (typeof renderAssignments === "function") renderAssignments(); // si el quiz era tarea, cae el sello
     checkRewards(prev);
   }
 
@@ -228,6 +229,13 @@
         text: gotStamp ? "+" + total + " XP. Gate " + levelCode + " is cleared." : "Nice work. On to the next one."
       });
     }
+    /* Sello en el pasaporte: leccion nueva o puerta despejada (js/app/stamp-moment.js) */
+    if (typeof stampMoment === "function") {
+      if (gotStamp) stampMoment({ kind: "gate", icon: "flag", top: "Gate " + levelCode, bottom: "Cleared", sub: "Stamped in your passport" });
+      else if (isNewLesson) stampMoment({ kind: "lesson", icon: "check-circle", top: "Lesson", bottom: "Done", sub: "Stamped in your passport" });
+    }
+    /* Si esta leccion era una tarea, aqui se detecta la entrega (y cae su sello) */
+    if (typeof renderAssignments === "function") renderAssignments();
     checkRewards(prevXp);
   }
 

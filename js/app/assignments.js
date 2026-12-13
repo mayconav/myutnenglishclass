@@ -67,6 +67,34 @@
     }).catch(function () { /* sin conexion o sin permiso: la tarjeta simplemente no aparece */ });
   }
 
+  /* Entrega: si una tarea que estaba pendiente en esta sesion ahora esta hecha, cae un sello.
+     La primera pasada de cada sesion solo toma la foto de como estan (no sella lo ya hecho). */
+  var hwSeen = null, hwSeenUid = null;
+  function hwStampedList(uid) {
+    try { return JSON.parse(localStorage.getItem("myutn.hwStamped." + uid) || "[]"); } catch (e) { return []; }
+  }
+  function hwDetectDelivered(rows) {
+    var uid = hwCtx && hwCtx.uid;
+    if (!uid) return;
+    if (hwSeenUid !== uid) { hwSeenUid = uid; hwSeen = null; }
+    var cur = {}, fresh = [];
+    rows.forEach(function (r) { if (r.it.id) cur[r.it.id] = r.done; });
+    if (hwSeen) {
+      var stamped = hwStampedList(uid);
+      rows.forEach(function (r) {
+        if (r.done && hwSeen[r.it.id] === false && stamped.indexOf(r.it.id) === -1) { fresh.push(r.it); stamped.push(r.it.id); }
+      });
+      if (fresh.length) {
+        try { localStorage.setItem("myutn.hwStamped." + uid, JSON.stringify(stamped.slice(-60))); } catch (e) {}
+        if (typeof stampMoment === "function") {
+          stampMoment({ kind: "homework", icon: "clipboard-check", top: "Homework", bottom: "Sent",
+            sub: fresh.length === 1 ? fresh[0].title : fresh.length + " assignments handed in" });
+        }
+      }
+    }
+    hwSeen = cur;
+  }
+
   function renderAssignments() {
     var box = document.getElementById("hw-card");
     if (!box) return;
@@ -79,6 +107,7 @@
       if (a.done !== b.done) return a.done ? 1 : -1;
       return a.it.dueDay < b.it.dueDay ? -1 : a.it.dueDay > b.it.dueDay ? 1 : 0;
     });
+    hwDetectDelivered(rows);
     if (!rows.length) { box.hidden = true; box.innerHTML = ""; return; }
 
     var todo = rows.filter(function (r) { return !r.done; }).length;

@@ -61,5 +61,6 @@
   "css/themes/brand-colors.css",
   "css/themes/glass-float.css",
   "css/components/boarding-gates.css",
-  "css/components/route-trail.css"
+  "css/components/route-trail.css",
+  "css/components/stamp-moment.css"
 ]
