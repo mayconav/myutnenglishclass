@@ -100,7 +100,7 @@
         captions: [
           { t: 0, text: "I believe practice makes progress, not perfection." },
           { t: 10, text: "On the other hand, some people prefer studying alone." },
-          { t: 20, text: "Personally, I enjoy group discussions." }
+          { t: 20, text: "Personally, I enjoy group discussions with my classmates at UTN." }
         ],
         quiz: [
           { type: "fill", q: "Complete: 'On the other ___, some people prefer studying alone.'", answer: ["hand"], explain: "\"On the other hand\" introduces a contrast with what you just said. Always \"hand\", not \"side\"." },

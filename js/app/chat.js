@@ -93,7 +93,7 @@
   /* Voz de Skye: la voz del propio dispositivo (Web Speech). Sin servidor, sin descargas y sin limites.
      Elige la voz femenina en ingles que mejor suene entre las instaladas (las "Natural"/"Online" de Edge y Windows, la de Google en Android/Chrome...).
      Si el equipo no trae ninguna voz en ingles, Skye se queda en silencio. */
-  var GREETING = "Hi! I'm Skye, your English copilot. Ask me about the app or about English. You can write in English or Spanish.";
+  var GREETING = "Hi! I'm Skye, your English copilot at UTN. Ask me about the app or about English. You can write in English or Spanish.";
   var voiceOn = true, speaking = false, speakId = 0, talkUntil = 0, greeted = false;
   var synthOK = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
   /* El WebView de Android no tiene Web Speech: en la app se usa el motor de voz del telefono (plugin TextToSpeech). */
