@@ -1,0 +1,37 @@
+/* Recorrido entre pantallas: una linea dorada con un avioncito cruza la parte alta
+   cuando cambia la seccion (Home, Learn, Progress, Grammar...). Solo usa transform y
+   opacity, no toca el vidrio ni el scroll. Se dispara desde js/app/navigation.js. */
+.route-trail{
+  position: fixed; left: 0; right: 0; top: 0; height: 3px; z-index: 140; pointer-events: none;
+  opacity: 0; overflow: hidden;
+}
+.route-trail::before{
+  content: ""; position: absolute; inset: 0; transform-origin: 0 50%;
+  background: linear-gradient(90deg, transparent, var(--u-gold) 60%, var(--u-gold-soft, #f4d675));
+}
+.route-trail.go-back::before{ transform-origin: 100% 50%; background: linear-gradient(270deg, transparent, var(--u-gold) 60%, var(--u-gold-soft, #f4d675)); }
+.route-trail .rt-plane{
+  position: absolute; left: 0; top: 0; width: 18px; height: 18px; color: var(--u-gold);
+  margin-top: env(safe-area-inset-top, 0px); opacity: 0; will-change: transform;
+}
+.route-trail .rt-plane svg{ width: 100%; stroke-width: 2; height: 100%; display: block; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+.route-trail.go-back .rt-plane svg{ transform: scaleX(-1); }
+
+@media (prefers-reduced-motion: no-preference){
+  .route-trail.go-fwd, .route-trail.go-back{ animation: rtFade .46s ease-out both; }
+  .route-trail.go-fwd::before{ animation: rtLine .46s cubic-bezier(.3,.7,.2,1) both; }
+  .route-trail.go-back::before{ animation: rtLine .46s cubic-bezier(.3,.7,.2,1) both; }
+  .route-trail.go-fwd .rt-plane{ animation: rtFly .46s cubic-bezier(.3,.7,.2,1) both; }
+  .route-trail.go-back .rt-plane{ animation: rtFlyBack .46s cubic-bezier(.3,.7,.2,1) both; }
+  @keyframes rtFade{ 0%{ opacity: 1; } 70%{ opacity: 1; } 100%{ opacity: 0; } }
+  @keyframes rtLine{ from{ transform: scaleX(0); } to{ transform: scaleX(1); } }
+  @keyframes rtFly{ 0%{ transform: translateX(-24px); opacity: 0; } 15%{ opacity: 1; } 85%{ opacity: 1; } 100%{ transform: translateX(100vw); opacity: 0; } }
+  @keyframes rtFlyBack{ 0%{ transform: translateX(calc(100vw - 6px)); opacity: 0; } 15%{ opacity: 1; } 85%{ opacity: 1; } 100%{ transform: translateX(-24px); opacity: 0; } }
+
+  /* La pantalla que entra: mas corta y suave que antes (20px, .26s) */
+  .view[data-dir="fwd"]{ animation: viewInFwd .26s cubic-bezier(.2,.7,.2,1) backwards; }
+  .view[data-dir="back"]{ animation: viewInBack .26s cubic-bezier(.2,.7,.2,1) backwards; }
+  @keyframes viewInFwd{ from{ opacity: 0; transform: translateX(20px); } to{ opacity: 1; transform: none; } }
+  @keyframes viewInBack{ from{ opacity: 0; transform: translateX(-20px); } to{ opacity: 1; transform: none; } }
+}
+@media (prefers-reduced-motion: reduce){ .route-trail{ display: none; } }

@@ -26,6 +26,24 @@
     return null;
   }
 
+  /* Recorrido: linea dorada con avioncito que cruza la parte alta al cambiar de SECCION
+     (no al cambiar de pestana dentro de Learn o Grammar). El CSS la apaga con movimiento reducido. */
+  function routeTrail(dir) {
+    var el = document.getElementById("route-trail");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "route-trail"; el.className = "route-trail"; el.setAttribute("aria-hidden", "true");
+      el.innerHTML = '<span class="rt-plane">' + (window.UTNIcons ? UTNIcons.svg("plane") : "") + "</span>";
+      el.addEventListener("animationend", function (e) {
+        if (e.target === el) el.classList.remove("go-fwd", "go-back");
+      });
+      document.body.appendChild(el);
+    }
+    el.classList.remove("go-fwd", "go-back");
+    void el.offsetWidth; // reinicia la animacion si se navega rapido
+    el.classList.add(dir === "back" ? "go-back" : "go-fwd");
+  }
+
   function goto(name, opts) {
     opts = opts || {};
     /* Testing TI se abre solo con el nivel A1 completado */
@@ -73,7 +91,9 @@
 
     /* Seccion activa: el CSS usa body[data-section] para el color de acento y la barra inferior */
     var section = activeGroup || (target === "inicio" || target === "juegos" || target === "progreso" || target === "testingti" ? target : "inicio");
+    var prevSection = document.body.getAttribute("data-section");
     document.body.setAttribute("data-section", section);
+    if (dir && prevSection && prevSection !== section) routeTrail(dir);
     bottomLinks.forEach(function (a) {
       var on = a.dataset.nav === section;
       a.classList.toggle("active", on);

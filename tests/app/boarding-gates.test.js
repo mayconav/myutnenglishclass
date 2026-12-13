@@ -20,3 +20,21 @@ test("Learn: rotulo por nivel y animacion solo cuando se abre una puerta nueva",
   assert.strictEqual(w.document.querySelectorAll(".gate-opening").length, 0, "solo una vez");
   assert.deepStrictEqual(a.errors, []);
 });
+
+test("Recorrido: la linea con avion aparece al cambiar de seccion y no al cambiar de pestana", () => {
+  const a = loadApp(); const w = a.w;
+  a.loginStudent("u1", "Ana", "G1");
+  const trail = () => w.document.getElementById("route-trail");
+  w.goto("inicio");
+  w.goto("niveles");
+  assert.ok(trail(), "se crea el recorrido");
+  assert.ok(trail().classList.contains("go-fwd"));
+  assert.strictEqual(trail().getAttribute("aria-hidden"), "true");
+  assert.ok(trail().querySelector("svg"), "lleva el avioncito");
+  trail().classList.remove("go-fwd");
+  w.goto("habilidades"); // misma seccion (Learn): solo pestana
+  assert.ok(!trail().classList.contains("go-fwd") && !trail().classList.contains("go-back"));
+  w.goto("inicio");
+  assert.ok(trail().classList.contains("go-back"), "al volver, el avion va hacia atras");
+  assert.deepStrictEqual(a.errors, []);
+});
