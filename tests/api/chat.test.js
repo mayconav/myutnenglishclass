@@ -32,13 +32,17 @@ function sse(events, { slice = 0, failAfter = false } = {}) {
 const part = (text, extra = {}) => ({ candidates: [{ content: { parts: [{ text, ...extra }] } }] });
 
 /* Mundo falso: contador en Firestore, uid por token y comportamiento configurable de Gemini. */
-function world({ used = 0, gemini = "ok", conflict = false, slice = 0 } = {}) {
+function world({ used = 0, gemini = "ok", conflict = false, slice = 0, verified = true, student = "ok" } = {}) {
   const w = { used, geminiCalls: [], writes: 0, gemini, conflict, log: [] };
   global.fetch = async (url, opts = {}) => {
     url = String(url);
     if (url.includes("identitytoolkit")) {
       const t = JSON.parse(opts.body).idToken;
-      return json(200, { users: [{ localId: t === "token-b" ? "uid-b" : "uid-a" }] });
+      return json(200, { users: [{ localId: t === "token-b" ? "uid-b" : "uid-a", emailVerified: verified }] });
+    }
+    if (url.includes("firestore.googleapis.com/") && url.includes("/documents/students/")) {
+      if (student === "missing") return json(404, {});
+      return json(200, { fields: { disabled: { booleanValue: student === "disabled" } } });
     }
     if (url.includes("firestore.googleapis.com")) {
       if (!opts.method || opts.method === "GET") {
@@ -258,4 +262,27 @@ test("la respuesta final del stream sirve como turno 'model' firmado en la sigui
     { role: "user", text: "example?" }
   ]);
   assert.deepStrictEqual(sent(w2).map((t) => t.role), ["user", "model", "user"]);
+});
+
+/* ============ SOLO ALUMNOS REALES ============ */
+test("correo sin verificar: 403, no llama a Gemini ni cobra", async () => {
+  const w = world({ verified: false });
+  const out = await call([{ role: "user", text: "hola" }]);
+  assert.strictEqual(out.code, 403);
+  assert.strictEqual(w.geminiCalls.length, 0);
+  assert.strictEqual(w.writes, 0);
+});
+test("sin registro de alumno: 403, no llama a Gemini ni cobra", async () => {
+  const w = world({ student: "missing" });
+  const out = await call([{ role: "user", text: "hola" }]);
+  assert.strictEqual(out.code, 403);
+  assert.strictEqual(w.geminiCalls.length, 0);
+  assert.strictEqual(w.writes, 0);
+});
+test("alumno desactivado por el profesor: 403, no llama a Gemini ni cobra", async () => {
+  const w = world({ student: "disabled" });
+  const out = await call([{ role: "user", text: "hola" }]);
+  assert.strictEqual(out.code, 403);
+  assert.strictEqual(w.geminiCalls.length, 0);
+  assert.strictEqual(w.writes, 0);
 });
