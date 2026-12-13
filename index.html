@@ -340,6 +340,29 @@
        by toggling the "hidden" attribute, exactly as before). -->
 
   <div id="partial-inicio" data-partial="partials/inicio.html"></div>
+  <!-- La portada se pide y se pinta de inmediato: no espera a Firebase ni a las demás secciones. -->
+  <script>
+    (function () {
+      var el = document.getElementById("partial-inicio");
+      // Si el enlace abre otra sección (#gramatica, #testingti…), la portada carga junto con las demás.
+      var hash = location.hash.slice(1);
+      if (hash && hash !== "inicio") return;
+      window.__UTN_HERO__ = fetch(el.getAttribute("data-partial")).then(function (res) {
+        if (!res.ok) throw new Error("Failed to load partials/inicio.html (" + res.status + ")");
+        return res.text();
+      }).then(function (html) {
+        el.innerHTML = html;
+      });
+      // Un toque en un botón de la portada antes de que cargue la app no se pierde: se repite al final.
+      var pending = null;
+      function remember(e) { pending = e.target.closest("[data-goto]") || pending; }
+      el.addEventListener("click", remember);
+      window.__UTN_APP_READY__ = function () {
+        el.removeEventListener("click", remember);
+        if (pending) pending.click();
+      };
+    })();
+  </script>
 
   <div id="partial-aprender" data-partial="partials/aprender.html"></div>
 
@@ -454,12 +477,13 @@
     var containers = document.querySelectorAll("main [data-partial]");
     var loads = Array.prototype.map.call(containers, function (el) {
       var url = el.getAttribute("data-partial");
-      return fetch(url)
+      var load = el.id === "partial-inicio" && window.__UTN_HERO__ ? window.__UTN_HERO__ : fetch(url)
         .then(function (res) {
           if (!res.ok) throw new Error("Failed to load " + url + " (" + res.status + ")");
           return res.text();
         })
-        .then(function (html) { el.innerHTML = html; })
+        .then(function (html) { el.innerHTML = html; });
+      return load
         .catch(function (err) {
           console.error(err);
           el.innerHTML = '<p class="section-head" style="padding:2rem 0">'
@@ -559,6 +583,7 @@
         var script = document.createElement("script");
         script.src = path;
         script.async = false;
+        if (path === paths[paths.length - 1] && window.__UTN_APP_READY__) script.onload = window.__UTN_APP_READY__;
         document.body.appendChild(script);
       });
     }

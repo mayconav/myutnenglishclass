@@ -10,8 +10,13 @@
     from{ opacity:0; transform: translateY(18px) scale(0.98); }
     to{ opacity:1; transform:none; }
   }
-  .boarding-pass{ animation: riseIn .6s cubic-bezier(.22,1,.36,1) both; }
-  .hero-copy > *{ animation: riseIn .6s cubic-bezier(.22,1,.36,1) both; }
+  /* La portada solo se desliza, sin partir de opacity:0: así el texto cuenta como pintado desde el inicio (LCP). */
+  @keyframes heroRise{
+    from{ transform: translateY(18px) scale(0.98); }
+    to{ transform:none; }
+  }
+  .boarding-pass{ animation: heroRise .6s cubic-bezier(.22,1,.36,1) both; }
+  .hero-copy > *{ animation: heroRise .6s cubic-bezier(.22,1,.36,1) both; }
   .hero-copy > *:nth-child(2){ animation-delay: .06s; }
   .hero-copy > *:nth-child(3){ animation-delay: .12s; }
   .hero-copy > *:nth-child(4){ animation-delay: .18s; }
