@@ -1,2 +1,6 @@
 /build/*
 !/build/.npmkeep
+
+# Llaves de firma: nunca al repositorio
+*.keystore
+*.jks
