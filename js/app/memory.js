@@ -137,6 +137,11 @@
   function buildPairs(kind, level, mode, count) {
     var pool = (typeof puzzleVerbPool === "function") ? puzzleVerbPool(kind, level) : [];
     var seenEs = {}, seenEmoji = {}, out = [];
+    if (mode === "pic" && typeof verbIsConcrete === "function") {
+      // Con la imagen sola hay que adivinar el verbo: se usan solo verbos concretos (si alcanzan para la partida).
+      var concrete = pool.filter(function (v) { return verbIsConcrete(v.base); });
+      if (concrete.length >= count + 2) pool = concrete;
+    }
     shuffle(pool).forEach(function (v) {
       if (out.length >= count) return;
       if (!/^[a-z]+$/.test(v.base) || !/^[a-z]+$/.test(v.past)) return;   // descarta "was / were"

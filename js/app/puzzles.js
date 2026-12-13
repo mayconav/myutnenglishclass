@@ -67,9 +67,9 @@
     });
   }
 
-  /* Imagen (emoji) de cada verbo: la misma tabla que usa el Bingo */
+  /* Imagen 3D de cada verbo (js/data/verb-art.js); si falta, su emoji */
   function verbEmoji(base) {
-    return (typeof VERB_EMOJI !== "undefined" && VERB_EMOJI[base]) || "✨";
+    return (typeof verbArtSvg === "function" && verbArtSvg(base)) || (typeof VERB_EMOJI !== "undefined" && VERB_EMOJI[base]) || "✨";
   }
   function tintOf(word) {
     var s = 0;
@@ -531,7 +531,7 @@
   function cwStamp(box, emoji) {
     if (reducedMotion()) return;
     var s = document.createElement("span");
-    s.className = "cw-stamp"; s.setAttribute("aria-hidden", "true"); s.textContent = emoji;
+    s.className = "cw-stamp"; s.setAttribute("aria-hidden", "true"); s.innerHTML = emoji;
     box.appendChild(s);
     setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 1600);
   }
@@ -921,7 +921,7 @@
         var mid = cells[Math.floor(cells.length / 2)], me = wsCell(mid.r, mid.c);
         if (me) {
           var s = document.createElement("span");
-          s.className = "ws-stamp"; s.setAttribute("aria-hidden", "true"); s.textContent = verbEmoji(w.entry.base);
+          s.className = "ws-stamp"; s.setAttribute("aria-hidden", "true"); s.innerHTML = verbEmoji(w.entry.base);
           s.style.left = (me.offsetLeft + me.offsetWidth / 2) + "px"; s.style.top = (me.offsetTop + me.offsetHeight / 2) + "px";
           layer.appendChild(s);
           setTimeout(function () { if (s.parentNode) s.parentNode.removeChild(s); }, 1500);
