@@ -12,7 +12,8 @@
       completedLessons: [],
       stamps: [],
       profile: { name: name || "UTN Student", avatar: "owl" },
-      congratsShown: false
+      congratsShown: false,
+      tour: "pending" /* cuenta nueva: Skye le da el recorrido de bienvenida la primera vez */
     };
   }
 

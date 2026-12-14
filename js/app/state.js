@@ -21,6 +21,8 @@
       stamps: [],
       profile: { name: "UTN Student", avatar: "owl" },
       congratsShown: false,
+      /* Recorrido de bienvenida con Skye: "pending" solo en cuentas nuevas, "done" al terminarlo o saltarlo */
+      tour: "",
       skillsXP: 0,
       skillsStreak: 0,
       lastActiveDay: null,
@@ -58,6 +60,7 @@
           stamps: Array.isArray(parsed.stamps) ? parsed.stamps : [],
           profile: parsed.profile || base.profile,
           congratsShown: !!parsed.congratsShown,
+          tour: parsed.tour === "pending" || parsed.tour === "done" ? parsed.tour : "",
           skillsXP: typeof parsed.skillsXP === "number" ? parsed.skillsXP : 0,
           skillsStreak: typeof parsed.skillsStreak === "number" ? parsed.skillsStreak : 0,
           lastActiveDay: parsed.lastActiveDay || null,
