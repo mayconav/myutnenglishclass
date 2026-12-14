@@ -8,22 +8,22 @@
    - Siempre se puede saltar (boton Skip o Esc). Cada paso tiene su version en espanol. */
 (function () {
   var STEPS = [
-    { id: "welcome", target: null, mood: "happy",
+    { id: "welcome", act: "wave", target: null, mood: "happy",
       en: { title: "Welcome aboard!", text: "Hi! I'm Skye, your English copilot at UTN. Let me show you around. It only takes a minute." },
       es: { title: "¡Bienvenido a bordo!", text: "¡Hola! Soy Skye, tu copiloto de inglés en la UTN. Te enseño la app en un minuto." } },
-    { id: "learn", target: '[data-nav="aprender"]', mood: "wink",
+    { id: "learn", act: "nod", target: '[data-nav="aprender"]', mood: "wink",
       en: { title: "Learn", text: "Six levels, from A1 to C2. Each lesson has audio, practice and a quiz." },
       es: { title: "Learn", text: "Seis niveles, de A1 a C2. Cada lección trae audio, práctica y un quiz." } },
-    { id: "games", target: '[data-nav="juegos"]', mood: "happy",
+    { id: "games", act: "happy", target: '[data-nav="juegos"]', mood: "happy",
       en: { title: "Games", text: "Bingo, crosswords, word search and memory. Practice without it feeling like homework." },
       es: { title: "Games", text: "Bingo, crucigramas, sopa de letras y memorama. Practicas sin sentir que es tarea." } },
-    { id: "progress", target: '[data-nav="progreso"]', mood: "happy",
+    { id: "progress", act: "wink", target: '[data-nav="progreso"]', mood: "happy",
       en: { title: "Progress", text: "Earn XP, keep your daily streak and collect a passport stamp for every level." },
       es: { title: "Progress", text: "Gana XP, mantén tu racha diaria y junta un sello en tu pasaporte por cada nivel." } },
-    { id: "help", target: ".chat-fab", mood: "wink",
+    { id: "help", act: "wave", target: ".chat-fab", mood: "wink",
       en: { title: "I'm always here", text: "Stuck? Tap Help and ask me anything, in English or Spanish. You can even talk to me with the microphone." },
       es: { title: "Aquí estoy siempre", text: "¿Te atoraste? Toca Help y pregúntame lo que quieras, en inglés o en español. Incluso puedes hablarme con el micrófono." } },
-    { id: "go", target: null, mood: "spin", final: true,
+    { id: "go", act: "spin", target: null, mood: "spin", final: true,
       en: { title: "Ready for takeoff?", text: "Your first lesson is waiting. Let's fly!", go: "Start your first lesson", later: "Maybe later" },
       es: { title: "¿Listo para despegar?", text: "Tu primera lección te está esperando. ¡Vamos!", go: "Empezar mi primera lección", later: "Más tarde" } }
   ];
@@ -77,7 +77,7 @@
   }
 
   function render() {
-    var step = STEPS[run.i], c = run.card, L = lang(), txt = step[L];
+    var step = STEPS[run.i], c = run.content, L = lang(), txt = step[L];
     c.textContent = "";
     var head = el("div", "tour-head");
     var face = skyeFace(); face.classList.add("tour-skye"); face.setAttribute("data-mood", step.mood || "idle");
@@ -93,16 +93,43 @@
     var actions = el("div", "tour-actions");
     if (run.i > 0 && !step.final) {
       var back = el("button", "tour-back", t("Back", "Atrás")); back.type = "button";
-      back.addEventListener("click", function () { run.i--; render(); place(); });
+      back.addEventListener("click", function () { go(run.i - 1); });
       actions.appendChild(back);
     }
     var next = el("button", "tour-next btn btn-primary btn-sm", step.final ? txt.go : t("Next", "Siguiente")); next.type = "button";
-    next.addEventListener("click", function () { if (step.final) finish("go"); else { run.i++; render(); place(); } });
+    next.addEventListener("click", function () { if (step.final) finish("go"); else go(run.i + 1); });
     actions.appendChild(next);
     foot.append(dots, skip, actions);
     c.append(head, body, foot);
     run.next = next;
     setTimeout(function () { try { next.focus(); } catch (e) {} }, 0);
+  }
+
+  function go(i) { run.i = i; render(); place(); cue(); }
+
+  /* Skye 3D actua en cada paso: hace su gesto, habla mientras dura el texto y mira hacia lo que se resalta. */
+  function cue() {
+    if (!run || !run.ctl) return;
+    var c = run.ctl, step = STEPS[run.i], len = step[lang()].text.length, target = visible(step.target);
+    clearTimeout(run.tTalk); clearTimeout(run.tLook);
+    try { c.react(step.act || "happy"); } catch (e) {}
+    run.tTalk = setTimeout(function () { if (run && run.ctl === c) { try { c.talk(Math.min(6000, 600 + len * 45)); } catch (e) {} } }, 900);
+    if (target) {
+      run.tLook = setTimeout(function () {
+        if (!run || run.ctl !== c) return;
+        var r = target.getBoundingClientRect(), cr = run.card.getBoundingClientRect();
+        var gx = Math.max(-1, Math.min(1, ((r.left + r.width / 2) - (cr.left + cr.width / 2)) / 300));
+        try { c.glance(gx, r.top > cr.top ? 0.7 : -0.7, 3500); } catch (e) {}
+      }, 1100);
+    }
+  }
+
+  /* Solo se reserva el escenario 3D si el equipo puede dibujarlo (WebGL y sin "reducir movimiento", salvo en la app) */
+  function wants3D() {
+    if (typeof loadTutor3D !== "function" || !window.WebGLRenderingContext) return false;
+    var C = window.Capacitor, app = !!(C && C.isNativePlatform && C.isNativePlatform());
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return !calm || app;
   }
 
   function onKey(e) {
@@ -115,6 +142,8 @@
     var r = run; run = null;
     document.removeEventListener("keydown", onKey, true);
     window.removeEventListener("resize", r.onResize);
+    clearTimeout(r.tTalk); clearTimeout(r.tLook);
+    if (r.ctl) { try { r.ctl.setActive(false); } catch (e) {} }
     if (r.overlay.parentNode) r.overlay.parentNode.removeChild(r.overlay);
     var firstTime = typeof state !== "undefined" && state.tour === "pending";
     if (firstTime) {
@@ -143,9 +172,20 @@
     card.setAttribute("role", "dialog"); card.setAttribute("aria-modal", "true");
     card.setAttribute("aria-labelledby", "tour-title"); card.setAttribute("aria-describedby", "tour-text");
     spot.hidden = true;
+    var stage = el("div", "tour-stage"), content = el("div", "tour-content");
+    stage.setAttribute("aria-hidden", "true");
+    card.append(stage, content);
     overlay.append(spot, card);
     document.body.appendChild(overlay);
-    run = { i: 0, overlay: overlay, spot: spot, card: card, prevFocus: document.activeElement, onResize: function () { place(); } };
+    run = { i: 0, overlay: overlay, spot: spot, card: card, stage: stage, content: content, ctl: null, prevFocus: document.activeElement, onResize: function () { place(); } };
+    if (wants3D()) {
+      stage.classList.add("loading");
+      loadTutor3D(stage).then(function (c) {
+        if (!run || run.stage !== stage) { if (c) { try { c.setActive(false); } catch (e) {} } return; }
+        stage.classList.remove("loading");
+        if (c) { run.ctl = c; place(); cue(); }
+      });
+    }
     window.addEventListener("resize", run.onResize);
     document.addEventListener("keydown", onKey, true);
     render(); place();

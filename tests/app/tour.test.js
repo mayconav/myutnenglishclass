@@ -8,8 +8,8 @@ const { loadApp, ROOT } = require("../helpers/load-app");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const read = (p) => fs.readFileSync(path.join(ROOT, p), "utf8");
 
-function boot(tour) {
-  const a = loadApp({ native: false }); const w = a.w;
+function boot(tour, before) {
+  const a = loadApp({ native: false, beforeScripts: before }); const w = a.w;
   if (tour !== undefined) w.localStorage.setItem("myutn_progress_v2_u1", JSON.stringify({ tour: tour }));
   a.loginStudent("u1", "Ana Perez", "G1");
   return a;
@@ -122,4 +122,61 @@ test("estructura: el registro marca la cuenta como nueva, y los destinos del rec
     if (t === ".chat-fab") assert.ok(chat.includes('"chat-fab"'), "chat.js crea el boton Help");
     else { const m = /\[data-nav="([a-z]+)"\]/.exec(t); assert.ok(m && html.includes('data-nav="' + m[1] + '"'), "no existe " + t); }
   }
+});
+
+/* Skye 3D: copiloto falso que anota lo que le piden */
+function fake3D(calls, fail) {
+  return (w) => {
+    w.WebGLRenderingContext = function () {};
+    w.THREE = {};
+    w.UTNCopilot3D = { mount: (host) => {
+      if (fail) return null;
+      const c = (n) => (...a) => calls.push([n, ...a]);
+      return { setMood: c("mood"), react: c("react"), talk: c("talk"), glance: c("glance"), setActive: c("active"), setCompact: c("compact"), reading() {}, scroll() {}, poke() {} };
+    } };
+  };
+}
+
+test("con WebGL: Skye 3D se monta en la tarjeta, saluda, hace un gesto distinto por paso y se apaga al cerrar", async () => {
+  const calls = [];
+  const a = boot("pending", fake3D(calls)), w = a.w;
+  await sleep(1000);
+  const stage = w.document.querySelector(".tour-stage");
+  assert.ok(stage.classList.contains("has-avatar"), "el escenario muestra a Skye 3D");
+  assert.ok(calls.some((c) => c[0] === "active" && c[1] === true));
+  assert.deepStrictEqual(calls.filter((c) => c[0] === "react").map((c) => c[1]), ["wave"]);
+  await sleep(1000);
+  assert.ok(calls.some((c) => c[0] === "talk" && c[1] >= 1000), "habla mientras se lee el texto");
+  next(w); next(w);
+  assert.deepStrictEqual(calls.filter((c) => c[0] === "react").map((c) => c[1]), ["wave", "nod", "happy"]);
+  assert.ok(w.document.querySelector(".tour-stage"), "el escenario no se vuelve a crear en cada paso");
+  w.document.querySelector(".tour-skip").click();
+  assert.deepStrictEqual(calls[calls.length - 1], ["active", false], "al cerrar se apaga el dibujo para no gastar bateria");
+  assert.strictEqual(card(w), null);
+  assert.deepStrictEqual(a.errors, []);
+});
+
+test("sin WebGL o si el 3D falla: no queda un hueco vacio, se usa la carita de Skye", async () => {
+  const none = boot("pending"), w1 = none.w;
+  await sleep(900);
+  assert.ok(!w1.document.querySelector(".tour-stage").classList.contains("loading"));
+  assert.ok(w1.document.querySelector(".tour-skye"), "carita 2D");
+  const calls = [];
+  const bad = boot("pending", fake3D(calls, true)), w2 = bad.w;
+  await sleep(1000);
+  const st = w2.document.querySelector(".tour-stage");
+  assert.ok(!st.classList.contains("has-avatar") && !st.classList.contains("loading"));
+  assert.ok(w2.document.querySelector(".tour-skye"));
+  assert.match(card(w2).textContent, /Welcome aboard/, "el recorrido sigue igual");
+  w2.document.querySelector(".tour-skip").click();
+});
+
+test("si lo saltan antes de que cargue el 3D, no queda nada corriendo", async () => {
+  const calls = [];
+  const a = boot("pending", fake3D(calls)), w = a.w;
+  await sleep(760);                       // aparece el recorrido; el 3D aun se esta montando
+  w.document.querySelector(".tour-skip").click();
+  await sleep(300);
+  const on = calls.filter((c) => c[0] === "active");
+  assert.ok(!on.length || on[on.length - 1][1] === false, "lo que se haya montado queda apagado");
 });
