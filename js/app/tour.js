@@ -76,6 +76,23 @@
     else { card.style.bottom = ""; card.style.top = (r.bottom + 14) + "px"; }
   }
 
+  function soundButton() {
+    var v = window.UTNSkyeVoice, on = v.enabled();
+    var b = el("button", "tour-sound"); b.type = "button";
+    b.setAttribute("aria-pressed", String(on));
+    b.setAttribute("aria-label", on ? t("Mute voice", "Silenciar voz") : t("Turn voice on", "Activar voz"));
+    b.title = b.getAttribute("aria-label");
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/>'
+      + (on ? '<path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/>' : '<path d="m16 9 6 6M22 9l-6 6"/>') + '</svg>';
+    b.addEventListener("click", function (e) {
+      e.stopPropagation();
+      v.setEnabled(!on); render(); place(); voice();
+      var again = run && run.card.querySelector(".tour-sound");
+      setTimeout(function () { if (again) again.focus(); }, 10);
+    });
+    return b;
+  }
+
   function render() {
     var step = STEPS[run.i], c = run.content, L = lang(), txt = step[L];
     c.textContent = "";
@@ -83,8 +100,9 @@
     var face = skyeFace(); face.classList.add("tour-skye"); face.setAttribute("data-mood", step.mood || "idle");
     var title = el("p", "tour-title", txt.title); title.id = "tour-title";
     var langBtn = el("button", "tour-lang", L === "es" ? "See in English" : "Ver en español"); langBtn.type = "button";
-    langBtn.addEventListener("click", function () { setLang(L === "es" ? "en" : "es"); render(); place(); });
+    langBtn.addEventListener("click", function () { setLang(L === "es" ? "en" : "es"); render(); place(); voice(); });
     head.append(face, title, langBtn);
+    if (window.UTNSkyeVoice) head.appendChild(soundButton());
     var body = el("p", "tour-text", txt.text); body.id = "tour-text";
     var foot = el("div", "tour-foot");
     var dots = el("span", "tour-dots", (run.i + 1) + " / " + STEPS.length); dots.setAttribute("aria-label", t("Step ", "Paso ") + (run.i + 1) + t(" of ", " de ") + STEPS.length);
@@ -105,7 +123,35 @@
     setTimeout(function () { try { next.focus(); } catch (e) {} }, 0);
   }
 
-  function go(i) { run.i = i; render(); place(); cue(); }
+  function go(i) { run.i = i; render(); place(); cue(); voice(); }
+
+  /* Skye lee el paso en voz alta, en el idioma que se esta viendo (voz de chat.js). */
+  function voice() {
+    var v = window.UTNSkyeVoice;
+    if (!run || !v) return;
+    var r = run, i = r.i, L = lang(), txt = STEPS[i][L], step = STEPS[i];
+    r.blocked = false; r.talkUntil = 0;
+    r.voiced = v.say(step.final ? txt.title + " " + txt.text : txt.text, L, {
+      start: function (ms) { if (run === r && r.i === i) { r.talkUntil = Date.now() + ms; mouth(); } },
+      end: function () {
+        if (run !== r) return;
+        var was = r.talkUntil > Date.now(); r.talkUntil = 0; clearTimeout(r.tTalk);
+        if (was && r.ctl) { try { r.ctl.react("happy"); } catch (e) {} }
+      },
+      blocked: function () { if (run === r) r.blocked = true; }
+    });
+  }
+
+  /* La boca se mueve mientras suena la voz, despues de que Skye termine su gesto. */
+  function mouth() {
+    if (!run || !run.ctl) return;
+    var r = run, c = r.ctl;
+    clearTimeout(r.tTalk);
+    r.tTalk = setTimeout(function () {
+      var left = r.talkUntil - Date.now();
+      if (run === r && r.ctl === c && left > 0) { try { c.talk(left); } catch (e) {} }
+    }, Math.max(0, r.gestureEnd - Date.now()));
+  }
 
   /* Skye 3D actua en cada paso: hace su gesto, habla mientras dura el texto y mira hacia lo que se resalta. */
   function cue() {
@@ -113,7 +159,9 @@
     var c = run.ctl, step = STEPS[run.i], len = step[lang()].text.length, target = visible(step.target);
     clearTimeout(run.tTalk); clearTimeout(run.tLook);
     try { c.react(step.act || "happy"); } catch (e) {}
-    run.tTalk = setTimeout(function () { if (run && run.ctl === c) { try { c.talk(Math.min(6000, 600 + len * 45)); } catch (e) {} } }, 900);
+    run.gestureEnd = Date.now() + 900;
+    if (run.voiced) mouth(); /* con voz, la boca sigue al audio */
+    else run.tTalk = setTimeout(function () { if (run && run.ctl === c) { try { c.talk(Math.min(6000, 600 + len * 45)); } catch (e) {} } }, 900);
     if (target) {
       run.tLook = setTimeout(function () {
         if (!run || run.ctl !== c) return;
@@ -140,6 +188,7 @@
   function finish(kind) {
     if (!run) return;
     var r = run; run = null;
+    if (window.UTNSkyeVoice) window.UTNSkyeVoice.stop();
     document.removeEventListener("keydown", onKey, true);
     window.removeEventListener("resize", r.onResize);
     clearTimeout(r.tTalk); clearTimeout(r.tLook);
@@ -188,7 +237,9 @@
     }
     window.addEventListener("resize", run.onResize);
     document.addEventListener("keydown", onKey, true);
-    render(); place();
+    /* Si el navegador bloqueo el sonido (recorrido abierto solo), suena al primer toque en el recorrido */
+    overlay.addEventListener("click", function () { if (run && run.blocked) voice(); });
+    render(); place(); voice();
     return true;
   }
 

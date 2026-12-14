@@ -170,27 +170,31 @@
     w.forEach(function(x){ if(/^(el|la|los|las|de|que|por|para|con|una|un|es|en|como|puedes|tu|tus|se|y)$/.test(x)) es++; });
     return w.length > 3 && es / w.length > 0.25;
   }
-  var chosen = null;
-  function bestVoice(){
-    if(chosen) return chosen;
+  var chosen = {};
+  function bestVoice(lang){
+    var es = lang === "es";
+    if(chosen[es ? "es" : "en"]) return chosen[es ? "es" : "en"];
     var vs = (synthOK && speechSynthesis.getVoices()) || [], top = null, topScore = -1e9;
     vs.forEach(function(v){
-      if(!/^en([-_]|$)/i.test(v.lang)) return;
+      if(!(es ? /^es([-_]|$)/i : /^en([-_]|$)/i).test(v.lang)) return;
       var n = v.name || "", sc = 0;
       if(/natural|online/i.test(n)) sc += 60;                     /* voces neuronales de Edge / Windows */
       if(/google/i.test(n)) sc += 40;                             /* Android y Chrome */
       if(/enhanced|premium/i.test(n)) sc += 35;                   /* iPhone / Mac */
-      if(/\b(aria|jenny|ana|emma|michelle|samantha|zira|karen|serena|moira|tessa|allison|ava|susan|female)\b/i.test(n)) sc += 30;
-      if(/\b(david|mark|guy|ryan|james|daniel|alex|fred|ralph|tom|george|male)\b/i.test(n)) sc -= 30;
-      if(/^en[-_]US/i.test(v.lang)) sc += 20; else if(/^en[-_]GB/i.test(v.lang)) sc += 8;
+      if(/\b(aria|jenny|ana|emma|michelle|samantha|zira|karen|serena|moira|tessa|allison|ava|susan|female|dalia|paulina|sabina|helena|monica|mónica|paloma|elvira)\b/i.test(n)) sc += 30;
+      if(/\b(david|mark|guy|ryan|james|daniel|alex|fred|ralph|tom|george|male|jorge|raul|raúl|diego|pablo|alvaro|álvaro)\b/i.test(n)) sc -= 30;
+      if(es){ if(/^es[-_]MX/i.test(v.lang)) sc += 20; else if(/^es[-_](US|419)/i.test(v.lang)) sc += 12; }
+      else if(/^en[-_]US/i.test(v.lang)) sc += 20; else if(/^en[-_]GB/i.test(v.lang)) sc += 8;
       if(sc > topScore){ topScore = sc; top = v; }
     });
-    if(top && vs.length) chosen = top;
+    if(top && vs.length) chosen[es ? "es" : "en"] = top;
     return top;
   }
-  if(synthOK && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", function(){ chosen = null; });
+  if(synthOK && speechSynthesis.addEventListener) speechSynthesis.addEventListener("voiceschanged", function(){ chosen = {}; });
+  var hooks = null; /* quien pidio la voz fuera del chat (el recorrido), para mover SU boca */
   function stopSpeaking(){
     speakId++; talkUntil = 0;
+    var h = hooks; hooks = null; if(h && h.end) h.end();
     if(tts) tts.stop().catch(function(){});
     else if(synthOK) try{ speechSynthesis.cancel(); }catch(e){}
     if(speaking){ speaking = false; if(ctl) ctl.react("happy"); } /* corta la boca de golpe */
@@ -198,29 +202,56 @@
   /* Habla y devuelve true si el equipo tiene una voz en ingles para usar. */
   function startTalk(text){
     speaking = true; var ms = Math.max(900, text.length * 62); talkUntil = Date.now() + ms;
-    if(ctl && !box.hidden) ctl.talk(ms);
+    if(hooks){ if(hooks.start) hooks.start(ms); }
+    else if(ctl && !box.hidden) ctl.talk(ms);
   }
   function endTalk(id){
     if(id !== speakId) return;
-    speaking = false; talkUntil = 0; if(ctl) ctl.react("happy");
+    speaking = false; talkUntil = 0;
+    var h = hooks; hooks = null;
+    if(h){ if(h.end) h.end(); } else if(ctl) ctl.react("happy");
   }
-  function speak(text){
-    if(!text || looksSpanish(text)) return false;
+  function speak(text, lang){
+    var es = lang === "es"; /* solo el recorrido pide espanol; el chat lee unicamente en ingles */
+    if(!text || (!es && looksSpanish(text))) return false;
     if(tts){
       var n = speakId, done = function(){ endTalk(n); };
       startTalk(text);
-      tts.speak({ text: text, lang: "en-US", rate: 0.95, pitch: 1.1, volume: 1, category: "playback" }).then(done, done);
+      tts.speak({ text: text, lang: es ? "es-MX" : "en-US", rate: 0.95, pitch: 1.1, volume: 1, category: "playback" }).then(done, done);
       return true;
     }
     if(!synthOK) return false;
-    var v = bestVoice(); if(!v) return false;
+    var v = bestVoice(lang); if(!v) return false;
     var id = speakId, u = new SpeechSynthesisUtterance(text);
     u.voice = v; u.lang = v.lang; u.rate = 0.95; u.pitch = 1.1;
     u.onstart = function(){ if(id === speakId) startTalk(text); };
-    u.onend = u.onerror = function(){ endTalk(id); };
+    u.onend = function(){ endTalk(id); };
+    u.onerror = function(e){ /* el navegador no deja sonar sin que la persona haya tocado la pagina */
+      if(id === speakId && e && e.error === "not-allowed" && hooks && hooks.blocked) hooks.blocked();
+      endTalk(id);
+    };
     try{ speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){ return false; }
     return true;
   }
+  /* La misma voz (y el mismo boton de silencio) para el recorrido de bienvenida. */
+  window.UTNSkyeVoice = {
+    enabled: function(){ return voiceOn; },
+    setEnabled: function(on){ voiceOn = !!on; paintMute(); try{ localStorage.setItem("utn-chat-voice", on ? "on" : "off"); }catch(e){} if(!on) stopSpeaking(); },
+    stop: stopSpeaking,
+    say: function(text, lang, h){
+      stopSpeaking();
+      if(!voiceOn) return false;
+      hooks = h || {};
+      /* Chrome tarda un momento en entregar la lista de voces la primera vez */
+      if(!tts && synthOK && !speechSynthesis.getVoices().length && speechSynthesis.addEventListener){
+        var id = speakId;
+        speechSynthesis.addEventListener("voiceschanged", function(){ if(id === speakId && !speaking) speak(text, lang); }, { once: true });
+        return true;
+      }
+      if(speak(text, lang)) return true;
+      hooks = null; return false;
+    }
+  };
   document.addEventListener("visibilitychange", function(){ if(document.hidden){ stopSpeaking(); stopMic(); } });
   /* Al abrir el chat por primera vez en la sesion, Skye se presenta con su voz. */
   function greet(){

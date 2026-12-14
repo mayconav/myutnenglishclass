@@ -14,6 +14,8 @@
 .tour-skye, .tour-logo{ flex:none; width:48px; height:48px; filter:drop-shadow(0 2px 4px rgba(6,27,69,.3)); }
 .tour-title{ flex:1; margin:0; font:700 17px var(--font-display); color:var(--ink, var(--text-primary)); }
 .tour-lang{ flex:none; border:0; background:none; padding:4px 6px; font:600 12px var(--font-display); color:var(--blue); cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+.tour-sound{ flex:none; display:grid; place-items:center; width:32px; height:32px; padding:0; border:1px solid var(--border); border-radius:50%; background:none; color:var(--blue); cursor:pointer; }
+.tour-sound[aria-pressed=false]{ color:var(--text-muted); }
 .tour-text{ margin:0 0 14px; font-size:14.5px; line-height:1.55; color:var(--text-secondary); }
 .tour-foot{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
 .tour-dots{ font:600 12px var(--font-display); color:var(--text-muted); }
