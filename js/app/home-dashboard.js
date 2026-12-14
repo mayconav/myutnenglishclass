@@ -142,6 +142,12 @@
       goalHint.textContent = "A lesson, a skill practice or a grammar quiz each count. Do " + DAILY_GOAL + " and get +" + DAILY_BONUS_XP + " XP.";
     }
     root.classList.toggle("goal-done", !!d.bonus);
+    if (window.SkyeCoach) {
+      SkyeCoach.home(document.getElementById("hd-skye"), {
+        isNew: isNew, programDone: programDone, streak: streak, hadStreak: !!state.lastActiveDay,
+        count: count, goal: DAILY_GOAL, bonus: !!d.bonus
+      });
+    }
     if (typeof renderRewardsUI === "function") renderRewardsUI();
     if (typeof renderHomeExtras === "function") renderHomeExtras();
     if (typeof renderAssignments === "function") renderAssignments();
