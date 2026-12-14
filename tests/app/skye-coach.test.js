@@ -74,3 +74,21 @@ test("portada: se ve en la portada del alumno, cambia al avanzar y solo habla al
   assert.deepStrictEqual(a.errors, []);
   a.close();
 });
+
+test("recordatorios: los escribe Skye, sin culpa, y hoy usa verbos, racha o nuevo comienzo", () => {
+  const a = loadApp({ native: false });
+  const w = a.w;
+  const m = (i, ctx) => w.reminderMessage(i, 2, Object.assign({ due: 0, streak: 0, hadStreak: false }, ctx));
+  assert.match(m(0, { due: 3, streak: 5 }).body, /verb review is ready: 3 verbs/);
+  assert.strictEqual(m(0, { due: 3 }).route, "repaso");
+  assert.match(m(0, { due: 1 }).body, /1 verb\./);
+  assert.match(m(0, { streak: 4 }).body, /Your 4-day streak is waiting/);
+  assert.strictEqual(m(0, { streak: 4 }).route, "inicio");
+  assert.match(m(0, { hadStreak: true }).body, /Fresh start today/);
+  assert.ok(w.REMINDER_BODIES.includes(m(0, {}).body), "sin datos usa los mensajes generales");
+  assert.ok(w.REMINDER_BODIES.includes(m(3, { streak: 9, due: 2 }).body), "otros dias no inventan racha ni verbos");
+  assert.match(w.REMINDER_TITLE, /Skye/);
+  const all = w.REMINDER_BODIES.concat([m(0, { streak: 4 }).body, m(0, { hadStreak: true }).body, m(0, { due: 2 }).body]);
+  all.forEach((t) => assert.doesNotMatch(t, /lost|broke|miss|sorry|drop/i, t));
+  a.close();
+});

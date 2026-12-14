@@ -9,7 +9,8 @@
    - En vez de una alarma repetida a ciegas, se programan los PROXIMOS 7 DIAS, una por dia.
      Cada vez que se abre la app se reprograma esa ventana, y cuando el alumno practica hoy se
      cancela la de hoy. Asi no le llega "practica!" despues de haber practicado.
-   - Si hay verbos pendientes de repaso, el mensaje de hoy lo menciona. Al tocar la notificacion
+   - Los mensajes los escribe Skye (misma voz que su saludo de la portada). Si hay verbos pendientes de
+     repaso, el de hoy los menciona; si hay racha, la recuerda; si se rompio, la plantea como nuevo comienzo. Al tocar la notificacion
      se abre la app (en el Repaso si habia verbos pendientes).
    - La version vieja de la app (sin el plugin) no se rompe: la tarjeta avisa que hay que actualizar. */
 
@@ -74,21 +75,38 @@ function reminderIdForDay(dayKey) {
   return REMINDER_ID_BASE + (dayNumber % 10000);
 }
 
-/* ============ MENSAJES ============ */
+/* ============ MENSAJES ============
+   Los escribe Skye, la copiloto de la app: animan sin culpa (igual que su saludo de la portada).
+   Las notificaciones son silenciosas: Skye no habla en voz alta fuera de la app. */
+var REMINDER_TITLE = "Skye, your English copilot";
 var REMINDER_BODIES = [
-  "Ten minutes now beat two hours before the exam.",
-  "Today's goal is three activities. You've done harder things.",
-  "One lesson, one quiz or one verb round. Pick one.",
-  "Your streak won't practice by itself.",
-  "Quick round? Your future self in the interview says thanks."
+  "Ready for a quick flight? Ten minutes now beat two hours before the exam.",
+  "Today's goal is three activities. I'll be right here with you.",
+  "One lesson, one quiz or one verb round. Pick one and I'll cheer you on.",
+  "A little practice today keeps tomorrow's flight smooth.",
+  "Got a few minutes? Let's get your English interview-ready, one activity at a time."
 ];
+
+/* Texto y destino de la notificacion del dia "i" (0 = hoy). Solo hoy conoce el estado real del alumno.
+   ctx = { due, streak, hadStreak }. */
+function reminderMessage(i, dow, ctx) {
+  if (i === 0) {
+    if (ctx.due > 0) return { route: "repaso", body: "Your verb review is ready: " + ctx.due + (ctx.due === 1 ? " verb" : " verbs") + ". It takes about 3 minutes, and I'll be with you." };
+    if (ctx.streak > 0) return { route: "inicio", body: "Your " + ctx.streak + "-day streak is waiting. One quick activity keeps it going." };
+    if (ctx.hadStreak) return { route: "inicio", body: "Fresh start today! A few minutes of practice and a new streak begins." };
+  }
+  return { route: "inicio", body: REMINDER_BODIES[(dow + i) % REMINDER_BODIES.length] };
+}
 
 function reminderBuild(cfg) {
   var now = new Date();
   var t = reminderParseTime(cfg.time);
   var studiedToday = state.lastActiveDay === localDayKey();
-  var due = (typeof verbStatsDue === "function") ? verbStatsDue().length : 0;
-  var streak = (typeof currentStreak === "function") ? currentStreak() : 0;
+  var ctx = {
+    due: (typeof verbStatsDue === "function") ? verbStatsDue().length : 0,
+    streak: (typeof currentStreak === "function") ? currentStreak() : 0,
+    hadStreak: !!state.lastActiveDay
+  };
   var out = [];
   for (var i = 0; i < REMINDER_DAYS_AHEAD; i++) {
     var d = new Date(now);
@@ -96,17 +114,14 @@ function reminderBuild(cfg) {
     d.setHours(t.h, t.m, 0, 0);
     if (d.getTime() < now.getTime() + 30000) continue;     // esa hora ya paso
     if (i === 0 && studiedToday) continue;                  // hoy ya practico
-    var body, route = "inicio";
-    if (i === 0 && due > 0) { body = "Your verb review is ready: " + due + (due === 1 ? " verb" : " verbs") + ". It takes about 3 minutes."; route = "repaso"; }
-    else if (i === 0 && streak >= 2) body = "Day " + (streak + 1) + " is waiting. Don't drop the streak now: a few minutes is enough.";
-    else body = REMINDER_BODIES[(d.getDay() + i) % REMINDER_BODIES.length];
+    var msg = reminderMessage(i, d.getDay(), ctx);
     out.push({
       id: reminderIdForDay(localDayKey(d)),
-      title: "Your English is waiting",
-      body: body,
+      title: REMINDER_TITLE,
+      body: msg.body,
       schedule: { at: d, allowWhileIdle: true },
       channelId: REMINDER_CHANNEL,
-      extra: { route: route }
+      extra: { route: msg.route }
     });
   }
   return out;
@@ -116,7 +131,7 @@ function reminderBuild(cfg) {
 function reminderEnsureChannel(ln) {
   if (typeof ln.createChannel !== "function") return Promise.resolve();
   return ln.createChannel({
-    id: REMINDER_CHANNEL, name: "Study reminders", description: "Daily reminder to practice English",
+    id: REMINDER_CHANNEL, name: "Study reminders", description: "Daily reminder from Skye to practice English",
     importance: 3, visibility: 1, vibration: true
   }).catch(function () {});
 }
@@ -220,7 +235,7 @@ function renderReminderCard() {
           }
           c.on = true; reminderSave(c);
           time.disabled = false; test.disabled = false;
-          reminderApply(true).then(function () { reminderSetStatus("Done! You will get a reminder at " + reminderFmt12(c.time) + " on days you have not practiced yet."); });
+          reminderApply(true).then(function () { reminderSetStatus("Done! Skye will remind you at " + reminderFmt12(c.time) + " on days you have not practiced yet."); });
         }).catch(function () { toggle.checked = false; reminderSetStatus("Could not turn on reminders. Try again.", true); });
       } else {
         c.on = false; reminderSave(c);
@@ -238,7 +253,7 @@ function renderReminderCard() {
         if (!granted) { reminderSetStatus("Notifications are blocked for this app.", true); return; }
         return reminderEnsureChannel(ln).then(function () {
           return ln.schedule({ notifications: [{
-            id: REMINDER_TEST_ID, title: "Test reminder", body: "This is how your daily reminder will look.",
+            id: REMINDER_TEST_ID, title: REMINDER_TITLE, body: "Hi, it's Skye! This is how your daily reminder will look.",
             schedule: { at: new Date(Date.now() + 4000), allowWhileIdle: true }, channelId: REMINDER_CHANNEL, extra: { route: "inicio" }
           }] });
         }).then(function () { reminderSetStatus("Test sent. It should appear in a few seconds."); });
