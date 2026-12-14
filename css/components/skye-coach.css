@@ -1,0 +1,20 @@
+/* Skye en los quizzes (js/app/skye-coach.js) */
+.sk-line{ display:flex; align-items:flex-start; gap:10px; margin-top:10px; text-align:left; }
+.sk-face{ flex:none; width:40px; height:40px; }
+.sk-bubble{ margin:0; padding:10px 14px; border-radius:4px 16px 16px 16px; background:var(--surface); border:1px solid var(--border); color:var(--text-primary); }
+.sk-line .sk-bubble{ flex:1; min-width:0; }
+.sk-line.ok .sk-bubble{ border-left:3px solid var(--green); }
+.sk-line.bad .sk-bubble{ border-left:3px solid #E8B93A; }
+.sk-line .sk-bubble p{ margin:0; }
+.sk-line .sk-bubble .fill-feedback.fill-feedback{ display:block; margin:0; padding:0; background:none; border-radius:0; }
+.sk-streak{ display:inline-block; margin-top:6px; padding:2px 10px; border-radius:999px; background:#E8B93A; color:#061b45; font:700 12px var(--font-display); }
+.sk-finish{ display:flex; align-items:center; justify-content:center; gap:12px; margin:0 0 14px; text-align:left; }
+.sk-finish .sk-face{ width:64px; height:64px; }
+.sk-finish .sk-bubble{ margin:0; max-width:34ch; font:600 15px/1.45 var(--font-display); color:var(--text-primary); }
+.sk-again{ flex:none; padding:0; border:0; background:none; border-radius:50%; cursor:pointer; }
+@media (prefers-reduced-motion: no-preference){
+  .sk-line, .sk-finish{ animation:skIn .25s ease-out; }
+  .sk-face.is-talking{ animation:skTalk .45s ease-in-out infinite; }
+  @keyframes skIn{ from{ opacity:0; transform:translateY(6px); } to{ opacity:1; transform:none; } }
+  @keyframes skTalk{ 50%{ transform:translateY(-3px) scale(1.06); } }
+}

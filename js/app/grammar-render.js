@@ -397,12 +397,14 @@
         msg += " Focus on: " + missedRules.join("; ") + ".";
       }
       resultEl.textContent = msg;
+      if (window.SkyeCoach) SkyeCoach.finish(card, correct, total, resultEl);
       if (typeof rewardGrammarQuiz === "function") rewardGrammarQuiz(quiz.id, correct, total, answeredAny ? missedItems : null);
       else if (typeof recordDailyActivity === "function") recordDailyActivity("quiz:" + quiz.id);
       refreshHeight();
     });
 
     resetBtn.addEventListener("click", function () {
+      if (window.SkyeCoach) SkyeCoach.clear(card);
       blankInputs.forEach(function (input) {
         input.value = "";
         input.disabled = false;
@@ -505,12 +507,14 @@
         resultEl.textContent = "You got " + correct + " out of " + total + " correct. Review the red answers above, then try Reset to practice again.";
         resultEl.classList.add("needs-work");
       }
+      if (window.SkyeCoach) SkyeCoach.finish(card, correct, total, resultEl);
       if (typeof rewardGrammarQuiz === "function") rewardGrammarQuiz(quiz.id, correct, total, missedItems);
       else if (typeof recordDailyActivity === "function") recordDailyActivity("quiz:" + quiz.id);
       refreshHeight();
     });
 
     resetBtn.addEventListener("click", function () {
+      if (window.SkyeCoach) SkyeCoach.clear(card);
       items.forEach(function (item) {
         var buttons = Array.prototype.slice.call(item.querySelectorAll(".quiz-option"));
         buttons.forEach(function (b) {

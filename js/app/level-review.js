@@ -45,6 +45,7 @@
   function renderLevelReview() {
     var box = document.getElementById("review-body");
     if (!box) return;
+    if (window.SkyeCoach) SkyeCoach.reset();
     var code = reviewLevel;
     if (!code || state.stamps.indexOf(code) === -1) {
       review = null;
@@ -99,7 +100,6 @@
     var esc = function (s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); };
     var box = document.getElementById("review-body");
     box.innerHTML = '<h3 class="review-score" tabindex="-1">' + ok + ' of ' + total + ' correct</h3>' +
-      '<p>' + (!missed.length ? "Perfect score. This level is yours." : "Check these first, then try again. You're close.") + '</p>' +
       (missed.length ? '<ul class="review-missed">' + missed.map(function (x) {
         return '<li><p>' + x.q.q + '</p><span class="review-yours">Your answer: ' + esc(x.a) + '</span>' +
           '<span class="review-right">Correct answer: ' + (x.q.type === "fill" ? x.q.answer[0] : x.q.right) + '</span>' +
@@ -107,6 +107,7 @@
       }).join("") + '</ul>' : "") +
       '<div class="review-actions"><button type="button" class="btn btn-primary" data-review="retry">Try another exam</button>' +
       '<button type="button" class="btn btn-ghost" data-review="back">Back to Levels</button></div>';
+    if (window.SkyeCoach) SkyeCoach.finish(box, ok, total, box.querySelector(".review-score").nextSibling);
     box.querySelector(".review-score").focus();
     window.scrollTo({ top: 0, behavior: "auto" });
     rewardGrammarQuiz("review-" + r.code, ok, total, null);

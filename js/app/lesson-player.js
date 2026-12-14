@@ -288,6 +288,7 @@
     var body = document.getElementById("quiz-body");
     var resultBox = document.getElementById("quiz-result");
     resultBox.hidden = true;
+    if (window.SkyeCoach) { SkyeCoach.reset(); SkyeCoach.clear(resultBox); }
     body.innerHTML = "";
     var answered = new Array(lesson.quiz.length).fill(false);
     var results = new Array(lesson.quiz.length).fill(null);
@@ -299,7 +300,7 @@
     /* Mensaje tras responder: veredicto corto + la razon (q.explain) para que el error ensene algo */
     var RIGHT_SAYS = ["Correct!", "Exactly.", "Nice one.", "That's it."];
     function feedbackText(ok, q, qi, answerText) {
-      var head = ok ? RIGHT_SAYS[qi % RIGHT_SAYS.length] : "Not this time. The answer: " + answerText + ".";
+      var head = ok ? RIGHT_SAYS[qi % RIGHT_SAYS.length] : "Almost! The answer: " + answerText + ".";
       return q.explain ? head + " " + q.explain : head;
     }
     var slipped = {}; // relacionar siempre termina bien: aqui se anota si hubo algun par equivocado
@@ -334,12 +335,10 @@
         recordQuizMiss("lesson:" + lessonId(levelCode, lessonIdx), missed);
         saveProgress(state);
         var total = lesson.quiz.length;
-        var tip = correctCount === total ? "Flawless. Not a single mistake."
-          : (correctCount >= total / 2 ? "Solid. Read the red ones, then keep going."
-          : "That one was tough. Retry it: the second round is where it sticks.");
-        var scoreText = "You got " + correctCount + " out of " + total + " correct. " + tip;
+        var scoreText = "You got " + correctCount + " out of " + total + " correct.";
         document.getElementById("quiz-score-text").textContent = scoreText;
         resultBox.hidden = false;
+        if (window.SkyeCoach) SkyeCoach.finish(resultBox, correctCount, total);
 
         var retry = document.getElementById("quiz-retry-btn");
         if (!retry) {
@@ -394,6 +393,7 @@
             fb.textContent = feedbackText(false, q, qi, q.answer[0]);
             fb.className = "fill-feedback bad";
           }
+          if (window.SkyeCoach) SkyeCoach.line(fb, ok);
           checkAllAnswered();
         };
         qEl.querySelector(".fill-check").addEventListener("click", checkFill);
@@ -444,6 +444,11 @@
                   answered[qi] = true;
                   results[qi] = true;
                   correctCount++;
+                  var done = document.createElement("p");
+                  done.className = "fill-feedback ok";
+                  done.textContent = slipped[qi] ? "All matched. Nice recovery!" : "All matched on the first try!";
+                  qEl.appendChild(done);
+                  if (window.SkyeCoach) SkyeCoach.line(done, true);
                   checkAllAnswered();
                 }
               } else {
@@ -492,11 +497,13 @@
         fbEl.className = "fill-feedback " + (oi === q.correct ? "ok" : "bad");
         fbEl.textContent = feedbackText(oi === q.correct, q, qi, q.options[q.correct]);
         group[0].parentNode.parentNode.appendChild(fbEl);
+        if (window.SkyeCoach) SkyeCoach.line(fbEl, oi === q.correct);
         checkAllAnswered();
       });
     });
 
     document.getElementById("quiz-next-btn").onclick = function () {
+      if (window.SkyeCoach) SkyeCoach.hush();
       var lid = lessonId(levelCode, lessonIdx);
       var isNewLesson = state.completedLessons.indexOf(lid) === -1;
       var hadStamp = state.stamps.indexOf(levelCode) !== -1;
