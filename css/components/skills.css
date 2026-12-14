@@ -135,6 +135,18 @@
 .speaking-feedback{ margin-top:10px; font-size:13px; font-family: var(--font-display); font-weight:600; }
 .speaking-feedback.ok{ color: var(--green-dark); }
 .speaking-feedback.meh{ color: var(--red); }
+/* Speaking: "esto fue lo que entendi" (verde = entendida, ambar = no entendida; sin calificacion) */
+.speaking-feedback .say-words, .speaking-feedback .say-sum, .speaking-feedback .say-heard{ display:block; }
+.speaking-feedback .say-words{ font-size:15px; line-height:1.7; margin-bottom:4px; }
+.speaking-feedback .say-ok{ color:var(--green-dark); }
+.speaking-feedback .say-miss{ color:var(--orange-dark); text-decoration:underline dotted; text-underline-offset:3px; text-decoration-thickness:2px; }
+.speaking-feedback .say-sum{ font-weight:600; color:var(--text-primary); }
+.speaking-feedback .say-heard{ margin-top:2px; font-weight:500; font-size:12.5px; color:var(--text-secondary); }
+:root[data-theme="dark"] .speaking-feedback .say-ok{ color:var(--green-light); }
+:root[data-theme="dark"] .speaking-feedback .say-miss{ color:#F2A65A; }
+.speaking-notice{ margin-top:10px; padding:12px 14px; border-radius:14px; background:var(--paper); border:1px solid var(--border); font-size:13px; line-height:1.5; color:var(--text-secondary); }
+.speaking-notice p{ margin:0 0 10px; }
+.speaking-notice .btn{ margin-right:8px; }
 .speaking-note{ font-size: 11.5px; color: var(--text-muted); margin-top:6px; }
 
 /* ---- LETTER ---- */

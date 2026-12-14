@@ -66,8 +66,56 @@
   var log = el("div", "chat-log"); log.setAttribute("aria-live", "polite");
   var chips = el("div", "chat-chips"), form = el("form", "chat-form"), input = el("input"), send = el("button", "", "Send");
   input.maxLength = 500; input.placeholder = "Type your question"; input.setAttribute("aria-label", "Your question");
-  form.append(input, send);
-  box.append(head, log, chips, form, el("p", "chat-note", "AI answers may be wrong. Please don't share personal information."));
+  /* Microfono (dictado por voz): opcional y solo aparece si el equipo puede escuchar (ver voice-input.js).
+     No se guarda audio; lo que dices se convierte en texto y se manda como pregunta. */
+  var V = window.UTNVoice, micOK = !!(V && V.supported());
+  var mic = el("button", "chat-mic"), langBtn = el("button", "chat-mic-lang"), micMsg = el("p", "chat-mic-msg"), micNote = el("div", "chat-mic-notice");
+  var micLang = "en", micSess = null, micMsgT = 0;
+  try{ micLang = localStorage.getItem("utn-chat-mic-lang") === "es" ? "es" : "en"; }catch(e){}
+  mic.type = langBtn.type = "button"; mic.hidden = langBtn.hidden = !micOK; micMsg.hidden = micNote.hidden = true;
+  micMsg.setAttribute("role", "status");
+  mic.innerHTML = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+  function paintLang(){
+    langBtn.textContent = micLang.toUpperCase();
+    langBtn.title = micLang === "en" ? "Voice language: English. Tap for Spanish." : "Voice language: Spanish. Tap for English.";
+    langBtn.setAttribute("aria-label", langBtn.title);
+  }
+  function paintMic(on){
+    mic.classList.toggle("is-listening", on); mic.setAttribute("aria-pressed", String(on));
+    mic.title = on ? "Stop listening" : "Speak your question"; mic.setAttribute("aria-label", mic.title);
+    input.placeholder = on ? "Listening…" : "Type your question";
+  }
+  function showMicMsg(t){ micMsg.textContent = t || ""; micMsg.hidden = !t; clearTimeout(micMsgT); if(t) micMsgT = setTimeout(function(){ micMsg.hidden = true; }, 7000); }
+  function stopMic(){ if(micSess){ micSess.cancel(); micSess = null; } if(micOK) paintMic(false); }
+  function startMic(){
+    if(busy || !V || micSess) return;
+    stopSpeaking(); showMicMsg(""); micNote.hidden = true; /* Skye se calla: si no, el microfono la escucharia a ella */
+    micSess = V.listen({
+      lang: micLang === "es" ? "es-MX" : "en-US",
+      onResult: function(t){ micSess = null; ask(t.slice(0, 500)); },
+      onError: function(code){ showMicMsg(V.errorText(code)); },
+      onEnd: function(){ micSess = null; paintMic(false); if(headAv.getAttribute("data-mood") === "reading") mood(headAv, "idle"); }
+    });
+    paintMic(true); mood(headAv, "reading");
+  }
+  var noteGo = el("button", "chat-mic-go", "Continue"), noteNo = el("button", "chat-mic-no", "Not now");
+  noteGo.type = noteNo.type = "button";
+  micNote.append(el("p", "", micOK ? V.privacy : ""), noteGo, noteNo);
+  noteGo.onclick = function(){ V.consent(); micNote.hidden = true; startMic(); };
+  noteNo.onclick = function(){ micNote.hidden = true; };
+  mic.onclick = function(){
+    if(micSess){ micSess.stop(); return; } /* segundo toque: termina y usa lo que alcanzo a entender */
+    if(!V.consented()){ showMicMsg(""); micNote.hidden = false; return; } /* primera vez: aviso de privacidad antes de abrir el microfono */
+    startMic();
+  };
+  langBtn.onclick = function(){
+    micLang = micLang === "en" ? "es" : "en"; paintLang();
+    try{ localStorage.setItem("utn-chat-mic-lang", micLang); }catch(e){}
+    if(micSess){ stopMic(); startMic(); } /* si estaba escuchando, reinicia en el idioma nuevo */
+  };
+  paintLang(); paintMic(false);
+  form.append(input, langBtn, mic, send);
+  box.append(head, log, chips, micMsg, micNote, form, el("p", "chat-note", "AI answers may be wrong. Please don't share personal information."));
   document.getElementById("main").after(fab, box);
 
   /* Personaje 3D: se descarga solo al abrir el chat (three.js ligero + copilot3d.js) y solo si el equipo lo permite. */
@@ -93,7 +141,7 @@
   /* Voz de Skye: la voz del propio dispositivo (Web Speech). Sin servidor, sin descargas y sin limites.
      Elige la voz femenina en ingles que mejor suene entre las instaladas (las "Natural"/"Online" de Edge y Windows, la de Google en Android/Chrome...).
      Si el equipo no trae ninguna voz en ingles, Skye se queda en silencio. */
-  var GREETING = "Hi! I'm Skye, your English copilot. Ask me about the app or about English. You can write in English or Spanish.";
+  var GREETING = "Hi! I'm Skye, your English copilot at UTN. Ask me about the app or about English. You can write in English or Spanish.";
   var voiceOn = true, speaking = false, speakId = 0, talkUntil = 0, greeted = false;
   var synthOK = !!(window.speechSynthesis && window.SpeechSynthesisUtterance);
   /* El WebView de Android no tiene Web Speech: en la app se usa el motor de voz del telefono (plugin TextToSpeech). */
@@ -173,7 +221,7 @@
     try{ speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){ return false; }
     return true;
   }
-  document.addEventListener("visibilitychange", function(){ if(document.hidden) stopSpeaking(); });
+  document.addEventListener("visibilitychange", function(){ if(document.hidden){ stopSpeaking(); stopMic(); } });
   /* Al abrir el chat por primera vez en la sesion, Skye se presenta con su voz. */
   function greet(){
     if(!voiceOn || greeted) return; greeted = true;
@@ -226,17 +274,17 @@
     if(!out) throw new Error("The answer was cut off. Please try again.");
     return out;
   }
-  function reset(){ stopSpeaking(); greeted = false; history = []; started = false; log.textContent = ""; chips.hidden = false; fit(); say("bot", GREETING); }
+  function reset(){ stopSpeaking(); stopMic(); micNote.hidden = micMsg.hidden = true; greeted = false; history = []; started = false; log.textContent = ""; chips.hidden = false; fit(); say("bot", GREETING); }
   function toggle(open){
     box.hidden = !open;
     if(open){ clearTimeout(nudgeT); load3d(); mood(headAv, "wink", 900); if(ctl){ ctl.setActive(true); ctl.react("wave"); } input.focus(); greet(); }
-    else { stopSpeaking(); if(ctl) ctl.setActive(false); fab.focus(); }
+    else { stopSpeaking(); stopMic(); if(ctl) ctl.setActive(false); fab.focus(); }
   }
 
   async function ask(text){
     text = text.trim();
     if(!text || busy || !auth.currentUser) return;
-    stopSpeaking(); busy = send.disabled = true; chips.hidden = true; input.value = "";
+    stopSpeaking(); stopMic(); busy = send.disabled = mic.disabled = langBtn.disabled = true; chips.hidden = true; input.value = "";
     started = true; fit();
     say("me", text);
     if(ctl) ctl.react("nod"); /* asiente y luego se pone a pensar */
@@ -264,7 +312,7 @@
         setTimeout(function(){ if(ctl && !box.hidden) ctl.react("happy"); }, ms);
       }else if(!spoke && ctl && !box.hidden) ctl.react("happy");
     }
-    busy = send.disabled = false; log.scrollTop = log.scrollHeight;
+    busy = send.disabled = mic.disabled = langBtn.disabled = false; log.scrollTop = log.scrollHeight;
   }
 
   ["How do I earn XP?", "When do I use a / an?", "How does bingo work?"].forEach(function(q){

@@ -16,6 +16,24 @@
 .chat-form input{ flex:1; min-width:0; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:var(--paper); color:inherit; font-size:16px; }
 .chat-form button{ padding:0 14px; border:0; border-radius:10px; background:#0C4EB8; color:#fff; font-weight:600; }
 .chat-note{ margin:0; padding:0 12px 8px; font-size:11px; color:var(--text-muted); }
+
+/* Microfono (dictado) de Skye: boton, idioma EN/ES, mensaje y aviso de privacidad */
+.chat-form .chat-mic, .chat-form .chat-mic-lang{ flex:none; display:grid; place-items:center; min-width:42px; min-height:42px; padding:0; border:1.5px solid #0C4EB8; background:transparent; color:#0C4EB8; cursor:pointer; }
+.chat-form .chat-mic-lang{ min-width:38px; padding:0 8px; font:700 12px var(--font-display); letter-spacing:.04em; }
+.chat-form .chat-mic.is-listening{ background:#E2141B; border-color:#E2141B; color:#fff; animation:chatMicPulse 1.2s ease-in-out infinite; }
+.chat-form .chat-mic:disabled, .chat-form .chat-mic-lang:disabled{ opacity:.45; cursor:default; }
+.chat-form .chat-mic:focus-visible, .chat-form .chat-mic-lang:focus-visible{ outline:2px solid #E8B93A; outline-offset:2px; }
+@keyframes chatMicPulse{ 0%,100%{ box-shadow:0 0 0 0 rgba(226,20,27,.45); } 50%{ box-shadow:0 0 0 7px rgba(226,20,27,0); } }
+@media (prefers-reduced-motion:reduce){ .chat-form .chat-mic.is-listening{ animation:none; box-shadow:0 0 0 3px rgba(226,20,27,.35); } }
+:root[data-theme="dark"] .chat-form .chat-mic, :root[data-theme="dark"] .chat-form .chat-mic-lang{ border-color:#7FA8EA; color:#9DBCF0; }
+:root[data-theme="dark"] .chat-form .chat-mic.is-listening{ background:#E2141B; border-color:#E2141B; color:#fff; }
+.chat-mic-msg{ margin:0; padding:6px 14px; font-size:12.5px; line-height:1.4; color:#A80E13; background:rgba(226,20,27,.08); border-top:1px solid rgba(226,20,27,.2); }
+:root[data-theme="dark"] .chat-mic-msg{ color:#F2A0A3; }
+.chat-mic-notice{ padding:10px 14px 12px; font-size:12.5px; line-height:1.45; color:var(--text-secondary); background:var(--paper); border-top:1px solid var(--border); }
+.chat-mic-notice p{ margin:0 0 8px; }
+.chat-mic-notice button{ margin-right:8px; padding:7px 14px; border-radius:999px; font:700 12.5px var(--font-display); cursor:pointer; }
+.chat-mic-notice .chat-mic-go{ border:0; background:#0C4EB8; color:#fff; }
+.chat-mic-notice .chat-mic-no{ border:1px solid var(--border); background:transparent; color:var(--text-secondary); }
 @media (max-width:620px){
   .chat-fab{ right:12px; bottom:calc(82px + env(safe-area-inset-bottom, 0px)); }
   .chat-box{ right:12px; bottom:calc(140px + env(safe-area-inset-bottom, 0px)); height:min(480px, calc(100dvh - 220px)); }

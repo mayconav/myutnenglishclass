@@ -340,6 +340,29 @@
        by toggling the "hidden" attribute, exactly as before). -->
 
   <div id="partial-inicio" data-partial="partials/inicio.html"></div>
+  <!-- La portada se pide y se pinta de inmediato: no espera a Firebase ni a las demás secciones. -->
+  <script>
+    (function () {
+      var el = document.getElementById("partial-inicio");
+      // Si el enlace abre otra sección (#gramatica, #testingti…), la portada carga junto con las demás.
+      var hash = location.hash.slice(1);
+      if (hash && hash !== "inicio") return;
+      window.__UTN_HERO__ = fetch(el.getAttribute("data-partial")).then(function (res) {
+        if (!res.ok) throw new Error("Failed to load partials/inicio.html (" + res.status + ")");
+        return res.text();
+      }).then(function (html) {
+        el.innerHTML = html;
+      });
+      // Un toque en un botón de la portada antes de que cargue la app no se pierde: se repite al final.
+      var pending = null;
+      function remember(e) { pending = e.target.closest("[data-goto]") || pending; }
+      el.addEventListener("click", remember);
+      window.__UTN_APP_READY__ = function () {
+        el.removeEventListener("click", remember);
+        if (pending) pending.click();
+      };
+    })();
+  </script>
 
   <div id="partial-aprender" data-partial="partials/aprender.html"></div>
 
@@ -420,8 +443,8 @@
   <div class="modal-card congrats-card" role="dialog" aria-modal="true" aria-labelledby="congrats-title">
     <div class="confetti" aria-hidden="true"></div>
     <p class="congrats-emoji" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="6"/><path d="M15.5 13.5 17 22l-5-3-5 3 1.5-8.5"/></svg></p>
-    <p class="modal-title" id="congrats-title">Program Completed!</p>
-    <p class="congrats-text">You finished all six levels, from A1 to C2. Your certificate is now available in the Progress section.</p>
+    <p class="modal-title" id="congrats-title">You've landed!</p>
+    <p class="congrats-text">Six gates cleared, from A1 to C2. Your completed passport is ready to download in the Progress section.</p>
     <div class="modal-actions">
       <button class="btn btn-primary" id="congrats-close">View My Progress</button>
     </div>
@@ -434,13 +457,13 @@
 
 <script src="js/icons.js"></script>
 <script src="js/theme.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="js/firebase-config.js"></script>
-<script src="js/admin-insights.js"></script>
-<script src="js/admin-homework.js"></script>
-<script src="js/auth.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script defer src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script defer src="js/firebase-config.js"></script>
+<script defer src="js/admin-insights.js"></script>
+<script defer src="js/admin-homework.js"></script>
+<script defer src="js/auth.js"></script>
 
 <!-- ============ PARTIALS LOADER ============
      Each app section (Home, Learn, Progress, Grammar) now lives in
@@ -454,12 +477,13 @@
     var containers = document.querySelectorAll("main [data-partial]");
     var loads = Array.prototype.map.call(containers, function (el) {
       var url = el.getAttribute("data-partial");
-      return fetch(url)
+      var load = el.id === "partial-inicio" && window.__UTN_HERO__ ? window.__UTN_HERO__ : fetch(url)
         .then(function (res) {
           if (!res.ok) throw new Error("Failed to load " + url + " (" + res.status + ")");
           return res.text();
         })
-        .then(function (html) { el.innerHTML = html; })
+        .then(function (html) { el.innerHTML = html; });
+      return load
         .catch(function (err) {
           console.error(err);
           el.innerHTML = '<p class="section-head" style="padding:2rem 0">'
@@ -476,48 +500,14 @@
     var APP_SCRIPTS = [
       "js/data/levels-lessons.js",
       "js/data/testing-ti-content.js",
-      "js/data/grammar-content.js",
-      "js/data/grammar-verbs-content.js",
-      "js/data/grammar-present-simple-content.js",
-      "js/data/grammar-past-simple-content.js",
-      "js/data/grammar-future-will-content.js",
-      "js/data/grammar-present-continuous-content.js",
-      "js/data/grammar-past-continuous-content.js",
-      "js/data/grammar-future-continuous-content.js",
-      "js/data/grammar-present-perfect-content.js",
-      "js/data/grammar-past-perfect-content.js",
-      "js/data/grammar-future-perfect-content.js",
-      "js/data/grammar-present-perfect-continuous-content.js",
-      "js/data/grammar-past-perfect-continuous-content.js",
-      "js/data/grammar-future-perfect-continuous-content.js",
-      "js/data/grammar-infinitives-content.js",
-      "js/data/grammar-gerunds-content.js",
-      "js/data/grammar-participles-content.js",
-      "js/data/grammar-main-verbs-content.js",
-      "js/data/grammar-auxiliary-verbs-content.js",
-      "js/data/grammar-modals-content.js",
-      "js/data/grammar-be-going-to-content.js",
-      "js/data/grammar-adverbs-content.js",
-      "js/data/grammar-prepositions-content.js",
-      "js/data/grammar-interjections-content.js",
-      "js/data/grammar-passive-voice-content.js",
-      "js/data/grammar-reported-speech-content.js",
-      "js/data/grammar-yes-no-questions-content.js",
-      "js/data/grammar-tag-questions-content.js",
-      "js/data/grammar-indirect-questions-content.js",
-      "js/data/grammar-wh-questions-content.js",
-      "js/data/grammar-conditionals-content.js",
-      "js/data/grammar-gerund-infinitive-content.js",
-      "js/data/grammar-phrasal-verbs-content.js",
-      "js/data/grammar-sentence-structure-content.js",
-      "js/data/grammar-sentence-elements-content.js",
-      "js/data/grammar-word-order-content.js",
-      "js/data/grammar-common-mistakes-content.js",
       "js/data/skills-content.js",
       "js/data/level-activities.js",
       "js/data/verbs-content.js",
       "js/data/verb-art.js",
       "js/data/verb-puzzles-content.js",
+      "js/app/toast.js",
+      "js/app/voice-input.js",
+      "js/app/lazy.js",
       "js/app/state.js",
       "js/app/verb-stats.js",
       "js/app/navigation.js",
@@ -541,11 +531,7 @@
       "js/app/reminders.js",
       "js/app/bingo.js",
       "js/app/bingo-teacher.js",
-      "js/app/puzzles.js",
-      "js/app/memory.js",
       "js/app/state-reload.js",
-      "js/app/grammar-render.js",
-      "js/app/grammar-menu.js",
       "js/app/material-nav.js",
       "js/app/material-audio.js",
       "js/app/responsive-tables.js",
@@ -553,17 +539,77 @@
       "js/app/vivid.js"
     ];
 
+    // Se cargan solo cuando hacen falta (ver js/app/lazy.js). Cada lista interna es una etapa:
+    // la siguiente empieza cuando la anterior terminó bien.
+    window.__UTN_LAZY__ = {
+      grammar: [
+        ["js/data/grammar-content.js"],
+        [
+          "js/data/grammar-verbs-content.js",
+          "js/data/grammar-present-simple-content.js",
+          "js/data/grammar-past-simple-content.js",
+          "js/data/grammar-future-will-content.js",
+          "js/data/grammar-present-continuous-content.js",
+          "js/data/grammar-past-continuous-content.js",
+          "js/data/grammar-future-continuous-content.js",
+          "js/data/grammar-present-perfect-content.js",
+          "js/data/grammar-past-perfect-content.js",
+          "js/data/grammar-future-perfect-content.js",
+          "js/data/grammar-present-perfect-continuous-content.js",
+          "js/data/grammar-past-perfect-continuous-content.js",
+          "js/data/grammar-future-perfect-continuous-content.js",
+          "js/data/grammar-infinitives-content.js",
+          "js/data/grammar-gerunds-content.js",
+          "js/data/grammar-participles-content.js",
+          "js/data/grammar-main-verbs-content.js",
+          "js/data/grammar-auxiliary-verbs-content.js",
+          "js/data/grammar-modals-content.js",
+          "js/data/grammar-be-going-to-content.js",
+          "js/data/grammar-adverbs-content.js",
+          "js/data/grammar-prepositions-content.js",
+          "js/data/grammar-interjections-content.js",
+          "js/data/grammar-passive-voice-content.js",
+          "js/data/grammar-reported-speech-content.js",
+          "js/data/grammar-yes-no-questions-content.js",
+          "js/data/grammar-tag-questions-content.js",
+          "js/data/grammar-indirect-questions-content.js",
+          "js/data/grammar-wh-questions-content.js",
+          "js/data/grammar-conditionals-content.js",
+          "js/data/grammar-gerund-infinitive-content.js",
+          "js/data/grammar-phrasal-verbs-content.js",
+          "js/data/grammar-sentence-structure-content.js",
+          "js/data/grammar-sentence-elements-content.js",
+          "js/data/grammar-word-order-content.js",
+          "js/data/grammar-common-mistakes-content.js"
+        ],
+        ["js/app/grammar-render.js"],
+        ["js/app/grammar-menu.js"]
+      ],
+      games: [
+        ["js/app/puzzles.js", "js/app/memory.js"]
+      ]
+    };
+
     // async=false: se descargan en paralelo, pero se ejecutan en el orden de la lista.
     function loadScriptsInOrder(paths) {
       paths.forEach(function (path) {
         var script = document.createElement("script");
         script.src = path;
         script.async = false;
+        if (path === paths[paths.length - 1] && window.__UTN_APP_READY__) script.onload = window.__UTN_APP_READY__;
         document.body.appendChild(script);
       });
     }
 
-    Promise.all(loads).then(function () {
+    // La app arranca cuando ya corrieron Firebase y auth.js (defer) y la portada ya se dibujó en pantalla.
+    var domReady = new Promise(function (done) { document.addEventListener("DOMContentLoaded", done); });
+    function afterPaint() {
+      return new Promise(function (done) {
+        var fallback = setTimeout(done, 300); // en una pestaña oculta no hay requestAnimationFrame
+        requestAnimationFrame(function () { setTimeout(function () { clearTimeout(fallback); done(); }, 0); });
+      });
+    }
+    Promise.all(loads.concat(domReady)).then(afterPaint).then(function () {
       loadScriptsInOrder(APP_SCRIPTS);
     });
   })();
@@ -574,8 +620,9 @@
      enviar actividades sigue requiriendo una cuenta; eso lo controla auth.js
      (bloque "ACTIVITY GATE"). Se inyectan arriba solo despues de que cada
      partial haya terminado de cargar. -->
-<script src="js/install-app.js"></script>
-<script src="js/app/chat.js"></script>
+<script defer src="js/install-app.js"></script>
+<script defer src="js/app/voice-input.js"></script>
+<script defer src="js/app/chat.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("/sw.js").catch(function(){});});}</script>
 </body>
 </html>

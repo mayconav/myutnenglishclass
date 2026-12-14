@@ -157,8 +157,11 @@
   }
 
   /* ---- SPEAKING ---- */
+  /* "Repite despues de mi": escuchas la frase, la dices y la app te muestra lo que ENTENDIO, palabra por palabra
+     (verde = la entendio, ambar = no la entendio). No hay calificacion: el reconocedor "corrige" lo que oye y
+     falla con acentos, asi que no puede juzgar tu pronunciacion. Los +4 XP son por intentarlo (una vez por frase). */
   function renderSpeakingExercise(data, body) {
-    var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
+    var V = window.UTNVoice, canListen = !!(V && V.supported());
     data.phrases.forEach(function (phrase) {
       var card = document.createElement("div");
       card.className = "exercise-card speaking-phrase";
@@ -167,9 +170,10 @@
         '<p class="speaking-phrase-hint">' + phrase.es + "</p>" +
         '<div class="speaking-controls">' +
           '<button type="button" class="speak-btn listen">' + UTNIcons.svg("volume") + ' Listen</button>' +
-          '<button type="button" class="speak-btn record">' + UTNIcons.svg("mic") + ' Practice</button>' +
+          (canListen ? '<button type="button" class="speak-btn record" aria-pressed="false">' + UTNIcons.svg("mic") + ' Practice</button>' : "") +
         "</div>" +
-        '<p class="speaking-feedback"></p>';
+        '<div class="speaking-notice" hidden></div>' +
+        '<p class="speaking-feedback" aria-live="polite"></p>';
       body.appendChild(card);
 
       card.querySelector(".listen").addEventListener("click", function () {
@@ -182,52 +186,75 @@
       });
 
       var recordBtn = card.querySelector(".record");
+      if (!recordBtn) return; /* sin microfono en este equipo: queda Listen y todo lo demas funciona igual */
       var feedback = card.querySelector(".speaking-feedback");
+      var notice = card.querySelector(".speaking-notice");
+      var session = null, tried = false;
 
+      function paint(on) {
+        recordBtn.classList.toggle("recording", on);
+        recordBtn.setAttribute("aria-pressed", String(on));
+        recordBtn.innerHTML = UTNIcons.svg("mic") + (on ? " Listening… (tap to stop)" : " Practice");
+      }
+      function showResult(transcript) {
+        var parts = V.compare(phrase.en, transcript), hit = parts.filter(function (p) { return p.ok; }).length;
+        feedback.className = "speaking-feedback";
+        feedback.textContent = "";
+        var line = document.createElement("span");
+        line.className = "say-words";
+        parts.forEach(function (p, i) {
+          var w = document.createElement("span");
+          w.className = p.ok ? "say-ok" : "say-miss";
+          w.textContent = p.word;
+          if (i) line.appendChild(document.createTextNode(" "));
+          line.appendChild(w);
+        });
+        var sum = document.createElement("span");
+        sum.className = "say-sum";
+        sum.textContent = hit === parts.length
+          ? "I understood every word. Nice!"
+          : "I understood " + hit + " of " + parts.length + " words. Orange words: try them again, slowly.";
+        var heard = document.createElement("span");
+        heard.className = "say-heard";
+        heard.textContent = "What I heard: “" + transcript + "”";
+        feedback.append(line, sum, heard);
+        if (!tried) { tried = true; awardXP(4, "speaking", activeSkillsLevel); }
+      }
+      function start() {
+        notice.hidden = true;
+        feedback.className = "speaking-feedback";
+        feedback.textContent = "";
+        session = V.listen({
+          lang: "en-US",
+          onResult: showResult,
+          onError: function (code) { feedback.className = "speaking-feedback meh"; feedback.textContent = V.errorText(code); },
+          onEnd: function () { session = null; paint(false); }
+        });
+        paint(true);
+      }
       recordBtn.addEventListener("click", function () {
-        if (!SpeechRecognitionCtor) {
-          feedback.textContent = "✓ Marked as practiced (your browser does not support speech recognition).";
-          feedback.className = "speaking-feedback ok";
-          awardXP(4, "speaking", activeSkillsLevel);
-          return;
-        }
-        var recognition = new SpeechRecognitionCtor();
-        recognition.lang = "en-US";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-        recordBtn.classList.add("recording");
-        recordBtn.innerHTML = UTNIcons.svg("mic") + " Listening…";
-        recognition.start();
-
-        recognition.onresult = function (e) {
-          var transcript = e.results[0][0].transcript;
-          var targetWords = normalizeWord(phrase.en).split(/\s+/).filter(Boolean);
-          var saidWords = normalizeWord(transcript).split(/\s+/).filter(Boolean);
-          var matches = targetWords.filter(function (w) { return saidWords.indexOf(w) !== -1; }).length;
-          var score = targetWords.length ? Math.round((matches / targetWords.length) * 100) : 0;
-          if (score >= 70) {
-            feedback.textContent = "Excellent pronunciation! (" + score + "% match) — You said: “" + transcript + "”";
-            feedback.className = "speaking-feedback ok";
-            awardXP(4, "speaking", activeSkillsLevel);
-          } else {
-            feedback.textContent = "Keep practicing (" + score + "% match) — You said: “" + transcript + "”";
-            feedback.className = "speaking-feedback meh";
-          }
-        };
-        recognition.onerror = function () {
-          feedback.textContent = "We could not access the microphone. Check your permissions and try again.";
-          feedback.className = "speaking-feedback meh";
-        };
-        recognition.onend = function () {
-          recordBtn.classList.remove("recording");
-          recordBtn.innerHTML = UTNIcons.svg("mic") + " Practice";
-        };
+        if (session) { session.stop(); return; } /* segundo toque: termina y usa lo que alcanzo a oir */
+        if (V.consented()) return start();
+        /* Primera vez: aviso corto de privacidad antes de abrir el microfono */
+        notice.textContent = "";
+        var msg = document.createElement("p");
+        msg.textContent = V.privacy;
+        var go = document.createElement("button"), no = document.createElement("button");
+        go.type = no.type = "button";
+        go.className = "btn btn-primary btn-sm"; go.textContent = "Continue";
+        no.className = "btn btn-ghost-light btn-sm"; no.textContent = "Not now";
+        go.addEventListener("click", function () { V.consent(); start(); });
+        no.addEventListener("click", function () { notice.hidden = true; });
+        notice.append(msg, go, no);
+        notice.hidden = false;
       });
     });
 
     var note = document.createElement("p");
     note.className = "speaking-note";
-    note.textContent = "Tip: use headphones with a microphone in a quiet place for best results.";
+    note.textContent = canListen
+      ? "Tip: use headphones with a microphone in a quiet place. The app shows what it understood; it does not grade your pronunciation."
+      : "Tip: tap Listen and repeat each phrase out loud. Speaking practice with the microphone is not available on this device.";
     body.appendChild(note);
 
     if (data.phrases.length && state.skillProgress.speaking.indexOf(activeSkillsLevel) === -1) {
