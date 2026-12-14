@@ -92,3 +92,123 @@ test("recordatorios: los escribe Skye, sin culpa, y hoy usa verbos, racha o nuev
   all.forEach((t) => assert.doesNotMatch(t, /lost|broke|miss|sorry|drop/i, t));
   a.close();
 });
+
+/* ===== Skye 3D compartido: un solo personaje que salta entre pantallas ===== */
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function fake3D(calls, opts) {
+  opts = opts || {};
+  return (w) => {
+    w.WebGLRenderingContext = function () {};
+    w.THREE = {};
+    w.UTNSkyeVoice = { say: (t, l, cb) => { calls.push(["say", t]); if (cb && cb.start) cb.start(); return true; }, stop: () => {} };
+    w.UTNCopilot3D = { mount: (host) => {
+      calls.push(["mount", host.className]);
+      if (opts.fail) return null;
+      const c = (n) => (...a) => calls.push([n, ...a]);
+      return { setMood: c("mood"), react: c("react"), talk: c("talk"), glance() {}, setActive: c("active"), setCompact: c("compact"), reading() {}, scroll() {}, poke() {} };
+    } };
+  };
+}
+const answerAll = (w, d, right) => {
+  const quiz = w.LESSONS.A1[0].quiz;
+  quiz.forEach((q, qi) => {
+    const box = d.querySelectorAll("#quiz-body .quiz-q")[qi];
+    if (q.type === "fill") { box.querySelector(".fill-input").value = right ? q.answer[0] : "zzz"; box.querySelector(".fill-check").click(); }
+    else if (q.type === "match") q.pairs.forEach((_, i) => { box.querySelector('[data-side="left"][data-idx="' + i + '"]').click(); box.querySelector('[data-side="right"][data-idx="' + i + '"]').click(); });
+    else box.querySelector('[data-oi="' + (right ? q.correct : (q.correct + 1) % q.options.length) + '"]').click();
+  });
+};
+
+test("3D: un solo Skye se monta una vez y salta a la ultima burbuja de la leccion", async () => {
+  const calls = [];
+  const a = loadApp({ native: false, beforeScripts: fake3D(calls) });
+  const w = a.w, d = w.document;
+  w.renderLesson(0, 0);
+  const quiz = w.LESSONS.A1[0].quiz;
+  const first = d.querySelectorAll("#quiz-body .quiz-q")[0];
+  const q0 = quiz[0];
+  if (q0.type === "mcq" || q0.options) first.querySelector('[data-oi="' + q0.correct + '"]').click();
+  await sleep(30);
+  const slots = d.querySelectorAll("#quiz-body .sk-slot");
+  assert.strictEqual(slots.length, 1);
+  assert.ok(slots[0].classList.contains("sk-has3d"), "la primera burbuja tiene a Skye 3D");
+  assert.ok(slots[0].querySelector(".sk-stage3d"));
+  assert.ok(calls.some((c) => c[0] === "react" && c[1] === "happy"), "festeja el acierto");
+  answerAll(w, d, true);
+  await sleep(30);
+  assert.strictEqual(calls.filter((c) => c[0] === "mount" && c[1] === "sk-stage3d").length, 1, "un solo contexto WebGL");
+  const all = d.querySelectorAll("#quiz-body .sk-slot");
+  const withStage = [...all].filter((s) => s.classList.contains("sk-has3d"));
+  assert.ok(withStage.length <= 1, "solo una burbuja a la vez tiene al Skye 3D");
+  assert.ok(!all[0].classList.contains("sk-has3d") || all.length === 1, "las anteriores vuelven a la carita 2D");
+  assert.ok(all[0].querySelector(".sk-face"), "la carita 2D sigue ahi como respaldo");
+  assert.deepStrictEqual(a.errors.filter((e) => !/scrollIntoView/.test(e)), []);
+  a.close();
+});
+
+test("3D: un fallo hace que Skye se vea atento (reading) y el cierre lo lleva a la tarjeta y lo hace hablar", async () => {
+  const calls = [];
+  const a = loadApp({ native: false, beforeScripts: fake3D(calls) });
+  const w = a.w, d = w.document;
+  w.renderLesson(0, 0);
+  answerAll(w, d, false);
+  await sleep(30);
+  assert.ok(calls.some((c) => c[0] === "mood" && c[1] === "reading"), "atento si falla");
+  const fin = d.querySelector("#quiz-result .sk-finish .sk-again");
+  assert.ok(fin, "tarjeta de cierre");
+  assert.ok(fin.classList.contains("sk-has3d") && fin.querySelector(".sk-stage3d"), "Skye 3D esta en la tarjeta de cierre");
+  assert.strictEqual(d.querySelectorAll("#quiz-body .sk-has3d").length, 0, "ya no esta en las burbujas");
+  assert.ok(calls.some((c) => c[0] === "talk" && c[1] >= 700), "mueve la boca al decir el resumen");
+  w.renderLesson(0, 0);
+  assert.strictEqual(d.querySelector("#quiz-result .sk-finish"), null);
+  a.close();
+});
+
+test("3D: la portada y la tarjeta de recordatorios usan a Skye 3D, y al volver a la portada recupera su lugar", async () => {
+  const calls = [];
+  const a = loadApp({ beforeScripts: fake3D(calls) });
+  const w = a.w, d = w.document;
+  a.loginStudent("u1", "Erick", "901V");
+  w.renderHomeDash();
+  await sleep(30);
+  const host = d.getElementById("hd-skye");
+  assert.ok(host.querySelector(".sk-again").classList.contains("sk-has3d"), "saludo con Skye 3D");
+  assert.deepStrictEqual(calls.filter((c) => c[0] === "say"), [], "no habla solo");
+  host.querySelector(".sk-again").click();
+  assert.strictEqual(calls.filter((c) => c[0] === "say").length, 1, "habla al tocarlo");
+  assert.ok(calls.some((c) => c[0] === "talk"));
+
+  w.goto("progreso");
+  await sleep(30);
+  const rm = d.getElementById("rm-skye");
+  assert.ok(rm && !rm.hidden, "Skye aparece en la tarjeta de recordatorios");
+  assert.match(rm.textContent, /nudge you/);
+  assert.ok(rm.querySelector(".sk-again").classList.contains("sk-has3d"), "ahora Skye 3D esta alli");
+  assert.ok(!host.querySelector(".sk-again").classList.contains("sk-has3d"), "y deja la portada");
+  w.renderHomeDash();
+  await sleep(10);
+  assert.ok(host.querySelector(".sk-again").classList.contains("sk-has3d"), "al volver, recupera la portada");
+  assert.strictEqual(calls.filter((c) => c[0] === "mount" && c[1] === "sk-stage3d").length, 1, "siempre el mismo Skye 3D");
+  a.close();
+});
+
+test("3D: sin WebGL o si el 3D falla, todo sigue con la carita 2D y sin errores", async () => {
+  const none = loadApp({ native: false });
+  none.w.renderHomeDash();
+  await sleep(20);
+  assert.ok(none.w.document.querySelector("#hd-skye .sk-face"));
+  assert.strictEqual(none.w.document.querySelector(".sk-stage3d"), null);
+  none.close();
+
+  const calls = [];
+  const bad = loadApp({ native: false, beforeScripts: fake3D(calls, { fail: true }) });
+  bad.w.renderHomeDash();
+  await sleep(30);
+  bad.w.renderHomeDash();
+  await sleep(10);
+  assert.ok(bad.w.document.querySelector("#hd-skye .sk-face"), "sigue la carita 2D");
+  assert.ok(!bad.w.document.querySelector("#hd-skye .sk-again").classList.contains("sk-has3d"));
+  assert.strictEqual(calls.filter((c) => c[0] === "mount" && c[1] === "sk-stage3d").length, 1, "no reintenta una y otra vez");
+  assert.deepStrictEqual(bad.errors, []);
+  bad.close();
+});

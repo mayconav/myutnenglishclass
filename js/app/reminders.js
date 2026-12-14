@@ -98,15 +98,19 @@ function reminderMessage(i, dow, ctx) {
   return { route: "inicio", body: REMINDER_BODIES[(dow + i) % REMINDER_BODIES.length] };
 }
 
-function reminderBuild(cfg) {
-  var now = new Date();
-  var t = reminderParseTime(cfg.time);
-  var studiedToday = state.lastActiveDay === localDayKey();
-  var ctx = {
+function reminderContext() {
+  return {
     due: (typeof verbStatsDue === "function") ? verbStatsDue().length : 0,
     streak: (typeof currentStreak === "function") ? currentStreak() : 0,
     hadStreak: !!state.lastActiveDay
   };
+}
+
+function reminderBuild(cfg) {
+  var now = new Date();
+  var t = reminderParseTime(cfg.time);
+  var studiedToday = state.lastActiveDay === localDayKey();
+  var ctx = reminderContext();
   var out = [];
   for (var i = 0; i < REMINDER_DAYS_AHEAD; i++) {
     var d = new Date(now);
@@ -187,6 +191,25 @@ function reminderSetStatus(text, bad) {
   el.classList.toggle("is-bad", !!bad);
 }
 
+/* Skye 3D en la tarjeta: la notificacion del sistema no puede ser 3D, asi que aqui se ve y se oye (al tocarla)
+   lo que Skye te va a decir. */
+function renderReminderSkye(cfg) {
+  var host = document.getElementById("rm-skye");
+  if (!host) {
+    var ctrls = document.getElementById("rm-controls");
+    if (!ctrls || !ctrls.parentNode) return;
+    host = document.createElement("div");
+    host.id = "rm-skye"; host.className = "sk-home rm-skye"; host.setAttribute("role", "status");
+    ctrls.parentNode.insertBefore(host, ctrls);
+  }
+  if (!window.SkyeCoach) { host.hidden = true; return; }
+  host.hidden = false;
+  var body = reminderMessage(0, new Date().getDay(), reminderContext()).body;
+  SkyeCoach.present(host, cfg.on
+    ? { mood: "wink", text: "At " + reminderFmt12(cfg.time) + " I'll nudge you: " + body }
+    : { mood: "happy", text: "Turn on reminders and I'll nudge you at the time you pick. Something like: " + body });
+}
+
 function renderReminderCard() {
   var card = document.getElementById("reminder-card");
   if (!card) return;
@@ -233,19 +256,19 @@ function renderReminderCard() {
             reminderSetStatus("Notifications are blocked for this app. Turn them on in your phone's Settings > Apps > MyUTN English > Notifications.", true);
             return;
           }
-          c.on = true; reminderSave(c);
+          c.on = true; reminderSave(c); renderReminderSkye(c);
           time.disabled = false; test.disabled = false;
           reminderApply(true).then(function () { reminderSetStatus("Done! Skye will remind you at " + reminderFmt12(c.time) + " on days you have not practiced yet."); });
         }).catch(function () { toggle.checked = false; reminderSetStatus("Could not turn on reminders. Try again.", true); });
       } else {
-        c.on = false; reminderSave(c);
+        c.on = false; reminderSave(c); renderReminderSkye(c);
         time.disabled = true; test.disabled = true;
         reminderCancelAll(ln).then(function () { reminderSetStatus("Reminders are off."); });
       }
     });
     time.addEventListener("change", function () {
       if (!/^\d{1,2}:\d{2}$/.test(time.value)) { time.value = reminderCfg().time; return; }
-      var c = reminderCfg(); c.time = time.value; reminderSave(c);
+      var c = reminderCfg(); c.time = time.value; reminderSave(c); renderReminderSkye(c);
       if (c.on) reminderApply(true).then(function () { reminderSetStatus("Reminder moved to " + reminderFmt12(c.time) + "."); });
     });
     test.addEventListener("click", function () {
@@ -261,6 +284,7 @@ function renderReminderCard() {
     });
   }
   reminderSetStatus(cfg.on ? "Reminder at " + reminderFmt12(cfg.time) + " on days you have not practiced yet." : "Reminders are off.");
+  renderReminderSkye(cfg);
 }
 
 /* ============ ARRANQUE ============ */

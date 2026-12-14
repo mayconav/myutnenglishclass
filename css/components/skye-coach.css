@@ -1,6 +1,7 @@
 /* Skye en los quizzes (js/app/skye-coach.js) */
 .sk-line{ display:flex; align-items:flex-start; gap:10px; margin-top:10px; text-align:left; }
 .sk-face{ flex:none; width:40px; height:40px; }
+.sk-slot{ flex:none; position:relative; display:block; width:40px; height:40px; }
 .sk-bubble{ margin:0; padding:10px 14px; border-radius:4px 16px 16px 16px; background:var(--surface); border:1px solid var(--border); color:var(--text-primary); }
 .sk-line .sk-bubble{ flex:1; min-width:0; }
 .sk-line.ok .sk-bubble{ border-left:3px solid var(--green); }
@@ -28,3 +29,16 @@
 @media (prefers-reduced-motion: no-preference){
   .sk-home{ animation:skIn .25s ease-out; }
 }
+
+/* Skye 3D compartido: un solo personaje que salta al lugar donde se le necesita */
+.sk-stage3d{ display:none; position:absolute; inset:0; overflow:hidden; border-radius:20px; background:radial-gradient(ellipse at 50% 65%, rgba(12,78,184,.30), rgba(12,78,184,0) 74%); }
+.sk-has3d > .sk-stage3d{ display:block; }
+.sk-has3d > .sk-face{ display:none; }
+.sk-stage3d canvas{ display:block; width:100%; height:100%; cursor:pointer; touch-action:manipulation; }
+.sk-stage3d .chat-stage-hint{ display:none; }
+.sk-again{ position:relative; }
+.sk-slot.sk-has3d{ width:84px; height:84px; }
+.sk-home .sk-again.sk-has3d{ width:104px; height:104px; }
+.sk-finish .sk-again.sk-has3d{ width:116px; height:116px; }
+.sk-home[hidden]{ display:none; }
+.rm-skye{ margin:0 0 12px; }

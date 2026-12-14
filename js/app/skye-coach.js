@@ -3,7 +3,11 @@
    - line(): pone su carita junto a la retroalimentacion de una pregunta.
    - finish(): tarjeta de cierre con su comentario. Es el UNICO momento en que habla (con el mismo
      boton de silencio del chat); en las preguntas solo gesticula, para no cansar en el salon.
-   - home(): saludo de la portada segun racha y meta del dia. NUNCA habla solo: se escucha al tocar su cara. */
+   - home(): saludo de la portada segun racha y meta del dia. NUNCA habla solo: se escucha al tocar su cara.
+   - Skye 3D: en las tres superficies aparece el copiloto 3D de la app (copilot3d.js) en lugar de la carita plana.
+     Hay UN solo Skye 3D compartido (un solo contexto WebGL) que salta al lugar donde se le necesita: la ultima
+     burbuja de la leccion, la tarjeta de cierre o el saludo de la portada. Sin WebGL, con "reducir movimiento"
+     o si algo falla, se queda la carita 2D de siempre. */
 (function () {
   var streak = 0, talking = false;
 
@@ -16,6 +20,71 @@
     return f;
   }
 
+  /* ============ SKYE 3D COMPARTIDO ============ */
+  var S3 = null;
+  function can3D() {
+    var C = window.Capacitor, app = !!(C && C.isNativePlatform && C.isNativePlatform());
+    var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return !!window.WebGLRenderingContext && (!calm || app);
+  }
+  function loadScript(src) { return new Promise(function (ok, bad) { var n = document.createElement("script"); n.src = src; n.onload = ok; n.onerror = bad; document.head.appendChild(n); }); }
+  function load3D() {
+    if (window.UTNCopilot3D) return Promise.resolve();
+    return (window.THREE ? Promise.resolve() : loadScript("js/vendor/three-lite.min.js")).then(function () { return loadScript("js/app/copilot3d.js"); });
+  }
+  function emote(mood) {
+    var s = S3;
+    if (!s || !s.ctl || !s.host) return;
+    try {
+      if (mood === "reading") {
+        s.ctl.setMood("reading"); clearTimeout(s.t);
+        s.t = setTimeout(function () { try { s.ctl.setMood("idle"); } catch (e) {} }, 2600);
+      } else if (mood === "idle") s.ctl.setMood("idle");
+      else s.ctl.react(mood);
+    } catch (e) {}
+  }
+  /* Mueve la boca mientras habla. Si el 3D todavia esta cargando, lo que falte se aplica en cuanto este listo. */
+  function talk3D(text) {
+    var s = S3; if (!s || !s.host) return;
+    var ms = Math.min(9000, 700 + String(text).length * 62);
+    s.talkUntil = Date.now() + ms;
+    try { if (s.ctl) s.ctl.talk(ms); } catch (e) {}
+  }
+  function ready(s, host) {
+    host.classList.add("sk-has3d");
+    try { s.ctl.setActive(true); } catch (e) {}
+    if (s.mood) emote(s.mood);
+    var left = (s.talkUntil || 0) - Date.now();
+    if (left > 400) { try { s.ctl.talk(left); } catch (e) {} }
+  }
+  function release(host) {
+    var s = S3;
+    if (!s || !host) return;
+    host.classList.remove("sk-has3d");
+    if (s.host !== host) return;
+    s.host = null; clearTimeout(s.t);
+    if (s.el.parentNode === host) host.removeChild(s.el);
+    try { if (s.ctl) s.ctl.setActive(false); } catch (e) {}
+  }
+  /* Lleva a Skye 3D a "host" (que debe tener posicion y tamano propios). "mood" es el gesto con el que llega. */
+  function stage(host, mood) {
+    if (!host || !can3D()) return;
+    var s = S3 || (S3 = { el: el("div", "sk-stage3d"), ctl: null, host: null, p: null, failed: false, mood: null, t: 0 });
+    if (s.failed) return;
+    s.el.setAttribute("aria-hidden", "true");
+    if (s.host && s.host !== host) release(s.host);
+    s.host = host; s.mood = mood || null;
+    if (s.el.parentNode !== host) host.appendChild(s.el);
+    if (s.ctl) { ready(s, host); return; }
+    if (!s.p) {
+      s.p = load3D().then(function () {
+        s.ctl = window.UTNCopilot3D.mount(s.el, function () { s.failed = true; s.ctl = null; if (s.host) s.host.classList.remove("sk-has3d"); });
+        if (!s.ctl) { s.failed = true; return; }
+        try { s.ctl.setCompact(true); } catch (e) {}
+      }).catch(function () { s.failed = true; }).then(function () { if (s.ctl && s.host) ready(s, s.host); });
+    }
+  }
+
   /* Envuelve el parrafo de retroalimentacion en una burbuja con la cara de Skye. Devuelve la racha. */
   function line(p, ok) {
     streak = ok ? streak + 1 : 0;
@@ -25,7 +94,10 @@
     var bubble = el("div", "sk-bubble");
     bubble.appendChild(p);
     if (streak >= 3) bubble.appendChild(el("span", "sk-streak", streak + " in a row!"));
-    row.append(face(ok ? "happy" : "reading"), bubble);
+    var slot = el("span", "sk-slot");
+    slot.appendChild(face(ok ? "happy" : "reading"));
+    row.append(slot, bubble);
+    stage(slot, !ok ? "reading" : (streak === 3 || streak % 5 === 0) ? "spin" : "happy");
     return streak;
   }
 
@@ -49,7 +121,7 @@
     if (!v || (typeof player !== "undefined" && player.playing)) return;
     hush();
     talking = v.say(text, "en", {
-      start: function () { avatar.classList.add("is-talking"); },
+      start: function () { avatar.classList.add("is-talking"); talk3D(text); },
       end: function () { talking = false; avatar.classList.remove("is-talking"); avatar.setAttribute("data-mood", mood === "spin" ? "happy" : mood); }
     });
   }
@@ -57,7 +129,7 @@
   function clear(host) {
     if (!host) return;
     var old = host.querySelector(":scope > .sk-finish");
-    if (old) { old.remove(); hush(); }
+    if (old) { release(old.querySelector(".sk-again")); old.remove(); hush(); }
   }
 
   /* Tarjeta de cierre dentro de "host", antes de "before" (o al principio). */
@@ -72,9 +144,10 @@
     var avatar = face(v.mood);
     btn.appendChild(avatar);
     var bubble = el("p", "sk-bubble", v.text);
-    btn.addEventListener("click", function () { speak(v.text, avatar, v.mood); });
+    btn.addEventListener("click", function () { stage(btn); speak(v.text, avatar, v.mood); });
     card.append(btn, bubble);
     host.insertBefore(card, before || host.firstChild);
+    stage(btn, v.mood);
     speak(v.text, avatar, v.mood);
   }
 
@@ -99,12 +172,13 @@
     return { mood: "wink", text: "Ready when you are. Do " + i.goal + " activities today to reach your goal." };
   }
 
-  /* Pinta (o actualiza) el saludo dentro de "host". Se llama cada vez que la portada se redibuja, asi que
-     solo se reconstruye cuando el mensaje cambia: asi la cara no reinicia su animacion ni se corta su voz. */
-  function home(host, info) {
+  /* Pinta (o actualiza) una burbuja de Skye dentro de "host": m = { mood, text }. Se llama cada vez que la pantalla
+     se redibuja, asi que solo se reconstruye cuando el mensaje cambia: asi la cara no reinicia su animacion ni se
+     corta su voz. Si Skye 3D andaba en otra pantalla, vuelve aqui. Nunca habla sola: se escucha al tocar su cara. */
+  function present(host, m) {
     if (!host) return;
-    var m = homeMessage(info);
-    if (host.getAttribute("data-msg") === m.text) return;
+    var same = host.querySelector(":scope > .sk-again");
+    if (same && host.getAttribute("data-msg") === m.text) { stage(same); return; }
     hush();
     host.setAttribute("data-msg", m.text);
     host.textContent = "";
@@ -112,9 +186,11 @@
     btn.setAttribute("aria-label", "Hear Skye say it");
     var avatar = face(m.mood);
     btn.appendChild(avatar);
-    btn.addEventListener("click", function () { speak(m.text, avatar, m.mood); });
+    btn.addEventListener("click", function () { stage(btn); speak(m.text, avatar, m.mood); });
     host.append(btn, el("p", "sk-bubble", m.text));
+    stage(btn, m.mood);
   }
+  function home(host, info) { if (host) present(host, homeMessage(info)); }
 
-  window.SkyeCoach = { line: line, finish: finish, home: home, homeMessage: homeMessage, clear: clear, hush: hush, reset: function () { streak = 0; hush(); } };
+  window.SkyeCoach = { line: line, finish: finish, home: home, present: present, stage: stage, homeMessage: homeMessage, clear: clear, hush: hush, reset: function () { streak = 0; hush(); } };
 })();
