@@ -606,21 +606,8 @@
       span.addEventListener("click", function () { openGrammarTopic(slug); });
       span.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openGrammarTopic(slug); } });
     } else {
-      span.addEventListener("click", function () { showGenericToast("This topic is coming soon."); });
+      span.addEventListener("click", function () { showGenericToast("Not ready yet. This topic is on its way."); });
     }
   });
 
-  /* ---- Generic small toast (reuses the XP toast element) ---- */
-  var genericToastTimer = null;
-  function showGenericToast(message) {
-    var toast = document.getElementById("xp-toast");
-    toast.textContent = message;
-    toast.hidden = false;
-    requestAnimationFrame(function () { toast.classList.add("show"); });
-    if (genericToastTimer) clearTimeout(genericToastTimer);
-    genericToastTimer = setTimeout(function () {
-      toast.classList.remove("show");
-      setTimeout(function () { toast.hidden = true; }, 250);
-    }, 1700);
-  }
 

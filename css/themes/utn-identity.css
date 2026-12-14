@@ -438,6 +438,10 @@ main:has(#view-inicio:not([hidden])){ padding-top: 0; }   /* la portada arranca 
 .bingo-cell-emoji.tint-5{ background:#DDF1F4; }
 .bingo-cell.marked .bingo-cell-emoji{ background: rgba(255,255,255,.92); box-shadow:none; }
 :root[data-theme="dark"] .bingo-cell:not(.marked) .bingo-cell-emoji{ box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+/* Imagen 3D del verbo: sin disco pastel detras (el color ya lo trae la imagen) y un poco mas grande */
+.bingo-cell-emoji:has(.verb-img){ width: clamp(32px, 9.4vw, 48px); height: clamp(32px, 9.4vw, 48px); border-radius:0; }
+.bingo-cell:not(.marked) .bingo-cell-emoji:has(.verb-img){ background:none; box-shadow:none; }
+.bingo-cell.marked .bingo-cell-emoji:has(.verb-img){ border-radius:50%; padding:2px; box-sizing:border-box; }
 
 /* Student home: feature cards go below the Today strip, not over it */
 body.is-student .features{ margin-top: 0; }

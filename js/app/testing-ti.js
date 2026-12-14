@@ -53,10 +53,10 @@
     document.querySelectorAll('[data-nav="testingti"]').forEach(function (a) {
       a.classList.toggle("ti-locked", !on);
       a.setAttribute("aria-disabled", on ? "false" : "true");
-      a.title = on ? "" : "Complete level A1 to unlock Testing TI";
+      a.title = on ? "" : "Pass level A1 to unlock Testing TI";
     });
   }
-  function tiLockedHint() { tiToast("🔒 Complete level A1 to unlock Testing TI."); }
+  function tiLockedHint() { tiToast("Pass level A1 to unlock Testing TI."); }
 
   function renderTestingTI() {
     tiStopVoice();

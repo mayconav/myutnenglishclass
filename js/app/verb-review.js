@@ -29,7 +29,7 @@
   }
   function isStudent() { return typeof bingoStudent !== "undefined" && !!bingoStudent.uid; }
   function norm(s) { return String(s || "").toLowerCase().replace(/[\u2019`]/g, "'").replace(/\s+/g, " ").trim(); }
-  function emojiOf(base) { return (typeof VERB_EMOJI !== "undefined" && VERB_EMOJI[base]) || "✨"; }
+  function emojiOf(base) { return (typeof verbArtSvg === "function" && verbArtSvg(base)) || (typeof VERB_EMOJI !== "undefined" && VERB_EMOJI[base]) || "✨"; }
 
   /* "was / were" acepta cualquiera de las dos (o las dos juntas) */
   function variantsOf(answer) {

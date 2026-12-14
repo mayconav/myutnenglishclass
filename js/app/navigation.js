@@ -118,11 +118,11 @@
     if (target === "testingti") renderTestingTI();
     if (target === "habilidades") openSkillsHub();
     if (target === "bingo") initBingoView();
-    if (target === "crucigrama" && typeof initCrosswordView === "function") initCrosswordView();
-    if (target === "sopa" && typeof initWordSearchView === "function") initWordSearchView();
-    if (target === "memorama" && typeof initMemoryView === "function") initMemoryView();
+    if (target === "crucigrama") utnNeed("games", function () { if (typeof initCrosswordView === "function") initCrosswordView(); });
+    if (target === "sopa") utnNeed("games", function () { if (typeof initWordSearchView === "function") initWordSearchView(); });
+    if (target === "memorama") utnNeed("games", function () { if (typeof initMemoryView === "function") initMemoryView(); });
     if (target === "repaso" && typeof initVerbReviewView === "function") initVerbReviewView();
-    if (target === "gramatica") closeGrammarPanel();
+    if (target === "gramatica") utnNeed("grammar", function () { closeGrammarPanel(); });
     if (opts.fromHistory) {
       var y = opts.y || 0;
       requestAnimationFrame(function () { window.scrollTo({ top: y, behavior: "auto" }); });

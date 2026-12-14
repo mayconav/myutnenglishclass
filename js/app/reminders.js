@@ -76,11 +76,11 @@ function reminderIdForDay(dayKey) {
 
 /* ============ MENSAJES ============ */
 var REMINDER_BODIES = [
-  "A few minutes of English today keep your progress going.",
-  "Open MyUTN English and finish today's goal.",
-  "Short practice, big difference. Ready for a quick round?",
-  "Your streak and your English both grow with a little practice.",
-  "Pick one lesson, one quiz or one verb round. That's enough for today."
+  "Ten minutes now beat two hours before the exam.",
+  "Today's goal is three activities. You've done harder things.",
+  "One lesson, one quiz or one verb round. Pick one.",
+  "Your streak won't practice by itself.",
+  "Quick round? Your future self in the interview says thanks."
 ];
 
 function reminderBuild(cfg) {
@@ -98,11 +98,11 @@ function reminderBuild(cfg) {
     if (i === 0 && studiedToday) continue;                  // hoy ya practico
     var body, route = "inicio";
     if (i === 0 && due > 0) { body = "Your verb review is ready: " + due + (due === 1 ? " verb" : " verbs") + ". It takes about 3 minutes."; route = "repaso"; }
-    else if (i === 0 && streak >= 2) body = "Keep your " + streak + "-day streak alive. A few minutes is enough.";
+    else if (i === 0 && streak >= 2) body = "Day " + (streak + 1) + " is waiting. Don't drop the streak now: a few minutes is enough.";
     else body = REMINDER_BODIES[(d.getDay() + i) % REMINDER_BODIES.length];
     out.push({
       id: reminderIdForDay(localDayKey(d)),
-      title: "Time to practice English",
+      title: "Your English is waiting",
       body: body,
       schedule: { at: d, allowWhileIdle: true },
       channelId: REMINDER_CHANNEL,

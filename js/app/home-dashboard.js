@@ -41,11 +41,11 @@
       if (typeof queueReward === "function") {
         queueReward({
           kind: "goal", icon: "target", confetti: true,
-          title: "Daily goal complete! +" + DAILY_BONUS_XP + " XP",
-          text: "Come back tomorrow to keep your streak."
+          title: "Daily goal done! +" + DAILY_BONUS_XP + " XP",
+          text: "Come back tomorrow and the streak keeps going."
         });
       } else if (typeof showGenericToast === "function") {
-        showGenericToast("Daily goal complete! +" + DAILY_BONUS_XP + " XP");
+        showGenericToast("Daily goal done! +" + DAILY_BONUS_XP + " XP");
       }
     }
     renderHomeDash();
@@ -73,22 +73,23 @@
 
     var first = ((state.profile && state.profile.name) || "").trim().split(/\s+/)[0];
     var name = first && first !== "UTN" ? first : "";
-    document.getElementById("hd-greeting").textContent =
-      (isNew ? "Welcome" : "Welcome back") + (name ? ", " + name : "");
+    var hour = new Date().getHours();
+    var hello = isNew ? "Welcome aboard" : (hour < 12 ? "Good morning" : (hour < 19 ? "Good afternoon" : "Good evening"));
+    document.getElementById("hd-greeting").textContent = hello + (name ? ", " + name : "");
 
     var title = document.getElementById("hd-title");
     var sub = document.getElementById("hd-sub");
     var btn = document.getElementById("hd-continue");
     if (programDone) {
-      title.textContent = "You completed the whole program!";
-      sub.textContent = "Review any level or keep practicing your skills.";
+      title.textContent = "You finished the whole program. That's real.";
+      sub.textContent = "Go back to any level or keep your skills sharp.";
       btn.textContent = "Review levels";
       btn.onclick = function () { goto("niveles"); };
     } else {
       var lesson = lessons[idx === -1 ? lessons.length - 1 : idx];
       title.textContent = lesson.title;
       sub.textContent = lvl.code + " · " + lvl.name + " — Lesson " + Math.min(doneInLevel + 1, lessons.length) + " of " + lessons.length;
-      btn.textContent = isNew ? "Start your first lesson" : "Continue lesson";
+      btn.textContent = isNew ? "Start your first lesson" : "Pick up where you left off";
       btn.onclick = function () {
         activeLevelIndex = state.currentLevelIndex;
         activeLessonIndex = idx === -1 ? 0 : idx;
@@ -115,7 +116,7 @@
 
     var streak = currentStreak();
     document.getElementById("hd-streak").textContent = streak;
-    document.getElementById("hd-streak-label").textContent = "day streak";
+    document.getElementById("hd-streak-label").textContent = streak > 0 ? "day streak" : "start one today";
     document.getElementById("hd-xp").textContent = state.skillsXP;
     document.getElementById("hd-stamps").textContent = state.stamps.length + "/" + LEVELS.length;
     root.querySelector(".hd-stat-streak").classList.toggle("is-on", streak > 0);
@@ -134,11 +135,11 @@
     var goalText = document.getElementById("hd-goal-text");
     var goalHint = document.getElementById("hd-goal-hint");
     if (d.bonus) {
-      goalText.textContent = "Daily goal complete!";
-      goalHint.textContent = "+" + DAILY_BONUS_XP + " XP earned. Come back tomorrow to keep your streak.";
+      goalText.textContent = "Daily goal done!";
+      goalHint.textContent = "+" + DAILY_BONUS_XP + " XP in your pocket. See you tomorrow: your streak is waiting.";
     } else {
       goalText.textContent = count + " of " + DAILY_GOAL + " activities today";
-      goalHint.textContent = "Lessons, skill practice and grammar quizzes all count. Finish " + DAILY_GOAL + " for +" + DAILY_BONUS_XP + " XP.";
+      goalHint.textContent = "A lesson, a skill practice or a grammar quiz each count. Do " + DAILY_GOAL + " and get +" + DAILY_BONUS_XP + " XP.";
     }
     root.classList.toggle("goal-done", !!d.bonus);
     if (typeof renderRewardsUI === "function") renderRewardsUI();

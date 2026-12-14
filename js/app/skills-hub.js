@@ -38,9 +38,12 @@
 
   /* ---- XP toast ---- */
   var xpToastTimer = null;
+  var xpToastCount = 0;
   function showXpToast(amount) {
     var toast = document.getElementById("xp-toast");
-    toast.textContent = "+" + amount + " XP · Well done!";
+    var cheers = ["Nice one", "That's how it's done", "Keep it up", "Well earned"];
+    xpToastCount = (typeof xpToastCount === "number" ? xpToastCount : 0) + 1;
+    toast.textContent = "+" + amount + " XP · " + cheers[xpToastCount % cheers.length];
     toast.hidden = false;
     requestAnimationFrame(function () { toast.classList.add("show"); });
     if (xpToastTimer) clearTimeout(xpToastTimer);

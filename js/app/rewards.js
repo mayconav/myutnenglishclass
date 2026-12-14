@@ -161,7 +161,7 @@
         queueReward({
           kind: "rank", icon: "crown", confetti: true,
           title: "New rank: " + after.name,
-          text: "You reached " + state.skillsXP + " XP. Keep flying!"
+          text: "You're at " + state.skillsXP + " XP now. Keep climbing."
         });
       }
     }
@@ -231,7 +231,7 @@
     }
     /* Sello en el pasaporte: leccion nueva o puerta despejada (js/app/stamp-moment.js) */
     if (typeof stampMoment === "function") {
-      if (gotStamp) stampMoment({ kind: "gate", icon: "flag", top: "Gate " + levelCode, bottom: "Cleared", sub: "Stamped in your passport" });
+      if (gotStamp) stampMoment({ kind: "gate", icon: "flag", top: "Gate " + levelCode, bottom: "Cleared", sub: (typeof levelStamp === "function" && levelStamp(levelCode)) || "Stamped in your passport" });
       else if (isNewLesson) stampMoment({ kind: "lesson", icon: "check-circle", top: "Lesson", bottom: "Done", sub: "Stamped in your passport" });
     }
     /* Si esta leccion era una tarea, aqui se detecta la entrega (y cae su sello) */

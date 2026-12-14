@@ -1,72 +1,103 @@
 "use strict";
-/* Certificado de finalizacion y modal de felicitacion (app.js original: L798-L902) */
+/* Pasaporte completado (certificado) y modal de felicitacion (app.js original: L798-L902) */
   /* ============ CERTIFICATE ============ */
   function drawCertificate() {
     var canvas = document.getElementById("certificate-canvas");
     var ctx = canvas.getContext("2d");
     var w = canvas.width, h = canvas.height;
+    var BLUE = "#0C4EB8", RED = "#E2141B", GREEN = "#0C9C61", INK = "#16181A", GREY = "#565B5E", GOLD = "#FFC23C", GOLD_DEEP = "#B98300";
+    var SANS = "'Public Sans', 'Segoe UI', sans-serif", SERIF = "'Fraunces', Georgia, serif";
 
     ctx.fillStyle = "#FAFBFA";
     ctx.fillRect(0, 0, w, h);
 
-    /* top tricolor stripe */
+    /* tricolor stripes, top and bottom */
     var stripeH = 16;
-    ctx.fillStyle = "#0C4EB8"; ctx.fillRect(0, 0, w / 3, stripeH);
-    ctx.fillStyle = "#E2141B"; ctx.fillRect(w / 3, 0, w / 3, stripeH);
-    ctx.fillStyle = "#0C9C61"; ctx.fillRect((w / 3) * 2, 0, w / 3, stripeH);
-    ctx.fillStyle = "#0C4EB8"; ctx.fillRect(0, h - stripeH, w / 3, stripeH);
-    ctx.fillStyle = "#E2141B"; ctx.fillRect(w / 3, h - stripeH, w / 3, stripeH);
-    ctx.fillStyle = "#0C9C61"; ctx.fillRect((w / 3) * 2, h - stripeH, w / 3, stripeH);
+    [BLUE, RED, GREEN].forEach(function (c, i) {
+      ctx.fillStyle = c;
+      ctx.fillRect((w / 3) * i, 0, w / 3, stripeH);
+      ctx.fillRect((w / 3) * i, h - stripeH, w / 3, stripeH);
+    });
 
     /* border */
     ctx.strokeStyle = "#121212";
     ctx.lineWidth = 3;
     ctx.strokeRect(24, 40, w - 48, h - 80);
 
-    /* circular seal */
-    var cx = w - 140, cy = h - 160, r = 70;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = "#0C4EB8"; ctx.fill();
-    ctx.beginPath(); ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2); ctx.fillStyle = "#FAFBFA"; ctx.fill();
-    ctx.beginPath(); ctx.arc(cx, cy, r * 0.78, 0, Math.PI * 2); ctx.lineWidth = 6; ctx.strokeStyle = "#E2141B"; ctx.stroke();
-    ctx.beginPath(); ctx.arc(cx, cy, r * 0.55, 0, Math.PI * 2); ctx.fillStyle = "#0C9C61"; ctx.fill();
-    ctx.beginPath(); ctx.arc(cx, cy, r * 0.4, 0, Math.PI * 2); ctx.fillStyle = "#FAFBFA"; ctx.fill();
-    ctx.fillStyle = "#0C4EB8";
-    ctx.font = "bold 22px 'Public Sans', 'Segoe UI', sans-serif";
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("UT", cx, cy + 2);
-
-    /* texts */
-    ctx.fillStyle = "#565B5E";
-    ctx.font = "13px 'Public Sans', 'Segoe UI', sans-serif";
     ctx.textAlign = "center";
-    ctx.fillText("UNIVERSIDAD TECNOLÓGICA DE NEZAHUALCÓYOTL · ACADEMIC EXCELLENCE", w / 2, 90);
+    ctx.textBaseline = "alphabetic";
+    ctx.fillStyle = GREY;
+    ctx.font = "13px " + SANS;
+    ctx.fillText("UNIVERSIDAD TECNOLÓGICA DE NEZAHUALCÓYOTL · SOCIAL SERVICE PROGRAM", w / 2, 88);
 
-    ctx.fillStyle = "#0C4EB8";
-    ctx.font = "600 42px 'Fraunces', Georgia, serif";
-    ctx.fillText("Certificate of Completion", w / 2, 150);
+    ctx.fillStyle = BLUE;
+    ctx.font = "600 42px " + SERIF;
+    ctx.fillText("Passport of Completion", w / 2, 144);
 
-    ctx.fillStyle = "#16181A";
-    ctx.font = "17px 'Fraunces', Georgia, serif";
-    ctx.fillText("This certifies that", w / 2, 230);
+    ctx.fillStyle = INK;
+    ctx.font = "17px " + SERIF;
+    ctx.fillText("This passport belongs to", w / 2, 200);
 
-    ctx.fillStyle = "#E2141B";
-    ctx.font = "bold 34px 'Public Sans', 'Segoe UI', sans-serif";
-    ctx.fillText(state.profile.name, w / 2, 285);
+    ctx.fillStyle = RED;
+    ctx.font = "bold 34px " + SANS;
+    ctx.fillText(state.profile.name, w / 2, 250);
 
-    ctx.fillStyle = "#16181A";
-    ctx.font = "17px 'Fraunces', Georgia, serif";
-    wrapText(ctx, "has successfully completed the MyUTNEnglishClass English program,", w / 2, 335, w - 200, 24);
-    wrapText(ctx, "completing all six levels of the Common European Framework, from A1 to C2.", w / 2, 359, w - 200, 24);
+    ctx.fillStyle = INK;
+    ctx.font = "17px " + SERIF;
+    wrapText(ctx, "left Nezahualcóyotl on the MyUTNEnglishClass route and cleared all six gates of the Common European Framework, from A1 to C2.", w / 2, 292, w - 220, 24);
 
-    ctx.fillStyle = "#565B5E";
-    ctx.font = "14px 'Public Sans', 'Segoe UI', sans-serif";
+    /* the six stamps, one per level, with the day each one was earned */
+    var n = LEVELS.length, gap = (w - 200) / n, r = 44, cy = 420;
+    LEVELS.forEach(function (l, i) {
+      var cx = 100 + gap * i + gap / 2;
+      var earned = state.stamps.indexOf(l.code) !== -1;
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+      ctx.fillStyle = earned ? GOLD : "#EEF0F1"; ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = earned ? GOLD_DEEP : "#C9CDD0"; ctx.stroke();
+      ctx.beginPath(); ctx.arc(cx, cy, r - 7, 0, Math.PI * 2);
+      ctx.lineWidth = 1.5; ctx.strokeStyle = earned ? "rgba(58,42,0,.55)" : "#C9CDD0"; ctx.stroke();
+      ctx.fillStyle = earned ? "#3A2A00" : GREY;
+      ctx.font = "bold 24px " + SANS;
+      ctx.textBaseline = "middle";
+      ctx.fillText(l.code, cx, cy + 1);
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = INK;
+      ctx.font = "bold 13px " + SANS;
+      ctx.fillText(l.stamp, cx, cy + r + 24);
+      var d = earned ? fmtPassDate(stampDate(l.code), true) : "";
+      if (d) {
+        ctx.fillStyle = GREY;
+        ctx.font = "12px " + SANS;
+        ctx.fillText(d, cx, cy + r + 42);
+      }
+    });
+
+    /* flight stats */
+    var pf = passportFacts();
+    ctx.fillStyle = GREY;
+    ctx.font = "14px " + SANS;
+    ctx.fillText(pf.flights + " lessons landed  ·  " + pf.days + " days on board", w / 2, 548);
+
     var today = new Date();
     var fecha = today.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
-    ctx.fillText("Issued on " + fecha, w / 2, 430);
+    ctx.fillText("Issued on " + fecha, w / 2, 574);
+
+    /* circular seal, bottom right */
+    var cx2 = w - 118, cy2 = h - 108, r2 = 46;
+    ctx.beginPath(); ctx.arc(cx2, cy2, r2, 0, Math.PI * 2); ctx.fillStyle = BLUE; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx2, cy2, r2 * 0.78, 0, Math.PI * 2); ctx.fillStyle = "#FAFBFA"; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx2, cy2, r2 * 0.78, 0, Math.PI * 2); ctx.lineWidth = 4; ctx.strokeStyle = RED; ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx2, cy2, r2 * 0.55, 0, Math.PI * 2); ctx.fillStyle = GREEN; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx2, cy2, r2 * 0.4, 0, Math.PI * 2); ctx.fillStyle = "#FAFBFA"; ctx.fill();
+    ctx.fillStyle = BLUE;
+    ctx.font = "bold 15px " + SANS;
+    ctx.textBaseline = "middle";
+    ctx.fillText("UT", cx2, cy2 + 1);
+    ctx.textBaseline = "alphabetic";
 
     ctx.textAlign = "left";
-    ctx.fillStyle = "#16181A";
-    ctx.font = "13px 'Public Sans', 'Segoe UI', sans-serif";
+    ctx.fillStyle = INK;
+    ctx.font = "13px " + SANS;
     ctx.fillText("Social Service Program", 70, h - 100);
     ctx.fillText("Education, Arts, Culture and Sports", 70, h - 80);
   }
@@ -92,7 +123,7 @@
     drawCertificate();
     var canvas = document.getElementById("certificate-canvas");
     var link = document.createElement("a");
-    link.download = "Certificate-MyUTNEnglishClass-" + state.profile.name.replace(/\s+/g, "_") + ".png";
+    link.download = "Passport-MyUTNEnglishClass-" + state.profile.name.replace(/\s+/g, "_") + ".png";
     link.href = canvas.toDataURL("image/png");
     link.click();
   });

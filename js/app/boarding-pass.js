@@ -9,6 +9,8 @@
     }).length;
     document.getElementById("bp-level").textContent = lvl.code + " · " + lvl.name;
     document.getElementById("bp-skill").textContent = lvl.skill;
+    var stop = document.getElementById("bp-stop");
+    if (stop) stop.textContent = lvl.stamp || lvl.skill;
     document.getElementById("bp-gate").textContent = "Lesson " + Math.min(doneInLevel + 1, totalLessons) + " of " + totalLessons;
     document.getElementById("bp-code").textContent = "UTN-" + lvl.code + "-0" + (doneInLevel + 1);
     var pct = Math.round((state.stamps.length / LEVELS.length) * 100);

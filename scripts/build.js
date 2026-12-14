@@ -77,6 +77,8 @@ function buildSw() {
     for (const m of txt.matchAll(/img\/[\w.\-]+\.(?:png|jpe?g|webp|svg|ico)/gi)) if (exists(m[0])) imgSet.add(m[0]);
   }
   ["img/icon-192.png", "img/apple-touch-icon.png"].forEach((f) => exists(f) && imgSet.add(f));
+  // Imágenes 3D de los verbos: se piden con rutas armadas en JS (img/verbs/<verbo>.webp), no se detectan escaneando
+  if (exists("img/verbs")) walk("img/verbs", (r) => r.endsWith(".webp")).forEach((f) => imgSet.add(f));
 
   // CORE: sin esto no hay app offline; si algo falla, el SW no se instala.
   const core = ["/", "/index.html", "/manifest.webmanifest", "/" + BUNDLE_REL]
