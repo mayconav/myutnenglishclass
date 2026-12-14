@@ -43,8 +43,8 @@
     try { if (lessonTts && lessonTts.stop) lessonTts.stop(); } catch (e) {}
     try { if (lessonSynthOK) window.speechSynthesis.cancel(); } catch (e) {}
   }
-  function speakLessonLine(text, done) {
-    var rate = 0.9 * player.speed, called = false;
+  function speakLessonLine(text, done, rateOverride) {
+    var rate = rateOverride || 0.9 * player.speed, called = false;
     function end() { if (!called) { called = true; done(); } }
     if (lessonTts) {
       lessonTts.speak({ text: text, lang: "en-US", rate: rate, pitch: 1, volume: 1, category: "playback" }).then(end, end);

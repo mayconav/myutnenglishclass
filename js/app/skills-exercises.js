@@ -162,6 +162,18 @@
      falla con acentos, asi que no puede juzgar tu pronunciacion. Los +4 XP son por intentarlo (una vez por frase). */
   function renderSpeakingExercise(data, body) {
     var V = window.UTNVoice, canListen = !!(V && V.supported());
+    var canHear = typeof speakLessonLine === "function" && typeof lessonAudioAvailable === "function" && lessonAudioAvailable();
+    var understood = 0, total = data.phrases.length;
+    var progressEl = document.createElement("p");
+    progressEl.className = "speaking-progress";
+    progressEl.setAttribute("aria-live", "polite");
+    function paintProgress() {
+      progressEl.hidden = !canListen || !total;
+      progressEl.textContent = "Phrases you got: " + understood + " of " + total;
+    }
+    paintProgress();
+    body.appendChild(progressEl);
+
     data.phrases.forEach(function (phrase) {
       var card = document.createElement("div");
       card.className = "exercise-card speaking-phrase";
@@ -169,61 +181,74 @@
         '<p class="speaking-phrase-text">' + phrase.en + "</p>" +
         '<p class="speaking-phrase-hint">' + phrase.es + "</p>" +
         '<div class="speaking-controls">' +
-          '<button type="button" class="speak-btn listen">' + UTNIcons.svg("volume") + ' Listen</button>' +
+          (canHear ? '<button type="button" class="speak-btn listen">' + UTNIcons.svg("volume") + ' Listen</button>' +
+                     '<button type="button" class="speak-btn listen-slow" title="Listen slowly">' + UTNIcons.svg("volume") + ' Slow</button>' : "") +
           (canListen ? '<button type="button" class="speak-btn record" aria-pressed="false">' + UTNIcons.svg("mic") + ' Practice</button>' : "") +
         "</div>" +
         '<div class="speaking-notice" hidden></div>' +
         '<p class="speaking-feedback" aria-live="polite"></p>';
       body.appendChild(card);
 
-      card.querySelector(".listen").addEventListener("click", function () {
-        if (!window.speechSynthesis) return;
-        var utter = new SpeechSynthesisUtterance(phrase.en);
-        utter.lang = "en-US";
-        utter.rate = 0.95;
-        window.speechSynthesis.cancel();
-        window.speechSynthesis.speak(utter);
-      });
+      /* En la app Android habla el motor del telefono (plugin); en el navegador, speechSynthesis. */
+      function say(text, rate) { if (canHear) speakLessonLine(text, function () {}, rate); }
+      var listenBtn = card.querySelector(".listen"), slowBtn = card.querySelector(".listen-slow");
+      if (listenBtn) listenBtn.addEventListener("click", function () { say(phrase.en, 0.9); });
+      if (slowBtn) slowBtn.addEventListener("click", function () { say(phrase.en, 0.55); });
 
       var recordBtn = card.querySelector(".record");
-      if (!recordBtn) return; /* sin microfono en este equipo: queda Listen y todo lo demas funciona igual */
+      if (!recordBtn) return; /* sin microfono en este equipo: quedan Listen y Slow y todo lo demas funciona igual */
       var feedback = card.querySelector(".speaking-feedback");
       var notice = card.querySelector(".speaking-notice");
-      var session = null, tried = false;
+      var session = null, tried = false, gotIt = false;
 
       function paint(on) {
         recordBtn.classList.toggle("recording", on);
         recordBtn.setAttribute("aria-pressed", String(on));
-        recordBtn.innerHTML = UTNIcons.svg("mic") + (on ? " Listening… (tap to stop)" : " Practice");
+        recordBtn.innerHTML = UTNIcons.svg("mic") + (on ? " Listening… (tap to stop)" : (tried ? " Try again" : " Practice"));
       }
-      function showResult(transcript) {
-        var parts = V.compare(phrase.en, transcript), hit = parts.filter(function (p) { return p.ok; }).length;
+      function showResult(transcript, alts) {
+        var best = V.compareBest(phrase.en, alts, transcript), parts = best.parts, hit = best.hit;
         feedback.className = "speaking-feedback";
         feedback.textContent = "";
         var line = document.createElement("span");
         line.className = "say-words";
         parts.forEach(function (p, i) {
-          var w = document.createElement("span");
-          w.className = p.ok ? "say-ok" : "say-miss";
-          w.textContent = p.word;
           if (i) line.appendChild(document.createTextNode(" "));
-          line.appendChild(w);
+          if (p.ok) {
+            var w = document.createElement("span");
+            w.className = "say-ok"; w.textContent = p.word;
+            line.appendChild(w);
+          } else {
+            /* Palabra que no entendio: se toca para oirla despacio */
+            var b = document.createElement(canHear ? "button" : "span");
+            b.className = "say-miss"; b.textContent = p.word;
+            if (canHear) {
+              b.type = "button"; b.title = "Tap to hear this word";
+              b.addEventListener("click", function () { say(p.word.replace(/[^A-Za-z0-9'’-]/g, ""), 0.6); });
+            }
+            line.appendChild(b);
+          }
         });
         var sum = document.createElement("span");
         sum.className = "say-sum";
         sum.textContent = hit === parts.length
           ? "I understood every word. Nice!"
-          : "I understood " + hit + " of " + parts.length + " words. Orange words: try them again, slowly.";
+          : "I understood " + hit + " of " + parts.length + " words. Orange words: " + (canHear ? "tap one to hear it, then try again." : "try them again, slowly.");
         var heard = document.createElement("span");
         heard.className = "say-heard";
-        heard.textContent = "What I heard: “" + transcript + "”";
+        heard.textContent = "What I heard: “" + best.said + "”";
         feedback.append(line, sum, heard);
         if (!tried) { tried = true; awardXP(4, "speaking", activeSkillsLevel); }
+        if (hit === parts.length && !gotIt) {
+          gotIt = true; card.classList.add("got-it"); understood++; paintProgress();
+        }
       }
       function start() {
         notice.hidden = true;
         feedback.className = "speaking-feedback";
         feedback.textContent = "";
+        /* Que la voz del telefono se calle antes de abrir el microfono, para que no se oiga a si misma */
+        if (typeof cancelLessonSpeech === "function") cancelLessonSpeech();
         session = V.listen({
           lang: "en-US",
           onResult: showResult,

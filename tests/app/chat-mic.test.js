@@ -114,11 +114,63 @@ test("Speaking: muestra lo que entendio palabra por palabra, sin calificacion, y
   assert.match(body.querySelector(".say-sum").textContent, /every word/);
 });
 
-test("Speaking sin microfono: queda Listen, no hay boton Practice ni XP regalado", () => {
-  const a = loadApp({ native: false }); const w = a.w;
+test("Speaking sin microfono: quedan Listen y Slow, no hay boton Practice ni XP regalado", () => {
+  const a = loadApp({ native: false, beforeScripts: (w) => { w.speechSynthesis = { cancel() {}, speak() {}, getVoices: () => [] }; w.SpeechSynthesisUtterance = function (t) { this.text = t; }; } }); const w = a.w;
   const body = w.document.createElement("div"); w.document.body.appendChild(body);
   const before = w.state.skillsXP;
   w.renderSpeakingExercise({ phrases: [{ en: "See you later!", es: "x" }] }, body);
-  assert.ok(body.querySelector(".listen")); assert.strictEqual(body.querySelector(".record"), null);
+  assert.ok(body.querySelector(".listen")); assert.ok(body.querySelector(".listen-slow"));
+  assert.strictEqual(body.querySelector(".record"), null);
+  assert.ok(body.querySelector(".speaking-progress").hidden, "sin microfono no hay contador de frases");
   assert.strictEqual(w.state.skillsXP, before);
+});
+
+test("Speaking: Slow habla mas despacio que Listen", () => {
+  const spoken = [];
+  const a = loadApp({ native: false, beforeScripts: (w) => { w.speechSynthesis = { cancel() {}, speak(u) { spoken.push(u); }, getVoices: () => [] }; w.SpeechSynthesisUtterance = function (t) { this.text = t; }; } }); const w = a.w;
+  const body = w.document.createElement("div"); w.document.body.appendChild(body);
+  w.renderSpeakingExercise({ phrases: [{ en: "Nice to meet you.", es: "x" }] }, body);
+  body.querySelector(".listen").click(); body.querySelector(".listen-slow").click();
+  assert.strictEqual(spoken.length, 2);
+  assert.strictEqual(spoken[0].text, "Nice to meet you."); assert.strictEqual(spoken[1].text, "Nice to meet you.");
+  assert.ok(spoken[1].rate < spoken[0].rate, "Slow es mas lento");
+});
+
+test("Speaking en la app: Listen usa el plugin TextToSpeech del telefono", () => {
+  const calls = [];
+  const a = loadApp({ native: true, beforeScripts: (w) => { w.Capacitor.Plugins = Object.assign(w.Capacitor.Plugins || {}, { TextToSpeech: { speak: (o) => { calls.push(o); return Promise.resolve(); }, stop: () => Promise.resolve() } }); } }); const w = a.w;
+  const body = w.document.createElement("div"); w.document.body.appendChild(body);
+  w.renderSpeakingExercise({ phrases: [{ en: "Where are you from?", es: "x" }] }, body);
+  body.querySelector(".listen-slow").click();
+  assert.strictEqual(calls.length, 1); assert.strictEqual(calls[0].text, "Where are you from?"); assert.strictEqual(calls[0].lang, "en-US"); assert.ok(calls[0].rate < 0.7);
+});
+
+test("compareBest: usa la alternativa del reconocedor que mas palabras acierta", () => {
+  const a = loadApp({ native: false }); const w = a.w;
+  const r = w.UTNVoice.compareBest("Nice to meet you.", ["nice to beat you", "nice to meet you"], "nice to beat you");
+  assert.strictEqual(r.hit, 4); assert.strictEqual(r.said, "nice to meet you");
+  const none = w.UTNVoice.compareBest("See you later!", [], "");
+  assert.strictEqual(none.hit, 0); assert.strictEqual(none.parts.length, 3);
+});
+
+test("Speaking: las palabras ambar se tocan para oirlas, y la frase lograda suma al contador", () => {
+  let made; const spoken = [];
+  const a = loadApp({ native: false, beforeScripts: (w) => { made = speech(w); w.speechSynthesis = { cancel() {}, speak(u) { spoken.push(u); }, getVoices: () => [] }; w.SpeechSynthesisUtterance = function (t) { this.text = t; }; } }); const w = a.w;
+  w.localStorage.setItem("utn-mic-ok", "1");
+  const body = w.document.createElement("div"); w.document.body.appendChild(body);
+  w.renderSpeakingExercise({ phrases: [{ en: "Where are you from?", es: "x" }, { en: "See you later!", es: "y" }] }, body);
+  const prog = body.querySelector(".speaking-progress");
+  assert.match(prog.textContent, /0 of 2/);
+  const card = body.querySelector(".speaking-phrase");
+  card.querySelector(".record").click();
+  made[0].onresult(say("where are you")); made[0].onend();
+  const miss = card.querySelector("button.say-miss"); assert.ok(miss); assert.strictEqual(miss.textContent, "from?");
+  miss.click(); assert.strictEqual(spoken[spoken.length - 1].text, "from");
+  assert.match(prog.textContent, /0 of 2/);
+  card.querySelector(".record").click();
+  assert.match(card.querySelector(".record").textContent, /Listening/);
+  made[1].onresult(say("where are you from")); made[1].onend();
+  assert.ok(card.classList.contains("got-it")); assert.match(prog.textContent, /1 of 2/);
+  card.querySelector(".record").click(); made[2].onresult(say("where are you from")); made[2].onend();
+  assert.match(prog.textContent, /1 of 2/, "repetir una frase lograda no cuenta doble");
 });

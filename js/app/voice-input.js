@@ -150,5 +150,18 @@
     return out;
   }
 
-  window.UTNVoice = { supported: supported, listen: listen, compare: compare, words: words, errorText: errorText, privacy: PRIVACY, consented: consented, consent: consent, isNative: function () { return !!nativePlugin(); } };
+  /* El reconocedor da varias alternativas de lo que oyo. Se usa la que mas palabras de la frase acierta:
+     asi un acento no penaliza por quedarse con la primera opcion. Devuelve { parts, said, hit }. */
+  function compareBest(target, alternatives, fallback) {
+    var list = (alternatives && alternatives.length ? alternatives : [fallback]).filter(function (t) { return t && String(t).trim(); });
+    if (!list.length) list = [String(fallback || "")];
+    var best = null;
+    list.forEach(function (alt) {
+      var parts = compare(target, alt), hit = parts.filter(function (p) { return p.ok; }).length;
+      if (!best || hit > best.hit) best = { parts: parts, said: String(alt).trim(), hit: hit };
+    });
+    return best;
+  }
+
+  window.UTNVoice = { supported: supported, listen: listen, compare: compare, compareBest: compareBest, words: words, errorText: errorText, privacy: PRIVACY, consented: consented, consent: consent, isNative: function () { return !!nativePlugin(); } };
 })();
