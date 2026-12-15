@@ -26,14 +26,33 @@
         </div>
       </div>
 
-      <div class="boarding-pass" id="boarding-pass">
+      <div class="boarding-pass" id="boarding-pass" data-tod="day">
         <div class="bp-main">
+          <div class="bp-sky">
+          <div class="bp-sky-art" aria-hidden="true">
+            <div class="lyr far">
+              <i class="bp-stars a"></i><i class="bp-stars b"></i>
+              <span class="bp-orb"></span>
+              <svg class="bp-cloud c1" viewBox="0 0 60 24" aria-hidden="true" focusable="false"><path d="M12 22a9 9 0 0 1 1-18 12 12 0 0 1 22-1 10 10 0 0 1 17 6 8 8 0 0 1 2 13z"/></svg><svg class="bp-cloud c2" viewBox="0 0 60 24" aria-hidden="true" focusable="false"><path d="M12 22a9 9 0 0 1 1-18 12 12 0 0 1 22-1 10 10 0 0 1 17 6 8 8 0 0 1 2 13z"/></svg><svg class="bp-cloud c3" viewBox="0 0 60 24" aria-hidden="true" focusable="false"><path d="M12 22a9 9 0 0 1 1-18 12 12 0 0 1 22-1 10 10 0 0 1 17 6 8 8 0 0 1 2 13z"/></svg>
+              <span class="bp-jet"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span>
+            </div>
+            <div class="lyr near">
+              <svg class="bp-skyline" viewBox="0 0 400 48" preserveAspectRatio="xMidYMax slice" focusable="false">
+                <path class="hill" d="M0 36C40 24 80 32 130 28S220 20 270 30 350 26 400 32V48H0z"/>
+                <path class="bld" d="M6 44V30h16v14zM24 44V24h12v20zM38 44V32h18v12zM58 44V26h14v18zM74 44V31h16v13zM92 44V22h13v22zM107 44V29h17v15zM126 44V33h14v11zM142 44V25h12v19zM156 44V30h18v14zM176 44V27h13v17zM191 44V32h14v12zM336 44V29h14v15zM352 44V24h12v20zM366 44V31h16v13zM384 44V27h16v17zM250 44V32h50v-4h30v16zM214 44V14h-6l2-6h14l2 6h-6v30zM0 48V41h400v7z"/>
+                <path class="ant" d="M217 8V2"/><circle class="beacon" cx="217" cy="1.8" r="1.5"/>
+                <path class="rwy" d="M236 42.8H398"/>
+                <rect class="w" x="10" y="34" width="2.4" height="2.4" style="--d:0.0s"/><rect class="w" x="28" y="29" width="2.4" height="2.4" style="--d:1.1s"/><rect class="w" x="42" y="36" width="2.4" height="2.4" style="--d:0.4s"/><rect class="w" x="62" y="31" width="2.4" height="2.4" style="--d:2.3s"/><rect class="w" x="96" y="27" width="2.4" height="2.4" style="--d:1.7s"/><rect class="w" x="112" y="34" width="2.4" height="2.4" style="--d:0.9s"/><rect class="w" x="146" y="30" width="2.4" height="2.4" style="--d:2.9s"/><rect class="w" x="160" y="35" width="2.4" height="2.4" style="--d:0.2s"/><rect class="w" x="180" y="32" width="2.4" height="2.4" style="--d:1.4s"/><rect class="w" x="258" y="36" width="2.4" height="2.4" style="--d:2.1s"/><rect class="w" x="274" y="36" width="2.4" height="2.4" style="--d:0.6s"/><rect class="w" x="306" y="32" width="2.4" height="2.4" style="--d:1.9s"/><rect class="w" x="340" y="34" width="2.4" height="2.4" style="--d:2.6s"/><rect class="w" x="356" y="29" width="2.4" height="2.4" style="--d:0.3s"/><rect class="w" x="388" y="32" width="2.4" height="2.4" style="--d:1.2s"/>
+              </svg>
+            </div>
+          </div>
           <div class="bp-top">
             <p class="bp-label">Boarding Pass</p>
             <span class="bp-status" id="bp-status"><i aria-hidden="true"></i><b id="bp-status-text">Now boarding</b></span>
             <span class="bp-date" id="bp-date"></span>
           </div>
           <p class="bp-title">Flight to Fluency</p>
+        </div>
           <div class="bp-grid">
             <div>
               <span class="bp-field">Passenger</span>
@@ -61,17 +80,32 @@
             </div>
           </div>
           <div class="bp-flight">
-            <div class="bp-progress-track" aria-hidden="true">
-              <div class="bp-progress-fill" id="bp-progress-fill"></div>
-              <span class="bp-plane" id="bp-plane"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span>
+            <div class="bp-lane">
+              <div class="bp-track" id="bp-track" aria-hidden="true">
+                <svg class="bp-arc" viewBox="0 0 100 72" preserveAspectRatio="none" focusable="false"><path d="M0 56Q50 -8 100 56"/></svg>
+                <div class="bp-progress-fill" id="bp-progress-fill">
+                  <svg class="bp-arc gold" viewBox="0 0 100 72" preserveAspectRatio="none" focusable="false"><defs><linearGradient id="bp-arc-grad" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#0C4EB8"/><stop offset=".55" stop-color="#E8B93A"/><stop offset="1" stop-color="#F6DD8F"/></linearGradient></defs><path d="M0 56Q50 -8 100 56"/></svg>
+                </div>
+                <span class="bp-apt dep"><svg viewBox="0 0 14 18" aria-hidden="true" focusable="false"><path d="M6.8 0h.4v3h-.4zM3.5 3h7l1 2.5h-9zM2.5 5.5h9l-1.2 3H3.7zM6.3 8.5h1.4V18H6.3z"/></svg><b>NEZ</b></span>
+                <span class="bp-apt arr"><svg viewBox="0 0 14 18" aria-hidden="true" focusable="false"><path d="M6.8 0h.4v3h-.4zM3.5 3h7l1 2.5h-9zM2.5 5.5h9l-1.2 3H3.7zM6.3 8.5h1.4V18H6.3z"/></svg><b>ENG</b></span>
+                <span class="bp-plane" id="bp-plane"><span class="bp-plane-in"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span></span>
+              </div>
+              <ol class="bp-route" id="bp-route" aria-label="Your route from A1 to C2"></ol>
             </div>
-            <ol class="bp-route" id="bp-route" aria-label="Your route from A1 to C2"></ol>
           </div>
+          <div class="bp-log" aria-label="Flight log">
+            <div><b id="bp-log-stamps">0/6</b><span>Stamps</span></div>
+            <div><b id="bp-log-lessons">0</b><span>Lessons</span></div>
+            <div><b id="bp-log-miles">0</b><span>Miles flown</span></div>
+          </div>
+          <p class="bp-micro" aria-hidden="true">UTN NEZAHUALCÓYOTL · ENGLISH PROGRAM · A1 TO C2 · UTN NEZAHUALCÓYOTL · ENGLISH PROGRAM · A1 TO C2 · UTN NEZAHUALCÓYOTL · ENGLISH PROGRAM · A1 TO C2 · UTN NEZAHUALCÓYOTL · ENGLISH PROGRAM · A1 TO C2 · UTN NEZAHUALCÓYOTL · ENGLISH PROGRAM · A1 TO C2 · </p>
         </div>
         <div class="bp-stub">
+          <span class="bp-airline" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>UTN AIR</span>
           <div class="bp-photo"><span class="bp-icon" id="bp-avatar" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></span><span class="bp-rank" id="bp-rank" aria-hidden="true">A1</span></div>
           <div class="bp-barcode" id="bp-barcode" aria-hidden="true"></div>
           <span class="bp-code" id="bp-code">UTN-A1-01</span>
+          <span class="bp-seat" id="bp-seat" aria-hidden="true">Seat <b>14C</b></span>
         </div>
       </div>
     </div>

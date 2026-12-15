@@ -1,12 +1,13 @@
-/* Pase de abordar: mas detalle e identidad (marca de seguridad, estado del vuelo, ruta A1 -> C2 con avion,
-   foto con anillo y sello de nivel, codigo de barras con lector, brillo holografico e inclinacion).
-   Se llena desde js/app/boarding-pass.js. Solo usa transform/opacity en las animaciones. */
+/* Pase de abordar: cabecera con cielo que cambia segun la hora (nubes, sol o luna, estrellas, avion con estela,
+   aeropuerto), ruta curva A1 -> C2 con sellos de pasaporte y avion que sigue el arco, bitacora de vuelo,
+   talon con anillo, sello holografico, asiento y codigo de barras con lector, brillo e inclinacion.
+   Se llena desde js/app/boarding-pass.js. Solo usa transform/opacity en las animaciones continuas. */
 
 /* La animacion de entrada dejaba el transform bloqueado (fill both): con "backwards" el pase puede inclinarse despues */
 html body .boarding-pass{ animation-fill-mode: backwards; }
 
-/* ---------- Fondo de seguridad: arcos concentricos tipo billete + marca de agua ---------- */
-.bp-main{ isolation: isolate; }
+/* ---------- Fondo de seguridad: arcos concentricos tipo billete ---------- */
+.bp-main{ isolation: isolate; min-width: 0; }
 .bp-main::after{
   content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
   background:
@@ -21,71 +22,236 @@ html body .boarding-pass{ animation-fill-mode: backwards; }
     radial-gradient(420px 220px at 100% 100%, rgba(232,185,58,.14), transparent 70%);
 }
 
-/* ---------- Cabecera: etiqueta, estado del vuelo y fecha ---------- */
-.bp-top{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin: 8px 0 4px; }
-.bp-top .bp-label{ margin:0; }
-.bp-status{
-  display:inline-flex; align-items:center; gap:6px; padding: 3px 9px 3px 8px; border-radius: 999px;
-  font: 700 10px/1 var(--font-display); letter-spacing:.07em; text-transform:uppercase;
-  color: var(--green-dark, #0a7a4b); background: rgba(12,156,97,.12); border: 1px solid rgba(12,156,97,.28);
+/* =====================================================================
+   CABECERA: cielo
+   ===================================================================== */
+.boarding-pass{
+  /* Dia por defecto; JS pone data-tod = dawn | day | dusk | night segun la hora del dispositivo */
+  --sky: linear-gradient(180deg, #0a47b5 0%, #2f7fe0 46%, #86c1fa 82%, #cfe8ff 100%);
+  --ground: #0f3470; --hill: rgba(15,52,112,.55);
+  --ox: 76%; --oy: 14%; --orb1: #fffbe2; --orb2: #ffd65a; --orbglow: rgba(255,224,120,.55);
+  --cloud: #fff; --stars: 0; --lights: .18;
 }
-.bp-status i{ width:7px; height:7px; border-radius:50%; background: currentColor; position:relative; }
-.bp-status.is-flight{ color: var(--blue); background: rgba(12,78,184,.10); border-color: rgba(12,78,184,.28); }
-.bp-status.is-approach{ color:#9a6b00; background: rgba(232,185,58,.20); border-color: rgba(232,185,58,.5); }
-.bp-status.is-landed{ color:#7a5a00; background: linear-gradient(90deg, rgba(232,185,58,.30), rgba(246,221,143,.30)); border-color: rgba(232,185,58,.6); }
-:root[data-theme="dark"] .bp-status.is-flight{ color:#9CC0F5; }
-:root[data-theme="dark"] .bp-status.is-approach, :root[data-theme="dark"] .bp-status.is-landed{ color: var(--u-gold-soft, #F6DD8F); }
-:root[data-theme="dark"] .bp-status{ color: var(--green-light, #5fd6a0); }
-.bp-date{ margin-left:auto; font: 500 10px var(--font-mono); letter-spacing:.08em; color: var(--text-secondary); white-space:nowrap; }
-.bp-title{ position:relative; }
-.bp-title::after{
-  content:""; display:block; width:54px; height:3px; margin-top:7px; border-radius:3px;
-  background: linear-gradient(90deg, var(--u-gold, #E8B93A), var(--u-gold-soft, #F6DD8F));
+.boarding-pass[data-tod="dawn"]{
+  --sky: linear-gradient(180deg, #1c2a73 0%, #6a4f9e 38%, #e98a6b 76%, #ffd28f 100%);
+  --ground: #2a2150; --hill: rgba(42,33,80,.55);
+  --ox: 86%; --oy: 58%; --orb1: #fff0c2; --orb2: #ffb65a; --orbglow: rgba(255,170,90,.6);
+  --cloud: #ffd9cf; --stars: .35; --lights: .7;
+}
+.boarding-pass[data-tod="dusk"]{
+  --sky: linear-gradient(180deg, #17154f 0%, #6b2f7c 36%, #e2605f 74%, #ffb86b 100%);
+  --ground: #221240; --hill: rgba(34,18,64,.55);
+  --ox: 85%; --oy: 56%; --orb1: #ffe8b0; --orb2: #ff8a4a; --orbglow: rgba(255,120,70,.6);
+  --cloud: #ffc2b0; --stars: .4; --lights: .85;
+}
+.boarding-pass[data-tod="night"]{
+  --sky: linear-gradient(180deg, #040a24 0%, #0b1a4d 55%, #1c3a85 100%);
+  --ground: #030820; --hill: rgba(3,8,32,.6);
+  --ox: 78%; --oy: 16%; --orb1: #f4f0dc; --orb2: #f4f0dc; --orbglow: rgba(190,210,255,.4);
+  --cloud: #8fa6dc; --stars: 1; --lights: 1;
 }
 
-/* ---------- Ruta de vuelo: una parada por nivel y el avion sobre la actual ---------- */
-.bp-flight{ position:relative; margin: 8px 6px 0; padding: 12px 0 26px; }
-.bp-flight .bp-progress-track{
-  position:relative; overflow:visible; height:4px; margin: 0 7px; border-radius:4px;
-  background: repeating-linear-gradient(90deg, rgba(18,18,18,.22) 0 5px, transparent 5px 9px);
+.bp-sky{
+  position:relative; margin: -18px -24px 18px; padding: 16px 24px 48px; min-height: 152px; overflow:hidden; color:#fff;
 }
-:root[data-theme="dark"] .bp-flight .bp-progress-track{ background: repeating-linear-gradient(90deg, rgba(255,255,255,.28) 0 5px, transparent 5px 9px); }
-.bp-flight .bp-progress-fill{
-  position:absolute; left:0; top:0; bottom:0; width:0; border-radius:4px; overflow:hidden;
-  background: linear-gradient(90deg, var(--blue), var(--u-gold, #E8B93A));
-  transition: width 1.1s cubic-bezier(.22,1,.36,1);
+.bp-sky::before{   /* velo suave a la izquierda para que el texto siempre se lea */
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none;
+  background: linear-gradient(90deg, rgba(0,12,48,.34), rgba(0,12,48,0) 72%);
 }
-.bp-plane{
-  position:absolute; top:50%; left:0; width:26px; height:26px; margin:-13px 0 0 -13px; z-index:3;
-  display:grid; place-items:center; border-radius:50%; color:#fff; background: var(--blue);
-  box-shadow: 0 0 0 3px var(--paper), 0 6px 14px -4px rgba(12,78,184,.7);
-  transform: rotate(90deg); transition: left 1.1s cubic-bezier(.22,1,.36,1);
+.bp-sky-art{ position:absolute; inset:0; z-index:0; background: var(--sky); pointer-events:none; overflow:hidden; }
+.bp-sky-art .lyr{
+  position:absolute; inset:0;
+  transform: translate3d(calc(var(--px, 0) * var(--k, -8px)), calc(var(--py, 0) * var(--kk, -4px)), 0);
+  transition: transform .3s ease-out;
 }
-.bp-plane svg{ width:15px; height:15px; }
-.bp-route{ position:absolute; left:0; right:0; top:12px; margin:0; padding:0; list-style:none; display:flex; justify-content:space-between; z-index:1; }
-.bp-route li{ position:relative; width:14px; display:flex; flex-direction:column; align-items:center; margin-top:-5px; }
+.bp-sky-art .lyr.near{ --k: -16px; --kk: -6px; }
+
+/* Estrellas (de noche, y un poco al amanecer o atardecer) */
+.bp-stars{ position:absolute; inset:0; opacity: var(--stars); transition: opacity .6s; }
+.bp-stars.a{ background:
+  radial-gradient(1.3px 1.3px at 8% 20%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 17% 44%, #fff 50%, transparent 52%),
+  radial-gradient(1.4px 1.4px at 29% 14%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 38% 36%, #fff 50%, transparent 52%),
+  radial-gradient(1.2px 1.2px at 47% 10%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 58% 30%, #fff 50%, transparent 52%),
+  radial-gradient(1.5px 1.5px at 67% 18%, #fff 50%, transparent 52%), radial-gradient(1px 1px at 88% 40%, #fff 50%, transparent 52%),
+  radial-gradient(1.2px 1.2px at 95% 12%, #fff 50%, transparent 52%); }
+.bp-stars.b{ background:
+  radial-gradient(1px 1px at 12% 34%, #cfe0ff 50%, transparent 52%), radial-gradient(1.4px 1.4px at 24% 28%, #fff 50%, transparent 52%),
+  radial-gradient(1px 1px at 34% 8%, #fff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 52% 24%, #cfe0ff 50%, transparent 52%),
+  radial-gradient(1px 1px at 62% 8%, #fff 50%, transparent 52%), radial-gradient(1.3px 1.3px at 73% 38%, #fff 50%, transparent 52%),
+  radial-gradient(1px 1px at 84% 22%, #cfe0ff 50%, transparent 52%), radial-gradient(1.2px 1.2px at 92% 32%, #fff 50%, transparent 52%); }
+
+/* Sol (dia, amanecer, atardecer) o luna creciente (noche) */
+.bp-orb{
+  position:absolute; left: var(--ox); top: var(--oy); width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius:50%;
+  background: radial-gradient(circle at 36% 34%, var(--orb1), var(--orb2));
+  box-shadow: 0 0 0 7px rgba(255,255,255,.07), 0 0 30px 12px var(--orbglow);
+}
+.boarding-pass[data-tod="night"] .bp-orb{ background:none; box-shadow: inset -9px 4px 0 0 var(--orb1), 0 0 24px 4px var(--orbglow); width:30px; height:30px; margin:-15px 0 0 -15px; }
+
+/* Nubes */
+.bp-cloud{ position:absolute; left:0; fill: var(--cloud); will-change: transform; }
+.bp-cloud.c1{ top: 10px; width: 58px; opacity:.55; --d: 1450%; }
+.bp-cloud.c2{ top: 54px; width: 86px; opacity:.38; --d: 1000%; }
+.bp-cloud.c3{ top: 32px; width: 38px; opacity:.3;  --d: 2200%; }
+
+/* Avion con estela que despega de la pista y se pierde en el cielo */
+.bp-jet{ position:absolute; left: 66%; bottom: 40px; width: 17px; height: 17px; color:#fff; opacity:0; transform: rotate(-20deg); }
+.bp-jet svg{ display:block; width:100%; height:100%; transform: rotate(90deg); filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+.bp-jet::before{
+  content:""; position:absolute; right: 62%; top:50%; width: 86px; height:2px; margin-top:-1px; border-radius:2px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.85));
+}
+
+/* Aeropuerto y colinas al fondo */
+.bp-skyline{ position:absolute; left:0; right:0; bottom:0; width:100%; height:48px; display:block; overflow:hidden; }
+.bp-skyline .hill{ fill: var(--hill); }
+.bp-skyline .bld{ fill: var(--ground); }
+.bp-skyline .ant{ stroke: var(--ground); stroke-width:.9; fill:none; }
+.bp-skyline .beacon{ fill:#ff5a5a; }
+.bp-skyline .w{ fill:#ffd98a; opacity: var(--lights); }
+.bp-skyline .rwy{ stroke:#ffe08a; stroke-width:1.1; stroke-dasharray: 1.4 4.6; fill:none; opacity: calc(.35 + var(--lights) * .65); }
+
+/* Texto sobre el cielo */
+html body .boarding-pass .bp-sky .bp-top{ position:relative; z-index:2; display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:0 0 2px; }
+html body .boarding-pass .bp-sky .bp-label{
+  display:inline-flex; align-items:center; gap:7px; margin:0; color:#fff; font-size:11px; letter-spacing:.16em; text-shadow: 0 1px 8px rgba(0,0,0,.4);
+}
+html body .boarding-pass .bp-sky .bp-label::before{
+  content:""; width:13px; height:13px; background:#fff; transform: rotate(-20deg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html body .boarding-pass .bp-sky .bp-title{
+  position:relative; z-index:2; margin: 14px 0 0; color:#fff; font-size: 30px; line-height:1.1; text-shadow: 0 2px 16px rgba(0,10,40,.45);
+}
+html body .boarding-pass .bp-sky .bp-title::after{
+  content:""; display:block; width:58px; height:3px; margin-top:8px; border-radius:3px;
+  background: linear-gradient(90deg, var(--u-gold, #E8B93A), var(--u-gold-soft, #F6DD8F));
+  box-shadow: 0 0 12px rgba(246,221,143,.75);
+}
+.bp-status{
+  --dot: #5fe3a6;
+  display:inline-flex; align-items:center; gap:6px; padding: 4px 10px 4px 8px; border-radius: 999px;
+  font: 700 10px/1 var(--font-display); letter-spacing:.07em; text-transform:uppercase; color:#fff;
+  background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.4);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.bp-status i{ width:7px; height:7px; border-radius:50%; color: var(--dot); background: currentColor; }
+.bp-status.is-flight{ --dot:#8fc2ff; }
+.bp-status.is-approach{ --dot:#ffd666; }
+.bp-status.is-landed{ --dot:#ffd666; background: linear-gradient(90deg, rgba(232,185,58,.42), rgba(246,221,143,.28)); border-color: rgba(246,221,143,.8); }
+.bp-date{ margin-left:auto; font: 500 10px var(--font-mono); letter-spacing:.08em; color: rgba(255,255,255,.86); white-space:nowrap; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+
+/* =====================================================================
+   RUTA DE VUELO: arco con sellos de pasaporte
+   ===================================================================== */
+.bp-flight{ position:relative; container: bpf / inline-size; margin: 2px 0 0; }
+.bp-lane{ position:relative; height: 98px; }
+.bp-track{ position:absolute; left: 22px; right: 22px; top:0; height: 72px; }
+.bp-arc{ position:absolute; left:0; top:0; width:100%; height:72px; overflow:visible; pointer-events:none; }
+.bp-arc path{ fill:none; stroke: rgba(18,18,18,.3); stroke-width:2; stroke-dasharray: 3 6; stroke-linecap:round; vector-effect: non-scaling-stroke; }
+:root[data-theme="dark"] .bp-arc path{ stroke: rgba(255,255,255,.4); }
+.bp-progress-fill{ position:absolute; left:0; top:0; height:72px; width:0; overflow:hidden; background:none; border-radius:0; transition:none; }
+html body .bp-flight .bp-progress-fill::after{ display:none; }
+.bp-progress-fill .bp-arc{ width: var(--tw, 300px); max-width:none; }
+.bp-progress-fill .bp-arc path{
+  stroke: url(#bp-arc-grad); stroke-width:3.5; stroke-dasharray:none; filter: drop-shadow(0 0 3px rgba(232,185,58,.7));
+}
+/* Aeropuertos en los extremos */
+.bp-apt{
+  position:absolute; top: 12px; display:flex; flex-direction:column; align-items:center; gap:2px; transform: translateX(-50%);
+  font: 700 8px/1 var(--font-mono); letter-spacing:.1em; color: var(--text-secondary);
+}
+.bp-apt svg{ width:13px; height:17px; fill: currentColor; }
+.bp-apt.dep{ left:0; } .bp-apt.arr{ left:100%; color: #8a6500; }
+:root[data-theme="dark"] .bp-apt.arr{ color: var(--u-gold-soft, #F6DD8F); }
+
+/* El avion se posa sobre la parada actual y sigue el arco */
+.bp-plane{ position:absolute; left:0; top:56px; width:22px; height:22px; margin:-11px 0 0 -11px; z-index:4; }
+.bp-plane-in{
+  display:grid; place-items:center; width:100%; height:100%; border-radius:50%; color:#fff; background: var(--blue); transform: rotate(90deg);
+  box-shadow: 0 0 0 3px var(--paper), 0 6px 14px -4px rgba(12,78,184,.75);
+}
+.bp-plane-in svg{ width:13px; height:13px; display:block; }
+
+/* Paradas */
+.bp-route{ position:absolute; left:22px; right:22px; top:0; height:98px; margin:0; padding:0; list-style:none; z-index:2; }
+.bp-route li{ position:absolute; width: 28px; margin-left:-14px; display:flex; flex-direction:column; align-items:center; }
 .bp-route .dot{
-  width:14px; height:14px; border-radius:50%; box-sizing:border-box;
-  background: var(--paper); border: 2px solid rgba(18,18,18,.28);
+  position:relative; display:block; width:28px; height:28px; border-radius:50%; box-sizing:border-box;
+  background: var(--paper); border: 2px dashed rgba(18,18,18,.34);
 }
-:root[data-theme="dark"] .bp-route .dot{ border-color: rgba(255,255,255,.4); }
-.bp-route .code{ margin-top:9px; font: 600 9.5px var(--font-mono); letter-spacing:.04em; color: var(--text-secondary); }
+:root[data-theme="dark"] .bp-route .dot{ border-color: rgba(255,255,255,.45); }
+.bp-route .code{ margin-top:5px; font: 700 9.5px var(--font-mono); letter-spacing:.04em; color: var(--text-secondary); }
+.bp-route .nm{
+  display:none; margin-top:1px; max-width: 86px; text-align:center; font: 600 8.5px/1.15 var(--font-body, inherit); color: var(--text-secondary);
+}
+/* Sello de pasaporte (nivel aprobado): dorado, borde doble y festoneado, ligeramente girado */
 .bp-route .done .dot{
-  background: radial-gradient(circle at 35% 30%, #fff6d4, var(--u-gold, #E8B93A) 60%); border-color: #c99a1c;
-  box-shadow: 0 0 0 2px rgba(232,185,58,.25);
+  border:0; transform: rotate(var(--r, -6deg));
+  background: radial-gradient(circle at 34% 28%, #fff7d6 0%, #f4cf5c 52%, #d9a62a 100%);
+  box-shadow: inset 0 0 0 2px #b8860b, inset 0 0 0 4px rgba(255,255,255,.7), inset 0 0 0 5px rgba(184,134,11,.8), 0 5px 10px -3px rgba(150,105,0,.6);
 }
+.bp-route .done .dot::before{ content:""; position:absolute; inset:-4px; border-radius:50%; border: 1.5px dotted rgba(201,154,28,.85); }
 .bp-route .done .dot::after{
-  content:""; position:absolute; left:50%; top:3px; width:4px; height:7px; border: solid #5a4200; border-width: 0 2px 2px 0;
-  transform: translateX(-50%) rotate(45deg) scale(.9);
+  content:""; position:absolute; left:50%; top:50%; width:5px; height:10px; margin:-6px 0 0 -2.5px; border: solid #4a3500; border-width:0 2.5px 2.5px 0; transform: rotate(45deg);
 }
 .bp-route .done .code{ color:#8a6500; }
 :root[data-theme="dark"] .bp-route .done .code{ color: var(--u-gold-soft, #F6DD8F); }
-.bp-route .current .dot{ border-color: var(--blue); }
-.bp-route .current .code{ color: var(--blue); font-weight:700; }
-:root[data-theme="dark"] .bp-route .current .code{ color:#9CC0F5; }
+/* Parada actual */
+.bp-route .current .dot{ border:2px solid var(--blue); background: var(--paper); box-shadow: 0 0 0 4px rgba(12,78,184,.14); }
+.bp-route .current .dot::before{ content:""; position:absolute; inset:-2px; border-radius:50%; border: 2px solid var(--blue); opacity:0; }
+.bp-route .current .code{ color: var(--blue); }
+.bp-route .current .nm{ color: var(--blue); }
+:root[data-theme="dark"] .bp-route .current .dot{ border-color:#9CC0F5; box-shadow: 0 0 0 4px rgba(127,168,234,.18); }
+:root[data-theme="dark"] .bp-route .current .dot::before{ border-color:#9CC0F5; }
+:root[data-theme="dark"] .bp-route .current .code, :root[data-theme="dark"] .bp-route .current .nm{ color:#9CC0F5; }
+.bp-route .done .nm{ color:#8a6500; }
+:root[data-theme="dark"] .bp-route .done .nm{ color: var(--u-gold-soft, #F6DD8F); }
 
-/* ---------- Talon: foto con anillo, sello de nivel holografico, codigo de barras con lector ---------- */
+/* Con espacio de sobra (tablet, pase ancho) se ve el nombre del sello de cada parada */
+@container bpf (min-width: 470px){
+  .bp-lane{ height: 118px; }
+  .bp-route{ height:118px; }
+  .bp-route .nm{ display:block; }
+  .bp-route li{ width:30px; margin-left:-15px; }
+}
+@container bpf (max-width: 300px){
+  .bp-track, .bp-route{ left:16px; right:16px; }
+  .bp-route .dot{ width:24px; height:24px; }
+  .bp-route li{ width:24px; margin-left:-12px; }
+}
+
+/* =====================================================================
+   BITACORA Y MICROTEXTO
+   ===================================================================== */
+.bp-log{ display:grid; grid-template-columns: repeat(3, 1fr); margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--paper-line); }
+.bp-log div{ position:relative; text-align:center; }
+.bp-log div + div::before{ content:""; position:absolute; left:0; top:4px; bottom:4px; width:1px; background: var(--paper-line); }
+.bp-log b{ display:block; font: 700 17px/1.1 var(--font-display); color: var(--blue); font-variant-numeric: tabular-nums; }
+.bp-log div:first-child b{ color:#a87a00; }
+:root[data-theme="dark"] .bp-log b{ color:#9CC0F5; }
+:root[data-theme="dark"] .bp-log div:first-child b{ color: var(--u-gold-soft, #F6DD8F); }
+.bp-log span{ display:block; margin-top:3px; font: 600 8.5px var(--font-display); letter-spacing:.09em; text-transform:uppercase; color: var(--text-secondary); }
+.bp-micro{
+  margin: 12px -24px -20px; padding: 5px 0; overflow:hidden; white-space:nowrap; user-select:none;
+  font: 600 6.5px/1 var(--font-mono); letter-spacing:.32em; color: rgba(12,78,184,.5);
+  background: linear-gradient(90deg, rgba(12,78,184,.07), rgba(232,185,58,.16)); border-top: 1px solid rgba(12,78,184,.12);
+}
+:root[data-theme="dark"] .bp-micro{ color: rgba(159,196,245,.55); border-top-color: rgba(159,196,245,.16); }
+
+/* =====================================================================
+   TALON
+   ===================================================================== */
 .bp-stub{ gap: 12px; }
+.bp-airline{
+  position:absolute; top: 14px; left:0; right:0; display:flex; align-items:center; justify-content:center; gap:5px;
+  font: 800 9px/1 var(--font-display); letter-spacing:.18em; color: var(--blue);
+}
+.bp-airline svg{ width:11px; height:11px; transform: rotate(45deg); color: var(--u-gold, #E8B93A); }
+:root[data-theme="dark"] .bp-airline{ color:#9CC0F5; }
+.bp-seat{ position:absolute; bottom: 14px; left:0; right:0; text-align:center; font: 600 8.5px var(--font-mono); letter-spacing:.14em; text-transform:uppercase; color: var(--text-secondary); }
+.bp-seat b{ margin-left:3px; padding: 2px 5px; border-radius:4px; color:#fff; background: var(--blue); letter-spacing:.06em; }
 .bp-photo{ position:relative; width:82px; height:82px; display:grid; place-items:center; flex:none; }
 .bp-photo::before{
   content:""; position:absolute; inset:-5px; border-radius:50%; z-index:0;
@@ -101,9 +267,7 @@ html body .boarding-pass{ animation-fill-mode: backwards; }
   background-size: 220% 100%;
   box-shadow: 0 0 0 2px var(--paper), 0 6px 12px -4px rgba(120,84,0,.6);
 }
-.bp-barcode{
-  position:relative; overflow:hidden; width:72px; height:30px; background:none; color: var(--ink);
-}
+.bp-barcode{ position:relative; overflow:hidden; width:72px; height:30px; background:none; color: var(--ink); }
 .bp-barcode svg{ display:block; width:100%; height:100%; }
 .bp-barcode rect{ fill: currentColor; }
 .bp-barcode rect.b{ fill: var(--blue); }
@@ -126,46 +290,93 @@ html body .boarding-pass[data-tilt="on"]:hover{
   transition: transform .12s ease-out, box-shadow .3s ease;
 }
 
-/* ---------- Animacion (solo si el sistema lo permite) ---------- */
+/* =====================================================================
+   ANIMACION (solo si el sistema lo permite)
+   ===================================================================== */
 @media (prefers-reduced-motion: no-preference){
   @keyframes bpField{ from{ opacity:0; transform: translateY(8px); } to{ opacity:1; transform:none; } }
   @keyframes bpSheen{ 0%, 58%{ background-position: 0 0, 140% 0; } 100%{ background-position: 0 0, -50% 0; } }
   @keyframes bpSpin{ to{ transform: rotate(360deg); } }
   @keyframes bpScan{ 0%, 12%{ opacity:0; transform: translateY(0); } 20%{ opacity:1; } 70%{ opacity:1; } 82%, 100%{ opacity:0; transform: translateY(28px); } }
   @keyframes bpPing{ 0%{ box-shadow: 0 0 0 0 currentColor; } 70%, 100%{ box-shadow: 0 0 0 7px transparent; } }
-  @keyframes bpPulse{ 0%, 100%{ box-shadow: 0 0 0 0 rgba(12,78,184,.45); } 50%{ box-shadow: 0 0 0 6px rgba(12,78,184,0); } }
   @keyframes bpFoil{ to{ background-position: -220% 0; } }
-  @keyframes bpFly{ 0%, 100%{ transform: rotate(90deg) translateX(0); } 50%{ transform: rotate(90deg) translateX(-2px); } }
+  @keyframes bpBob{ 0%, 100%{ transform: translateY(0); } 50%{ transform: translateY(-1.2px); } }
+  @keyframes bpCloud{ from{ transform: translateX(-130%); } to{ transform: translateX(var(--d, 1200%)); } }
+  @keyframes bpJet{
+    0%, 4%{ opacity:0; transform: rotate(-20deg) translateX(0); }
+    9%{ opacity:1; } 36%{ opacity:1; }
+    44%, 100%{ opacity:0; transform: rotate(-20deg) translateX(170px); }
+  }
+  @keyframes bpTwA{ 0%, 100%{ opacity: var(--stars); } 50%{ opacity: calc(var(--stars) * .35); } }
+  @keyframes bpTwB{ 0%, 100%{ opacity: calc(var(--stars) * .4); } 50%{ opacity: var(--stars); } }
+  @keyframes bpWin{ 0%, 100%{ opacity: var(--lights); } 50%{ opacity: calc(var(--lights) * .3); } }
+  @keyframes bpBeacon{ 0%, 55%{ opacity:1; } 56%, 100%{ opacity:.15; } }
+  @keyframes bpRwy{ to{ stroke-dashoffset: -6; } }
+  @keyframes bpRipple{ 0%{ transform: scale(1); opacity:.55; } 100%{ transform: scale(1.9); opacity:0; } }
+  @keyframes bpStamp{
+    0%{ opacity:0; transform: translateY(-12px) scale(1.7) rotate(calc(var(--r, -6deg) * 3)); }
+    60%{ opacity:1; transform: translateY(0) scale(.9) rotate(var(--r, -6deg)); }
+    100%{ opacity:1; transform: translateY(0) scale(1) rotate(var(--r, -6deg)); }
+  }
+  @keyframes bpPop{ from{ opacity:0; transform: translateY(6px); } to{ opacity:1; transform:none; } }
+  @keyframes bpGlint{ 0%, 70%{ filter: brightness(1); } 82%{ filter: brightness(1.35) saturate(1.2); } 100%{ filter: brightness(1); } }
 
   .boarding-pass.bp-in .bp-main > *{ animation: bpField .55s cubic-bezier(.22,1,.36,1) both; }
-  .boarding-pass.bp-in .bp-top{ animation-delay: .05s; }
-  .boarding-pass.bp-in .bp-title{ animation-delay: .10s; }
-  .boarding-pass.bp-in .bp-grid{ animation-delay: .16s; }
-  .boarding-pass.bp-in .bp-flight{ animation-delay: .26s; }
+  .boarding-pass.bp-in .bp-sky{ animation-delay: .02s; }
+  .boarding-pass.bp-in .bp-grid{ animation-delay: .14s; }
+  .boarding-pass.bp-in .bp-flight{ animation-delay: .24s; }
+  .boarding-pass.bp-in .bp-log{ animation-delay: .34s; }
+  .boarding-pass.bp-in .bp-micro{ animation-delay: .42s; }
   .boarding-pass.bp-in .bp-photo{ animation: bpField .6s .2s cubic-bezier(.34,1.56,.64,1) both; }
-  .boarding-pass.bp-in .bp-barcode, .boarding-pass.bp-in .bp-code{ animation: bpField .5s .35s ease both; }
+  .boarding-pass.bp-in .bp-barcode, .boarding-pass.bp-in .bp-code, .boarding-pass.bp-in .bp-seat, .boarding-pass.bp-in .bp-airline{ animation: bpField .5s .35s ease both; }
+
+  /* Cielo vivo */
+  .bp-cloud{ animation: bpCloud 60s linear infinite; }
+  .bp-cloud.c1{ animation-duration: 64s; animation-delay: -18s; }
+  .bp-cloud.c2{ animation-duration: 44s; animation-delay: -30s; }
+  .bp-cloud.c3{ animation-duration: 90s; animation-delay: -60s; }
+  .bp-jet{ animation: bpJet 19s 2.5s ease-in infinite; }
+  .bp-stars.a{ animation: bpTwA 3.6s ease-in-out infinite; }
+  .bp-stars.b{ animation: bpTwB 4.4s ease-in-out infinite; }
+  .bp-skyline .w{ animation: bpWin 3.8s ease-in-out infinite; animation-delay: var(--d, 0s); }
+  .bp-skyline .beacon{ animation: bpBeacon 1.8s steps(1) infinite; }
+  .bp-skyline .rwy{ animation: bpRwy 1.1s linear infinite; }
+  .bp-orb{ animation: bpGlint 9s ease-in-out infinite; }
 
   html body .boarding-pass::after{ animation: bpSheen 8s 1.4s ease-in-out infinite; }
   .bp-photo::before{ animation: bpSpin 9s linear infinite; }
   .bp-rank{ animation: bpFoil 5s linear infinite; }
   .bp-barcode::after{ animation: bpScan 4.2s 1.2s ease-in-out infinite; }
   .bp-status i{ animation: bpPing 2s ease-out infinite; }
-  .bp-route .current .dot{ animation: bpPulse 2.2s ease-in-out infinite; }
-  .bp-plane{ animation: bpFly 3s ease-in-out infinite; }
+  .bp-plane-in svg{ animation: bpBob 2.4s ease-in-out infinite; }
+  .bp-route .current .dot::before{ animation: bpRipple 2.4s ease-out infinite; }
+  .bp-route .done .dot{ animation: bpGlint 7s ease-in-out infinite; animation-delay: calc(var(--i, 0) * .9s); }
   .bp-photo:hover .bp-icon{ transform: scale(1.06); }
+
+  /* Despegue: JS pone .bp-fly al abrir la portada; las paradas caen una tras otra */
+  .boarding-pass.bp-fly .bp-route li{ animation: bpPop .5s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--i, 0) * 110ms + 150ms); }
+  .boarding-pass.bp-fly .bp-route li.done .dot{ animation: bpStamp .6s cubic-bezier(.34,1.3,.64,1) both; animation-delay: calc(var(--i, 0) * 110ms + 350ms); }
+  .boarding-pass.bp-fly .bp-apt{ animation: bpPop .5s ease both; }
 }
 @media (prefers-reduced-motion: reduce){
   html body .boarding-pass::after{ background-position: 0 0, 140% 0; }
+  .bp-jet{ display:none; }
 }
 
-/* ---------- Celular: talon en fila, menos adornos ---------- */
+/* =====================================================================
+   RESPONSIVO
+   ===================================================================== */
 @media (max-width: 620px){
   .bp-date{ margin-left:0; }
+  .bp-sky{ min-height: 144px; padding-bottom: 46px; }
+  html body .boarding-pass .bp-sky .bp-title{ font-size: 27px; }
   .bp-stub{ gap: 18px; justify-content:space-around; padding: 18px 14px; }
-  .bp-flight{ margin-left:2px; margin-right:2px; }
+  .bp-airline{ display:none; }
+  .bp-seat{ position:static; }
   .bp-barcode{ width:84px; }
 }
 @media (max-width: 380px){
+  .bp-sky{ padding-left:20px; padding-right:20px; margin-left:-24px; margin-right:-24px; }
   .bp-route .code{ font-size:8.5px; }
   .bp-stub{ gap: 10px; }
 }
@@ -174,4 +385,3 @@ html body .boarding-pass[data-tilt="on"]:hover{
 html body .bp-photo .bp-icon{ width:76px; height:76px; padding:0; overflow:hidden; border-radius:50%; }
 html body .bp-photo .bp-icon .avatar-art, html body .bp-photo .bp-icon .avatar-photo{ width:100%; height:100%; }
 html body .bp-photo .bp-icon > .icon{ width:34px; height:34px; }
-:root[data-theme="dark"] .bp-route .current .dot{ border-color:#9CC0F5; }

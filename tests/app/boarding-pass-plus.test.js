@@ -93,3 +93,31 @@ test("pase: codigo de barras propio por pasajero y puerta, y no se repinta si na
   assert.deepStrictEqual(a.errors.filter((e) => !/scrollIntoView/.test(e)), []);
   a.close();
 });
+
+test("pase: cielo segun la hora, bitacora, asiento propio y arco del avion", async () => {
+  const a = boot(), w = a.w, d = w.document;
+  const pass = d.getElementById("boarding-pass");
+  w.state.currentLevelIndex = 1; w.state.stamps = ["A1"]; w.state.profile.name = "Erick Maycon";
+  w.state.completedLessons = [w.lessonId("A1", 0), w.lessonId("A1", 1), w.lessonId("A2", 0)];
+  w.updateBoardingPass(); await sleep(30);
+  assert.match(pass.getAttribute("data-tod"), /^(dawn|day|dusk|night)$/);
+  assert.deepStrictEqual([5, 7, 8, 16, 17, 19, 20, 4].map(w.bpTod), ["dawn", "dawn", "day", "day", "dusk", "dusk", "night", "night"]);
+  assert.strictEqual(txt(d, "bp-log-stamps"), "1/6");
+  assert.strictEqual(txt(d, "bp-log-lessons"), "3");
+  assert.strictEqual(txt(d, "bp-log-miles"), "360");
+  assert.match(txt(d, "bp-seat"), /^Seat \d{1,2}[A-F]$/);
+  const seat = txt(d, "bp-seat");
+  w.state.profile.name = "Ana Paz"; w.updateBoardingPass();
+  assert.strictEqual(w.bpSeat("Erick Maycon"), seat.replace("Seat ", ""), "el asiento depende solo del nombre");
+  /* el avion va sobre el arco: extremos abajo, cima a mitad de ruta */
+  assert.strictEqual(w.bpArcY(0), 56); assert.strictEqual(w.bpArcY(1), 56); assert.strictEqual(w.bpArcY(0.5), 24);
+  assert.ok(w.bpArcAngle(0.1, 300) < 0 && w.bpArcAngle(0.9, 300) > 0 && Math.abs(w.bpArcAngle(0.5, 300)) < 1e-9);
+  const stops = [...d.querySelectorAll("#bp-route li")];
+  assert.strictEqual(stops.length, 6);
+  assert.ok(stops.every((li) => li.querySelector(".nm").textContent.length > 0), "cada parada lleva el nombre de su sello");
+  assert.strictEqual(parseFloat(stops[5].style.left), 100);
+  assert.strictEqual(parseFloat(stops[5].style.top), 56 - 14);
+  assert.strictEqual(parseFloat(d.getElementById("bp-plane").style.top).toFixed(1), w.bpArcY(0.2 + 0.2 * (1 / w.LESSONS.A2.length)).toFixed(1));
+  assert.deepStrictEqual(a.errors.filter((e) => !/scrollIntoView/.test(e)), []);
+  a.close();
+});
