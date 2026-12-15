@@ -174,6 +174,8 @@
       }
     }
     document.getElementById("hd-level-fill").style.width = Math.round((doneInLevel / lessons.length) * 100) + "%";
+    var hs = root.ownerDocument.querySelector(".hero-student");
+    if (hs) { hs.dataset.level = lvl.code; hs.style.setProperty("--p", Math.round((doneInLevel / lessons.length) * 100) + "%"); }
     document.getElementById("hd-level-label").textContent = doneInLevel + " of " + lessons.length + " lessons in " + lvl.code;
 
     var streak = currentStreak();
