@@ -95,3 +95,18 @@ test("recordatorios en navegador de PC: se explica sin ofrecer la descarga", () 
   assert.strictEqual(info.querySelector("a"), null);
   a.close();
 });
+
+test("perfil: cabe un nombre completo con dos apellidos", () => {
+  const a = loadApp({ native: false }), w = a.w, d = w.document;
+  a.loginStudent("u1", "Erick", "901V");
+  const inp = d.getElementById("profile-name-input");
+  assert.ok(Number(inp.getAttribute("maxlength")) >= 50, "limite holgado");
+  const full = "Erick Maycon Aragon Villagomez";
+  assert.ok(full.length > 28);
+  d.getElementById("profile-open").click();
+  inp.value = full;
+  d.getElementById("profile-save").click();
+  assert.strictEqual(w.state.profile.name, full);
+  assert.strictEqual(d.getElementById("bp-name").textContent, full);
+  a.close();
+});
