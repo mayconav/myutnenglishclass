@@ -59,6 +59,68 @@
     return -1;
   }
 
+
+  /* ---- Detalles visuales del panel: numeros que suben, anillo de XP, pips de sellos, entrada al abrir la portada ---- */
+  function hdReduced() { return !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches); }
+  var HD_FMT = {};
+  function hdNow() { return window.performance && performance.now ? performance.now() : Date.now(); }
+  function hdCount(id, to, fmt, fromOverride) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    fmt = fmt || HD_FMT[id] || String;
+    HD_FMT[id] = fmt;
+    var from = fromOverride !== undefined ? fromOverride : (parseInt(el.getAttribute("data-n") || "0", 10) || 0);
+    el.setAttribute("data-n", String(to));
+    if (from === to || hdReduced() || typeof requestAnimationFrame !== "function" || el.offsetParent === null) { el.textContent = fmt(to); return; }
+    var t0 = hdNow(), dur = 800;
+    el.textContent = fmt(from);
+    (function step() {
+      var k = Math.min(1, (hdNow() - t0) / dur);
+      el.textContent = k >= 1 ? fmt(to) : fmt(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3))));
+      if (k < 1) requestAnimationFrame(step);
+    })();
+  }
+  function hdPaintExtras() {
+    var ring = document.getElementById("hd-xp-ring");
+    if (ring && typeof rankOf === "function") ring.style.strokeDasharray = rankOf(state.skillsXP).into + " 100";
+    var pips = document.querySelectorAll("#hd-stamp-pips i");
+    for (var i = 0; i < pips.length; i++) pips[i].className = i < state.stamps.length ? "on" : "";
+    var root = document.getElementById("home-dash");
+    if (root) root.classList.toggle("has-streak", currentStreak() > 0);
+  }
+  /* Cada vez que el panel entra en pantalla: las tarjetas caen en cascada, los numeros suben desde 0 y el anillo se llena */
+  function hdFly(el) {
+    if (!el || hdReduced()) return;
+    el.classList.remove("hd-fly"); void el.offsetWidth; el.classList.add("hd-fly");
+  }
+  var hdObs = null;
+  function hdInitFx() {
+    if (hdObs || typeof IntersectionObserver !== "function") return;
+    var dash = document.getElementById("home-dash"), extras = document.getElementById("hd-extras");
+    if (!dash) return;
+    hdObs = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var el = en.target;
+        if (!en.isIntersecting) { el.removeAttribute("data-flown"); return; }
+        if (el.getAttribute("data-flown") === "1") return;
+        el.setAttribute("data-flown", "1");
+        hdFly(el);
+        if (el === dash) {
+          hdCount("hd-streak", currentStreak(), undefined, 0);
+          hdCount("hd-xp", state.skillsXP, undefined, 0);
+          hdCount("hd-stamps", state.stamps.length, undefined, 0);
+          var ring = document.getElementById("hd-xp-ring");
+          if (ring && !hdReduced() && typeof rankOf === "function") {
+            ring.style.transition = "none"; ring.style.strokeDasharray = "0 100"; void ring.getBoundingClientRect();
+            ring.style.transition = ""; ring.style.strokeDasharray = rankOf(state.skillsXP).into + " 100";
+          }
+        }
+      });
+    }, { threshold: 0.25 });
+    hdObs.observe(dash);
+    if (extras) hdObs.observe(extras);
+  }
+
   function renderHomeDash() {
     var root = document.getElementById("home-dash");
     if (!root) return;
@@ -115,10 +177,11 @@
     document.getElementById("hd-level-label").textContent = doneInLevel + " of " + lessons.length + " lessons in " + lvl.code;
 
     var streak = currentStreak();
-    document.getElementById("hd-streak").textContent = streak;
     document.getElementById("hd-streak-label").textContent = streak > 0 ? "day streak" : "start one today";
-    document.getElementById("hd-xp").textContent = state.skillsXP;
-    document.getElementById("hd-stamps").textContent = state.stamps.length + "/" + LEVELS.length;
+    hdCount("hd-streak", streak);
+    hdCount("hd-xp", state.skillsXP);
+    hdCount("hd-stamps", state.stamps.length, function (n) { return n + "/" + LEVELS.length; });
+    hdPaintExtras();
     root.querySelector(".hd-stat-streak").classList.toggle("is-on", streak > 0);
     root.querySelector(".hd-stat-xp").classList.toggle("is-on", state.skillsXP > 0);
     root.querySelector(".hd-stat-stamps").classList.toggle("is-on", state.stamps.length > 0);
@@ -132,6 +195,12 @@
       pip.className = "hd-pip" + (i < count ? " on" : "");
       pips.appendChild(pip);
     }
+    var coin = document.createElement("span");   /* moneda del bono: se enciende al cumplir la meta */
+    coin.className = "hd-bonus" + (d.bonus ? " on" : "");
+    coin.textContent = "+" + DAILY_BONUS_XP;
+    coin.title = "Bonus XP for finishing the daily goal";
+    pips.appendChild(coin);
+    root.style.setProperty("--goal", (count / DAILY_GOAL).toFixed(3));
     var goalText = document.getElementById("hd-goal-text");
     var goalHint = document.getElementById("hd-goal-hint");
     if (d.bonus) {
@@ -148,6 +217,7 @@
         count: count, goal: DAILY_GOAL, bonus: !!d.bonus
       });
     }
+    hdInitFx();
     if (typeof renderRewardsUI === "function") renderRewardsUI();
     if (typeof renderHomeExtras === "function") renderHomeExtras();
     if (typeof renderAssignments === "function") renderAssignments();

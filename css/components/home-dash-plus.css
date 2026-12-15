@@ -1,0 +1,282 @@
+/* Panel "Your day" de la portada: franja de estadisticas (racha con brasas, XP con anillo, sellos con pips),
+   rango con avioncito, meta diaria con ruta y moneda de bono, y las tres tarjetas (repaso en mazo, semana como
+   ruta de vuelo, ranking con podio). Se llena desde home-dashboard.js, motivation.js y rewards.js.
+   Las animaciones continuas usan solo transform/opacity y respetan "reducir movimiento". */
+
+/* ---------- Tarjeta principal ---------- */
+html body .home-dash{ overflow: hidden; isolation: isolate; }
+html body .home-dash > *{ position: relative; z-index: 1; }
+html body .home-dash::before{   /* arcos de radar en la esquina, como el fondo de un billete */
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background:
+    repeating-radial-gradient(circle at 104% -8%, rgba(12,78,184,.07) 0 1px, transparent 1px 13px),
+    radial-gradient(360px 160px at 100% 0, rgba(232,185,58,.12), transparent 70%);
+  -webkit-mask-image: linear-gradient(200deg, #000 0%, transparent 62%);
+          mask-image: linear-gradient(200deg, #000 0%, transparent 62%);
+}
+html body .home-dash::after{    /* destello que cruza la tarjeta de vez en cuando */
+  content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(112deg, transparent 40%, rgba(255,255,255,.55) 50%, transparent 60%);
+  background-size: 260% 100%; background-position: 140% 0;
+}
+:root[data-theme="dark"] .home-dash::before{
+  background:
+    repeating-radial-gradient(circle at 104% -8%, rgba(127,168,234,.10) 0 1px, transparent 1px 13px),
+    radial-gradient(360px 160px at 100% 0, rgba(232,185,58,.14), transparent 70%);
+}
+:root[data-theme="dark"] .home-dash::after{ background-image: linear-gradient(112deg, transparent 40%, rgba(255,255,255,.12) 50%, transparent 60%); }
+
+/* Globo de Skye con colita y luz suave */
+html body .sk-home .sk-bubble{
+  position: relative; box-shadow: 0 8px 18px -10px rgba(12,78,184,.4);
+  background: linear-gradient(180deg, var(--surface, #fff), color-mix(in srgb, var(--blue, #0C4EB8) 5%, var(--surface, #fff)));
+}
+html body .sk-home .sk-bubble::before{
+  content: ""; position: absolute; left: -7px; top: 50%; width: 11px; height: 11px; margin-top: -5.5px; transform: rotate(45deg);
+  background: inherit; border-left: 1px solid var(--border); border-bottom: 1px solid var(--border); border-radius: 0 0 0 3px;
+}
+
+/* ---------- Tarjetas de estadisticas ---------- */
+html body .hd-stat{
+  position: relative; overflow: hidden; isolation: isolate; gap: 4px; padding: 16px 6px 12px;
+  --glow: rgba(232,185,58,.55);
+  transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s ease;
+}
+html body .hd-stat-streak{ --glow: rgba(217,114,12,.5); }
+html body .hd-stat:hover{ transform: translateY(-4px) scale(1.025); box-shadow: 0 16px 28px -14px var(--glow); }
+html body .hd-stat-num{ gap: 8px; }
+.hd-ico{ position: relative; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; flex: none; }
+html body .hd-ico .icon{ position: relative; z-index: 1; width: 22px; height: 22px; }
+.hd-ico::before{   /* aureola tras el icono */
+  content: ""; position: absolute; inset: 0; border-radius: 50%; opacity: 0; transform: scale(.7);
+  background: radial-gradient(circle, var(--glow), transparent 68%); transition: opacity .4s, transform .4s;
+}
+.hd-stat.is-on .hd-ico::before{ opacity: .85; transform: scale(1.25); }
+.hd-stat-streak.is-on .hd-ico .icon{ color: var(--orange, #D9720C); filter: drop-shadow(0 0 5px rgba(217,114,12,.6)); }
+
+/* Brasas que suben de la flama de la racha */
+.hd-fx{ position: absolute; left: 50%; top: 40%; width: 0; height: 0; pointer-events: none; z-index: 0; }
+.hd-fx i{ position: absolute; width: 4px; height: 4px; border-radius: 50%; opacity: 0; background: #ffb347; box-shadow: 0 0 6px 1px rgba(255,150,50,.8); }
+.hd-fx i:nth-child(1){ left: -20px; } .hd-fx i:nth-child(2){ left: -13px; width: 3px; height: 3px; } .hd-fx i:nth-child(3){ left: -26px; width: 3px; height: 3px; }
+
+/* Anillo de XP hacia el siguiente rango */
+.hd-ring{ position: absolute; inset: -2px; width: 44px; height: 44px; transform: rotate(-90deg); overflow: visible; }
+.hd-ring circle{ fill: none; stroke-width: 3.2; }
+.hd-ring .trk{ stroke: rgba(12,78,184,.14); }
+.hd-ring .arc{ stroke: var(--lp-gold, #E8B93A); stroke-linecap: round; stroke-dasharray: 0 100; transition: stroke-dasharray 1.3s cubic-bezier(.22,1,.36,1); filter: drop-shadow(0 0 3px rgba(232,185,58,.75)); }
+:root[data-theme="dark"] .hd-ring .trk{ stroke: rgba(255,255,255,.16); }
+
+/* Seis pips: un sello por nivel */
+.hd-pips6{ display: flex; gap: 5px; margin-top: 5px; }
+.hd-pips6 i{ width: 8px; height: 8px; border-radius: 50%; background: rgba(18,18,18,.1); box-shadow: inset 0 0 0 1.5px rgba(18,18,18,.18); transition: background .3s, box-shadow .3s; }
+.hd-pips6 i.on{ background: radial-gradient(circle at 35% 30%, #fff3bd, #E8B93A 60%, #b8860b); box-shadow: 0 0 0 1.5px rgba(184,134,11,.5), 0 0 7px rgba(232,185,58,.8); }
+:root[data-theme="dark"] .hd-pips6 i:not(.on){ background: rgba(255,255,255,.12); box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.22); }
+.hd-stat-stamps .hd-ico{ overflow: hidden; }
+.hd-stat-stamps .hd-ico::after{ content: ""; position: absolute; inset: 0; z-index: 2; background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.85) 50%, transparent 62%); background-size: 280% 100%; background-position: 150% 0; }
+
+/* ---------- Rango ---------- */
+html body .hd-rank{ position: relative; overflow: hidden; padding: 14px 16px 12px; }
+html body .hd-rank-title{ display: flex; align-items: center; gap: 0; }
+.rk-badge{ display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; margin-right: 9px; border-radius: 50%; color: #5a4200;
+  background: linear-gradient(135deg, #FFF0BC, #E8B93A); box-shadow: 0 0 0 3px rgba(232,185,58,.22), 0 4px 8px -3px rgba(150,105,0,.55); }
+.rk-badge svg{ width: 13px; height: 13px; }
+html body .hd-rank-hint{
+  padding: 3px 10px; border-radius: 999px; font: 700 11.5px/1.3 var(--font-display); color: var(--blue);
+  background: color-mix(in srgb, var(--blue, #0C4EB8) 9%, transparent);
+}
+:root[data-theme="dark"] .hd-rank-hint{ color: #9CC0F5; }
+html body .hd-rank-bar{ position: relative; overflow: visible; height: 12px; margin-top: 14px; background: rgba(18,18,18,.09); box-shadow: inset 0 1px 2px rgba(0,0,0,.12); }
+:root[data-theme="dark"] .hd-rank-bar{ background: rgba(255,255,255,.12); }
+html body .hd-rank-bar .rk-fill{ position: relative; overflow: hidden; box-shadow: 0 0 12px rgba(255,194,60,.55); }
+.rk-tick{ position: absolute; top: 2px; bottom: 2px; width: 2px; border-radius: 2px; background: rgba(255,255,255,.75); z-index: 1; }
+.rk-tick:nth-of-type(1){ left: 25%; } .rk-tick:nth-of-type(2){ left: 50%; } .rk-tick:nth-of-type(3){ left: 75%; }
+.rk-plane{
+  position: absolute; z-index: 2; top: 50%; left: var(--rk, 0%); width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%;
+  display: grid; place-items: center; color: #fff; background: var(--blue); transform: rotate(90deg);
+  box-shadow: 0 0 0 3px var(--paper), 0 6px 12px -4px rgba(12,78,184,.75); transition: left .9s cubic-bezier(.22,1,.36,1);
+}
+.rk-plane svg{ width: 12px; height: 12px; display: block; }
+.rk-ends{ display: flex; justify-content: space-between; margin-top: 8px; font: 600 9px var(--font-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); }
+
+/* ---------- Meta diaria: checkpoints en ruta + moneda de bono ---------- */
+html body .hd-goal{ position: relative; overflow: hidden; }
+html body .hd-pips{ position: relative; align-items: center; gap: 12px; }
+html body .hd-pips::before{   /* ruta punteada */
+  content: ""; position: absolute; left: 10px; right: 14px; top: 50%; height: 2px; margin-top: -1px; z-index: 0;
+  background: repeating-linear-gradient(90deg, rgba(18,18,18,.25) 0 4px, transparent 4px 8px);
+}
+html body .hd-pips::after{    /* tramo recorrido */
+  content: ""; position: absolute; left: 10px; top: 50%; height: 3px; margin-top: -1.5px; z-index: 0; border-radius: 3px;
+  width: calc((100% - 38px) * var(--goal, 0)); background: linear-gradient(90deg, var(--green, #0C9C61), var(--lp-gold, #E8B93A));
+  transition: width .6s cubic-bezier(.22,1,.36,1);
+}
+:root[data-theme="dark"] .hd-pips::before{ background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 4px, transparent 4px 8px); }
+html body .hd-pip{ position: relative; z-index: 1; width: 22px; height: 22px; background: var(--paper); border-width: 2px; }
+html body .hd-pip.on{ background: var(--green); box-shadow: 0 0 0 4px color-mix(in srgb, var(--green) 20%, transparent); }
+.hd-pip.on::after{ content: ""; position: absolute; left: 50%; top: 50%; width: 5px; height: 9px; margin: -6px 0 0 -2.5px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+.hd-bonus{
+  position: relative; z-index: 1; display: grid; place-items: center; width: 30px; height: 30px; margin-left: 4px; border-radius: 50%;
+  font: 800 10px/1 var(--font-display); letter-spacing: -.01em; color: rgba(18,18,18,.4); background: var(--paper); border: 2px dashed rgba(18,18,18,.28);
+}
+.hd-bonus.on{
+  color: #3b2a00; border: 0; background: radial-gradient(circle at 34% 28%, #fff7d6, #F4CF5C 55%, #D9A62A);
+  box-shadow: inset 0 0 0 2px #b8860b, inset 0 0 0 4px rgba(255,255,255,.65), 0 0 14px rgba(232,185,58,.8);
+}
+:root[data-theme="dark"] .hd-bonus:not(.on){ color: rgba(255,255,255,.5); border-color: rgba(255,255,255,.35); }
+html body .hd-goal-text{ font-size: 16px; }
+html body .home-dash.goal-done .hd-goal{ background: linear-gradient(135deg, color-mix(in srgb, var(--green) 12%, var(--paper)), color-mix(in srgb, var(--lp-gold, #E8B93A) 16%, var(--paper))); }
+html body .home-dash.goal-done .hd-goal::before{   /* confeti quieto cuando se cumple la meta */
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .7;
+  background:
+    radial-gradient(3px 3px at 12% 22%, #E8B93A 50%, transparent 52%), radial-gradient(3px 3px at 34% 78%, #0C9C61 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 58% 16%, #E2141B 50%, transparent 52%), radial-gradient(3px 3px at 80% 70%, #0C4EB8 50%, transparent 52%),
+    radial-gradient(2.5px 2.5px at 92% 28%, #E8B93A 50%, transparent 52%), radial-gradient(2.5px 2.5px at 70% 90%, #E8B93A 50%, transparent 52%);
+}
+
+/* ---------- Tres tarjetas inferiores ---------- */
+html body .hd-extras .hx-card{ position: relative; overflow: hidden; transition: transform .3s cubic-bezier(.22,1,.36,1), box-shadow .3s ease; }
+html body .hd-extras .hx-card:hover{ transform: translateY(-5px); box-shadow: 0 20px 34px -18px rgba(6,27,69,.4); }
+html body .hd-extras .hx-card::before{
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: repeating-radial-gradient(circle at 108% 112%, rgba(12,78,184,.06) 0 1px, transparent 1px 11px);
+  -webkit-mask-image: linear-gradient(120deg, transparent 40%, #000); mask-image: linear-gradient(120deg, transparent 40%, #000);
+}
+html body .hd-extras .hx-card > *{ position: relative; z-index: 1; }
+.hx-head{ display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.hx-main{ min-width: 0; }
+
+/* Repaso: mazo de tarjetas con contador */
+.hx-deck{ position: relative; flex: none; width: 44px; height: 54px; margin: 2px 8px 0 0; }
+.hx-deck i{ position: absolute; inset: 0; border-radius: 8px; background: var(--surface); border: 1.5px solid rgba(12,78,184,.38); }
+.hx-deck i:nth-child(1){ transform: rotate(-11deg) translate(-3px, 1px); background: color-mix(in srgb, var(--blue, #0C4EB8) 7%, var(--surface)); }
+.hx-deck i:nth-child(2){
+  transform: rotate(-2deg);
+  background: repeating-linear-gradient(180deg, transparent 0 11px, rgba(12,78,184,.2) 11px 13px) 6px 8px / 28px 100% no-repeat, var(--surface);
+  box-shadow: 0 8px 14px -8px rgba(12,78,184,.5);
+}
+.hx-deck b{
+  position: absolute; top: -7px; right: -9px; z-index: 2; min-width: 22px; height: 22px; padding: 0 5px; border-radius: 999px; box-sizing: border-box;
+  display: grid; place-items: center; font: 800 12px/1 var(--font-display); color: #fff; background: #3a9d6b; box-shadow: 0 0 0 2px var(--surface);
+}
+.hx-deck.is-due b{ background: var(--orange, #D9720C); }
+.hx-deck:not(.is-due) b::before{ content: ""; width: 4px; height: 8px; margin-top: -2px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.hx-chip{ display: inline-block; margin: 0 2px; padding: 1px 8px; border-radius: 6px; font: 700 12px var(--font-mono); color: #b45309; background: #FFF6E0; border: 1px dashed rgba(217,114,12,.55); transform: rotate(-2deg); }
+:root[data-theme="dark"] .hx-chip{ color: #FFC78A; background: rgba(217,114,12,.16); }
+.hx-btn.is-due{ box-shadow: 0 0 0 0 rgba(12,78,184,.45); }
+
+/* Semana: ruta de vuelo con sellos y avion sobre hoy */
+#hx-week .week-strip{ position: relative; max-width: none; margin: 26px 0 6px; }
+#hx-week .week-strip::before{
+  content: ""; position: absolute; left: calc(100% / 14); right: calc(100% / 14); top: 15px; height: 2px; margin-top: -1px;
+  background: repeating-linear-gradient(90deg, rgba(18,18,18,.26) 0 4px, transparent 4px 8px);
+}
+#hx-week .week-strip::after{
+  content: ""; position: absolute; left: calc(100% / 14); top: 14px; height: 4px; margin-top: -1px; border-radius: 4px; transform-origin: left;
+  width: calc((100% - 100% / 7) * var(--wk, 0)); background: linear-gradient(90deg, var(--blue), var(--lp-gold, #E8B93A));
+  box-shadow: 0 0 8px rgba(232,185,58,.6);
+}
+:root[data-theme="dark"] #hx-week .week-strip::before{ background: repeating-linear-gradient(90deg, rgba(255,255,255,.3) 0 4px, transparent 4px 8px); }
+#hx-week .week-dot{ position: relative; z-index: 1; }
+#hx-week .week-mark{ position: relative; z-index: 1; }
+#hx-week .week-dot.on .week-mark{
+  border: 0; color: #4a3500; transform: rotate(var(--r, -5deg));
+  background: radial-gradient(circle at 34% 28%, #fff7d6, #F4CF5C 55%, #D9A62A);
+  box-shadow: inset 0 0 0 2px #b8860b, inset 0 0 0 4px rgba(255,255,255,.65), 0 4px 8px -3px rgba(150,105,0,.6);
+}
+#hx-week .week-dot:nth-child(2n).on .week-mark{ --r: 6deg; } #hx-week .week-dot:nth-child(3n).on .week-mark{ --r: -8deg; }
+#hx-week .week-dot.on.today .week-mark{ box-shadow: inset 0 0 0 2px #b8860b, inset 0 0 0 4px rgba(255,255,255,.65), 0 0 0 4px rgba(232,185,58,.3); }
+#hx-week .week-dot.today:not(.on) .week-mark{ border-color: var(--blue); background: var(--paper); box-shadow: 0 0 0 3px rgba(12,78,184,.2); }
+#hx-week .week-dot.today::before{   /* avion apuntando al dia de hoy */
+  content: ""; position: absolute; top: -21px; left: 50%; width: 15px; height: 15px; margin-left: -7.5px; background: var(--blue); transform: rotate(180deg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:root[data-theme="dark"] #hx-week .week-dot.today::before{ background: #9CC0F5; }
+
+/* Ranking: podio que ilumina tu lugar */
+.hx-podium{ position: relative; display: flex; align-items: flex-end; gap: 4px; flex: none; height: 56px; margin: 14px 4px 0 0; }
+.hx-podium span{
+  position: relative; display: block; width: 18px; border-radius: 5px 5px 0 0; transform-origin: bottom;
+  background: linear-gradient(180deg, rgba(12,78,184,.24), rgba(12,78,184,.08)); box-shadow: inset 0 0 0 1px rgba(12,78,184,.18);
+}
+.hx-podium .p1{ height: 46px; } .hx-podium .p2{ height: 33px; } .hx-podium .p3{ height: 23px; }
+.hx-podium span::after{ position: absolute; left: 0; right: 0; bottom: 3px; text-align: center; font: 800 10px/1 var(--font-display); color: rgba(12,78,184,.55); }
+.hx-podium .p1::after{ content: "1"; } .hx-podium .p2::after{ content: "2"; } .hx-podium .p3::after{ content: "3"; }
+.hx-podium span i{ position: absolute; left: 50%; top: -13px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: rgba(12,78,184,.28); }
+.hx-podium.me-1 .p1, .hx-podium.me-2 .p2, .hx-podium.me-3 .p3{ box-shadow: inset 0 0 0 1px rgba(255,255,255,.5), 0 0 14px rgba(232,185,58,.7); }
+.hx-podium.me-1 .p1{ background: linear-gradient(180deg, #FFE08A, #E8B93A); }
+.hx-podium.me-2 .p2{ background: linear-gradient(180deg, #E6EAEF, #B7BEC8); }
+.hx-podium.me-3 .p3{ background: linear-gradient(180deg, #E8B48C, #CD8F5C); }
+.hx-podium.me-1 .p1::after, .hx-podium.me-2 .p2::after, .hx-podium.me-3 .p3::after{ color: #3A2A00; }
+.hx-podium.me-1 .p1 i, .hx-podium.me-2 .p2 i, .hx-podium.me-3 .p3 i{ width: 12px; height: 12px; margin-left: -6px; top: -17px; background: var(--blue); box-shadow: 0 0 0 2px var(--surface), 0 0 10px rgba(12,78,184,.6); }
+.hx-podium.me-1::before{   /* corona sobre el primer lugar */
+  content: ""; position: absolute; left: 50%; top: -14px; width: 16px; height: 11px; margin-left: -8px; z-index: 2;
+  background: linear-gradient(180deg, #FFE08A, #E8B93A); clip-path: polygon(0 100%, 0 20%, 25% 55%, 50% 0, 75% 55%, 100% 20%, 100% 100%);
+  filter: drop-shadow(0 1px 2px rgba(120,84,0,.5));
+}
+:root[data-theme="dark"] .hx-podium span{ background: linear-gradient(180deg, rgba(127,168,234,.3), rgba(127,168,234,.1)); }
+:root[data-theme="dark"] .hx-podium span::after{ color: rgba(190,214,255,.7); }
+
+/* ---------- Animacion ---------- */
+@media (prefers-reduced-motion: no-preference){
+  @keyframes hdRise{ from{ opacity: 0; transform: translateY(14px); } to{ opacity: 1; transform: none; } }
+  @keyframes hdSheen{ 0%, 62%{ background-position: 140% 0; } 100%{ background-position: -60% 0; } }
+  @keyframes hdEmber{ 0%{ opacity: 0; transform: translate(0, 0) scale(1); } 15%{ opacity: 1; } 100%{ opacity: 0; transform: translate(var(--dx, 4px), -34px) scale(.3); } }
+  @keyframes hdGlow{ 0%, 100%{ transform: scale(1.15); opacity: .7; } 50%{ transform: scale(1.4); opacity: 1; } }
+  @keyframes hdPulse{ 0%, 100%{ box-shadow: 0 0 0 0 rgba(12,78,184,.45); } 60%{ box-shadow: 0 0 0 10px rgba(12,78,184,0); } }
+  @keyframes hdCoin{ 0%, 100%{ transform: translateY(0) scale(1); } 50%{ transform: translateY(-3px) scale(1.07); } }
+  @keyframes hdShine{ 0%, 55%{ background-position: 150% 0; } 100%{ background-position: -50% 0; } }
+  @keyframes hdPop{ 0%{ transform: scale(.4); } 70%{ transform: scale(1.3); } 100%{ transform: scale(1); } }
+  @keyframes hdWobble{ 0%, 86%, 100%{ transform: rotate(0); } 90%{ transform: rotate(-5deg); } 94%{ transform: rotate(4deg); } 97%{ transform: rotate(-2deg); } }
+  @keyframes hdBob{ 0%, 100%{ transform: rotate(180deg) translateY(0); } 50%{ transform: rotate(180deg) translateY(-3px); } }
+  @keyframes hdRipple{ 0%{ transform: scale(1); opacity: .55; } 100%{ transform: scale(1.9); opacity: 0; } }
+  @keyframes hdLine{ from{ transform: scaleX(0); } to{ transform: scaleX(1); } }
+  @keyframes hdBar{ from{ transform: scaleY(0); } to{ transform: scaleY(1); } }
+  @keyframes hdWipe{ from{ clip-path: inset(0 100% 0 0); } to{ clip-path: inset(0 0 0 0); } }
+  @keyframes hdFlyPlane{ from{ left: 0; } to{ left: var(--rk, 0%); } }
+  @keyframes hdTwinkle{ 0%, 100%{ transform: scale(1); opacity: 1; } 50%{ transform: scale(.55); opacity: .5; } }
+
+  /* Entrada: se dispara cada vez que el panel entra en pantalla (home-dashboard.js pone .hd-fly) */
+  .home-dash.hd-fly > *{ animation: hdRise .6s cubic-bezier(.22,1,.36,1) both; }
+  .home-dash.hd-fly > .hd-stats{ animation-delay: .08s; } .home-dash.hd-fly > .hd-rank{ animation-delay: .16s; } .home-dash.hd-fly > .hd-goal{ animation-delay: .24s; }
+  .home-dash.hd-fly .hd-stat{ animation: hdRise .55s cubic-bezier(.22,1,.36,1) both; }
+  .home-dash.hd-fly .hd-stat:nth-child(1){ animation-delay: .12s; } .home-dash.hd-fly .hd-stat:nth-child(2){ animation-delay: .22s; } .home-dash.hd-fly .hd-stat:nth-child(3){ animation-delay: .32s; }
+  .home-dash.hd-fly .hd-rank .rk-fill{ animation: hdWipe 1.1s .35s cubic-bezier(.22,1,.36,1) both; }
+  .home-dash.hd-fly .hd-rank .rk-plane{ animation: hdFlyPlane 1.1s .35s cubic-bezier(.22,1,.36,1) both; }
+  .home-dash.hd-fly .hd-pips6 i.on{ animation: hdPop .4s both; }
+  .home-dash.hd-fly .hd-pips6 i:nth-child(1){ animation-delay: .5s; } .home-dash.hd-fly .hd-pips6 i:nth-child(2){ animation-delay: .6s; } .home-dash.hd-fly .hd-pips6 i:nth-child(3){ animation-delay: .7s; }
+  .home-dash.hd-fly .hd-pips6 i:nth-child(4){ animation-delay: .8s; } .home-dash.hd-fly .hd-pips6 i:nth-child(5){ animation-delay: .9s; } .home-dash.hd-fly .hd-pips6 i:nth-child(6){ animation-delay: 1s; }
+  #hd-extras.hd-fly .hx-card{ animation: hdRise .6s cubic-bezier(.22,1,.36,1) both; }
+  #hd-extras.hd-fly .hx-card:nth-child(1){ animation-delay: .05s; } #hd-extras.hd-fly .hx-card:nth-child(2){ animation-delay: .15s; } #hd-extras.hd-fly .hx-card:nth-child(3){ animation-delay: .25s; }
+  #hd-extras.hd-fly #hx-week .week-strip::after{ animation: hdLine 1.2s .4s cubic-bezier(.22,1,.36,1) both; }
+  #hd-extras.hd-fly .hx-podium span{ animation: hdBar .6s cubic-bezier(.34,1.4,.64,1) both; }
+  #hd-extras.hd-fly .hx-podium .p2{ animation-delay: .3s; } #hd-extras.hd-fly .hx-podium .p1{ animation-delay: .4s; } #hd-extras.hd-fly .hx-podium .p3{ animation-delay: .5s; }
+
+  /* Vida continua */
+  html body .home-dash::after{ animation: hdSheen 9s 2s ease-in-out infinite; }
+  .hd-stat-streak.is-on .hd-ico::before{ animation: hdGlow 2.2s ease-in-out infinite; }
+  .hd-stat-streak.is-on .hd-fx i{ animation: hdEmber 2.6s ease-out infinite; }
+  .hd-fx i:nth-child(1){ --dx: -6px; animation-delay: 0s; } .hd-fx i:nth-child(2){ --dx: 8px; animation-delay: .9s; } .hd-fx i:nth-child(3){ --dx: -2px; animation-delay: 1.7s; }
+  .hd-stat-stamps.is-on .hd-ico::after{ animation: hdShine 5s 1s ease-in-out infinite; }
+  html body .hd-stat.is-on::after{ animation: hdTwinkle 2.8s ease-in-out infinite; }
+  .hd-bonus.on{ animation: hdCoin 2.4s ease-in-out infinite; }
+  .hd-pip.on{ animation: hdPop .4s ease; }
+  .hx-deck.is-due{ animation: hdWobble 5s 1.5s ease-in-out infinite; }
+  .hx-btn.is-due{ animation: hdPulse 2.4s ease-out infinite; }
+  #hx-week .week-dot.today::before{ animation: hdBob 2s ease-in-out infinite; }
+  #hx-week .week-dot.today .week-mark::after{ content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--blue); animation: hdRipple 2.4s ease-out infinite; }
+  .hx-podium.me-1 .p1 i, .hx-podium.me-2 .p2 i, .hx-podium.me-3 .p3 i{ animation: hdCoin 2.2s ease-in-out infinite; }
+  .hx-podium.me-1::before{ animation: hdCoin 2.6s ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce){
+  html body .home-dash::after{ display: none; }
+  .hd-fx{ display: none; }
+}
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 620px){
+  .hd-ico{ width: 34px; height: 34px; } .hd-ring{ width: 38px; height: 38px; } html body .hd-ico .icon{ width: 19px; height: 19px; }
+  html body .hd-stat-num{ gap: 6px; }
+  .hd-pips6{ gap: 4px; } .hd-pips6 i{ width: 7px; height: 7px; }
+  .hx-deck{ transform: scale(.9); transform-origin: top right; }
+}

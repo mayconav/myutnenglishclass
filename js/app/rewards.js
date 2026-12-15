@@ -266,6 +266,11 @@
     if (name) name.textContent = r.name;
     if (lv) lv.textContent = "Lv " + r.number;
     if (fill) fill.style.width = r.into + "%";
+    var bar = root.querySelector(".hd-rank-bar");
+    if (bar) bar.style.setProperty("--rk", r.into + "%");   /* el avioncito de la barra va en la punta del relleno */
+    var from = root.querySelector(".rk-from"), to = root.querySelector(".rk-to");
+    if (from) from.textContent = r.name;
+    if (to) to.textContent = r.nextName || "Max";
     if (xp) animateNumber(xp, state.skillsXP);
     if (hint) hint.textContent = r.toNext + " XP to " + (r.nextName || "level " + (r.number + 1));
   }

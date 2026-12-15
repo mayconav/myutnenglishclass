@@ -87,7 +87,9 @@ function weekDays() {
 }
 
 function weekStripHtml() {
-  return '<ol class="week-strip" aria-label="Days you practiced this week">' + weekDays().map(function (d) {
+  var wd = weekDays(), ti = -1;
+  wd.forEach(function (d, i) { if (d.today) ti = i; });
+  return '<ol class="week-strip" style="--wk:' + (ti < 0 ? 1 : +(ti / 6).toFixed(3)) + '" aria-label="Days you practiced this week">' + wd.map(function (d) {
     var cls = "week-dot" + (d.active ? " on" : "") + (d.today ? " today" : "") + (d.future ? " future" : "");
     var text = d.name + (d.active ? ": practiced" : d.future ? "" : d.today ? ": not yet" : ": no practice");
     return '<li class="' + cls + '" title="' + text + '"><span class="week-mark" aria-hidden="true">' + (d.active ? UTNIcons.svg("check") : "") + '</span><span class="week-lbl" aria-hidden="true">' + d.label + '</span><span class="sr-only">' + text + "</span></li>";
@@ -350,11 +352,16 @@ function renderHomeExtras() {
     var weak = verbStatsWeakest(3).map(function (e) { var it = verbItemFromKey(e.key); return it ? it.answer : ""; }).filter(Boolean);
     var big = due ? due + (due === 1 ? " verb ready" : " verbs ready") : seen ? "All caught up" : "Start your first round";
     var sub = weak.length ? "Watch out for: " + weak.join(", ") : seen ? "Come back tomorrow for the next review." : "Short rounds of 8 verbs, adapted to you.";
+    var subHtml = weak.length
+      ? 'Watch out for: ' + weak.map(function (w) { return '<span class="hx-chip">' + lbEsc(w) + "</span>"; }).join(" ")
+      : lbEsc(sub);
     rv.innerHTML =
+      '<div class="hx-head"><div class="hx-main">' +
       '<p class="hx-eyebrow">' + UTNIcons.svg("refresh") + " Verb review</p>" +
-      '<p class="hx-big' + (due ? " is-hot" : "") + '">' + lbEsc(big) + "</p>" +
-      '<p class="hx-sub">' + lbEsc(sub) + "</p>" +
-      '<button type="button" class="btn btn-primary hx-btn" id="hx-review-go">' + (due ? "Review now" : "Practice") + "</button>";
+      '<p class="hx-big' + (due ? " is-hot" : "") + '">' + lbEsc(big) + "</p></div>" +
+      '<div class="hx-deck' + (due ? " is-due" : "") + '" aria-hidden="true"><i></i><i></i><b>' + (due ? due : "") + "</b></div></div>" +
+      '<p class="hx-sub">' + subHtml + "</p>" +
+      '<button type="button" class="btn btn-primary hx-btn' + (due ? " is-due" : "") + '" id="hx-review-go">' + (due ? "Review now" : "Practice") + "</button>";
     document.getElementById("hx-review-go").addEventListener("click", function () { goto("repaso"); });
   }
 
@@ -384,9 +391,13 @@ function renderHomeExtras() {
         fetchLeaderboard(false, LB_HOME_REFRESH_MS).then(function (rows) { if (rows) renderHomeExtras(); });
       }
     }
+    var place = (typeof pos !== "undefined" && pos && pos.pos) ? pos.pos : 0;
     rk.innerHTML =
+      '<div class="hx-head"><div class="hx-main">' +
       '<p class="hx-eyebrow">' + UTNIcons.svg("trophy") + " Group ranking</p>" +
-      '<p class="hx-big">' + lbEsc(line) + "</p>" +
+      '<p class="hx-big">' + lbEsc(line) + "</p></div>" +
+      '<div class="hx-podium' + (place ? " me-" + Math.min(place, 4) : "") + '" aria-hidden="true">' +
+      '<span class="p2"><i></i></span><span class="p1"><i></i></span><span class="p3"><i></i></span></div></div>' +
       '<p class="hx-sub">' + lbEsc(sub2) + "</p>" +
       '<button type="button" class="btn btn-ghost-light hx-btn" id="hx-rank-go">View ranking</button>';
     document.getElementById("hx-rank-go").addEventListener("click", function () {
