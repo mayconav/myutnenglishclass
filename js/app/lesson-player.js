@@ -181,6 +181,7 @@
     var lvl = LEVELS[levelIdx];
     var lesson = LESSONS[lvl.code][lessonIdx];
     document.getElementById("leccion-eyebrow").textContent = "Level " + lvl.code + " · Lesson " + (lessonIdx + 1) + " of " + LESSONS[lvl.code].length;
+    document.getElementById("view-leccion").dataset.level = lvl.code;
     document.getElementById("leccion-title").textContent = lesson.title;
     document.getElementById("leccion-desc").textContent = "Listen, read along, then take the quiz. Finish it and the lesson counts toward your stamp.";
     document.getElementById("player-total").textContent = lesson.captions.length + " lines";

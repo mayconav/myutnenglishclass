@@ -21,18 +21,41 @@
   content: ""; position: absolute; left: 50%; bottom: 6px; height: 50px;
   border-left: 3px dashed var(--u-gold); pointer-events: none;
 }
-#gates-grid .path-unit[data-level="C2"]::after{ display: none; }
-.path-unit[data-level="A1"]{ --city: "New York"; --dx: 288px; --dy: 120px; --from:#FFE3CC; --to:#DCEEFF; border-radius: 24px 24px 0 0; }
-.path-unit[data-level="A2"]{ --city: "London"; --dx: 0px; --dy: 159px; --from:#DCEEFF; --to:#C4E4FF; }
-.path-unit[data-level="B1"]{ --city: "Cape Town"; --dx: -70px; --dy: -171px; --from:#C4E4FF; --to:#D5F1EE; }
-.path-unit[data-level="B2"]{ --city: "Singapore"; --dx: -404px; --dy: -35px; --from:#D5F1EE; --to:#FFEDB8; }
-.path-unit[data-level="C1"]{ --city: "Sydney"; --dx: -587px; --dy: -171px; --from:#FFEDB8; --to:#F3D3E4; }
-.path-unit[data-level="C2"]{ --city: "Auckland"; --dx: -681px; --dy: -183px; --from:#F3D3E4; --to:#D3D2F5; border-radius: 0 0 24px 24px; }
+#gates-grid :is(.path-unit, #view-leccion)[data-level="C2"]::after{ display: none; }
+:is(.path-unit, #view-leccion)[data-level="A1"]{ --city: "New York"; --dx: 288px; --dy: 120px; --from:#FFE3CC; --to:#DCEEFF; border-radius: 24px 24px 0 0; }
+:is(.path-unit, #view-leccion)[data-level="A2"]{ --city: "London"; --dx: 0px; --dy: 159px; --from:#DCEEFF; --to:#C4E4FF; }
+:is(.path-unit, #view-leccion)[data-level="B1"]{ --city: "Cape Town"; --dx: -70px; --dy: -171px; --from:#C4E4FF; --to:#D5F1EE; }
+:is(.path-unit, #view-leccion)[data-level="B2"]{ --city: "Singapore"; --dx: -404px; --dy: -35px; --from:#D5F1EE; --to:#FFEDB8; }
+:is(.path-unit, #view-leccion)[data-level="C1"]{ --city: "Sydney"; --dx: -587px; --dy: -171px; --from:#FFEDB8; --to:#F3D3E4; }
+:is(.path-unit, #view-leccion)[data-level="C2"]{ --city: "Auckland"; --dx: -681px; --dy: -183px; --from:#F3D3E4; --to:#D3D2F5; border-radius: 0 0 24px 24px; }
 
 :root[data-theme="dark"] #gates-grid .path-unit{ --dot: rgba(160,190,255,.17); }
-:root[data-theme="dark"] .path-unit[data-level="A1"]{ --from:#2B1F2A; --to:#132440; }
-:root[data-theme="dark"] .path-unit[data-level="A2"]{ --from:#132440; --to:#10294A; }
-:root[data-theme="dark"] .path-unit[data-level="B1"]{ --from:#10294A; --to:#0F2C33; }
-:root[data-theme="dark"] .path-unit[data-level="B2"]{ --from:#0F2C33; --to:#2A2514; }
-:root[data-theme="dark"] .path-unit[data-level="C1"]{ --from:#2A2514; --to:#2A1830; }
-:root[data-theme="dark"] .path-unit[data-level="C2"]{ --from:#2A1830; --to:#0B1030; }
+:root[data-theme="dark"] :is(.path-unit, #view-leccion)[data-level="A1"]{ --from:#2B1F2A; --to:#132440; }
+:root[data-theme="dark"] :is(.path-unit, #view-leccion)[data-level="A2"]{ --from:#132440; --to:#10294A; }
+:root[data-theme="dark"] :is(.path-unit, #view-leccion)[data-level="B1"]{ --from:#10294A; --to:#0F2C33; }
+:root[data-theme="dark"] :is(.path-unit, #view-leccion)[data-level="B2"]{ --from:#0F2C33; --to:#2A2514; }
+:root[data-theme="dark"] :is(.path-unit, #view-leccion)[data-level="C1"]{ --from:#2A2514; --to:#2A1830; }
+:root[data-theme="dark"] :is(.path-unit, #view-leccion)[data-level="C2"]{ --from:#2A1830; --to:#0B1030; }
+
+/* Leccion: estas "de visita" en la ciudad de tu nivel */
+#view-leccion[data-level]{
+  --dot: rgba(10,42,102,.16); position: relative; isolation: isolate;
+  padding: 20px 16px; border-radius: 24px; background: linear-gradient(var(--from), var(--to) 480px, transparent);
+}
+#view-leccion[data-level]::before{
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 420px; z-index: -1; pointer-events: none; background: var(--dot);
+  -webkit-mask: url('../../img/world-dots.svg') calc(50% + var(--dx)) calc(50% + var(--dy)) / 1400px 544px repeat-x;
+  mask: url('../../img/world-dots.svg') calc(50% + var(--dx)) calc(50% + var(--dy)) / 1400px 544px repeat-x;
+}
+:root[data-theme="dark"] #view-leccion[data-level]{ --dot: rgba(160,190,255,.17); }
+#view-leccion[data-level] .section-head::before{
+  content: "✈ Now in " var(--city); display: table; margin-bottom: 10px; padding: 6px 14px; border-radius: 999px;
+  background: var(--u-navy); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 13px;
+  border-bottom: 2px solid var(--u-gold);
+}
+/* las lecciones son tramos de una misma ruta */
+#view-leccion #lesson-tabs{ gap: 18px; }
+#view-leccion #lesson-tabs .lesson-tab{ position: relative; }
+#view-leccion #lesson-tabs .lesson-tab + .lesson-tab::before{
+  content: ""; position: absolute; right: 100%; top: 50%; width: 18px; border-top: 2px dashed var(--u-gold); pointer-events: none;
+}
