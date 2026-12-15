@@ -115,5 +115,17 @@
   function photoOk(v) { return typeof v === "string" && v.length < 60000 && PHOTO_RE.test(v); }
   function photo(v) { return photoOk(v) ? '<img class="avatar-photo" src="' + v + '" alt="" draggable="false">' : ""; }
 
-  window.UTNIcons = { photo: photo, photoOk: photoOk, svg: svg, avatar: avatar, avatars: AVATAR_ICONS, legacy: LEGACY, has: function (n) { return !!(P[n] || ART[n]); } };
+  /* Sin foto: iniciales del nombre en un disco (azul marino con letras doradas, o el color elegido con letras blancas). */
+  function initials(name, bg) {
+    var w = String(name || "").trim().split(/\s+/).filter(Boolean);
+    var t = w.length > 1 ? Array.from(w[0])[0] + Array.from(w[1])[0] : Array.from(w[0] || "").slice(0, 2).join("");
+    if (!t) return svg("user");
+    t = t.toUpperCase().replace(/[&<>"']/g, "");
+    return '<svg class="avatar-art" viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+      '<circle cx="32" cy="32" r="31" fill="' + (bg || "#061B45") + '"/>' +
+      '<text x="32" y="33" text-anchor="middle" dominant-baseline="central" font-size="26" font-weight="700" ' +
+      'style="font-family:var(--font-display,system-ui,sans-serif)" fill="' + (bg ? "#fff" : "#E8B93A") + '">' + t + "</text></svg>";
+  }
+
+  window.UTNIcons = { photo: photo, initials: initials, photoOk: photoOk, svg: svg, avatar: avatar, avatars: AVATAR_ICONS, legacy: LEGACY, has: function (n) { return !!(P[n] || ART[n]); } };
 })();

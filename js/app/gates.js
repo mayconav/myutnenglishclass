@@ -23,9 +23,9 @@
   }
 
   var KIND_ICON = { reading: "book-open", writing: "pencil", speaking: "mic", letter: "mail" };
-  /* Tu avatar de perfil acompana el siguiente paso, como el buho de Duolingo */
+  /* Tu foto de perfil (o tus iniciales) acompana el siguiente paso, como el buho de Duolingo */
   function mascotSvg() {
-    try { return UTNIcons.svg(typeof normAvatar === "function" ? normAvatar(state.profile.avatar) : "owl"); } catch (e) { return ""; }
+    try { return typeof profileAvatarHtml === "function" ? profileAvatarHtml() : ""; } catch (e) { return ""; }
   }
 
   function pathNodes(code) {

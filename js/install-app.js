@@ -1,6 +1,6 @@
 /* Descarga de la app Android:
    - En el navegador de un Android: muestra un aviso arriba (se puede cerrar).
-   - Dentro de la app instalada o como PWA: oculta todo lo relacionado con descargar. */
+   - Dentro de la app instalada o como PWA, y en PC/laptop/iPhone: oculta todo lo relacionado con descargar. */
 (function () {
   function enApp() {
     try {
@@ -13,8 +13,9 @@
   var inApp = enApp();
   var esAndroid = /Android/i.test(navigator.userAgent);
 
-  // Dentro de la app: quita el enlace del footer
-  if (inApp) {
+  // Dentro de la app, o en una PC/laptop/iPhone (donde no se puede instalar el APK): quita el enlace del footer.
+  // Solo se ofrece la descarga en el navegador de un Android.
+  if (inApp || !esAndroid) {
     document.querySelectorAll('a[href="descargar.html"]').forEach(function (a) {
       var p = a.closest("p") || a;
       p.style.display = "none";
@@ -23,7 +24,6 @@
   }
 
   // En navegador Android: muestra el aviso (si no lo cerraron en los ultimos 7 dias)
-  if (!esAndroid) return;
   var KEY = "myutn_install_banner_closed";
   try {
     var t = parseInt(localStorage.getItem(KEY) || "0", 10);

@@ -399,11 +399,12 @@
   function hideWinModal() { bingoEl("bingo-win-modal").hidden = true; }
 
   /* ============ ROSTER (avatares de todos los jugadores) ============ */
-  /* Insignia del jugador: su foto de perfil si la tiene; si no, el avatar (icono + color) */
+  /* Insignia del jugador: su foto de perfil si la tiene; si no, sus iniciales sobre el color que eligio */
   function bingoBadgeHtml(p) {
     var ph = UTNIcons.photo(p.photo);
     if (ph) return '<span class="bingo-avatar-badge has-photo">' + ph + '</span>';
-    return '<span class="bingo-avatar-badge" style="background:' + (p.avatarColor || "#0C4EB8") + '">' + UTNIcons.avatar(p.avatarEmoji) + '</span>';
+    var col = p.avatarColor || "#0C4EB8";
+    return '<span class="bingo-avatar-badge" style="background:' + col + '">' + UTNIcons.initials(p.nombre, col) + '</span>';
   }
   function avatarChipHtml(p, opts) {
     opts = opts || {};
@@ -527,49 +528,39 @@
 
   /* ============ AVATAR ============ */
   function renderAvatarPicker() {
-    var emojiWrap = bingoEl("bingo-avatar-emojis");
     var colorWrap = bingoEl("bingo-avatar-colors");
-    if (emojiWrap && !emojiWrap.dataset.built) {
-      emojiWrap.innerHTML = BINGO_AVATAR_EMOJIS.map(function (em) {
-        return '<button type="button" class="bingo-avatar-option" data-emoji="' + em + '" aria-label="' + em.replace(/-/g, " ") + '">' + UTNIcons.avatar(em) + "</button>";
-      }).join("");
-      emojiWrap.dataset.built = "1";
-    }
     if (colorWrap && !colorWrap.dataset.built) {
       colorWrap.innerHTML = BINGO_AVATAR_COLORS.map(function (c) {
         return '<button type="button" class="bingo-color-option" data-color="' + c + '" style="background:' + c + '"></button>';
       }).join("");
       colorWrap.dataset.built = "1";
     }
-    updateAvatarPreview();
     var nameInput = bingoEl("bingo-avatar-nickname");
     if (nameInput && !nameInput.value) nameInput.value = bingoStudent.nombre || "";
+    updateAvatarPreview();
   }
 
   function updateAvatarPreview() {
-    var emojiWrap = bingoEl("bingo-avatar-emojis");
     var colorWrap = bingoEl("bingo-avatar-colors");
-    if (emojiWrap) Array.prototype.forEach.call(emojiWrap.children, function (btn) {
-      btn.classList.toggle("selected", btn.dataset.emoji === bingoAvatarPick.emoji);
-    });
     if (colorWrap) Array.prototype.forEach.call(colorWrap.children, function (btn) {
       btn.classList.toggle("selected", btn.dataset.color === bingoAvatarPick.color);
     });
     var preview = bingoEl("bingo-avatar-preview");
     if (preview) {
-      var avatarSig = bingoAvatarPick.emoji + bingoAvatarPick.color;
+      var nameInput = bingoEl("bingo-avatar-nickname");
+      var nick = (nameInput && nameInput.value.trim()) || bingoStudent.nombre || "";
+      var avatarSig = bingoAvatarPick.color + "|" + nick;
       var changed = preview.dataset.sig !== undefined && preview.dataset.sig !== avatarSig;
       preview.dataset.sig = avatarSig;
       var myPhoto = UTNIcons.photo(state.profile && state.profile.photo);
       preview.classList.toggle("has-photo", !!myPhoto);
-      /* Con foto de perfil no hace falta elegir icono ni color */
-      [emojiWrap, colorWrap].forEach(function (w) {
-        if (!w) return;
-        w.hidden = !!myPhoto;
-        if (w.previousElementSibling) w.previousElementSibling.hidden = !!myPhoto;
-      });
+      /* Con foto de perfil no hace falta elegir color */
+      if (colorWrap) {
+        colorWrap.hidden = !!myPhoto;
+        if (colorWrap.previousElementSibling) colorWrap.previousElementSibling.hidden = !!myPhoto;
+      }
       preview.style.background = myPhoto ? "" : bingoAvatarPick.color;
-      preview.innerHTML = myPhoto || UTNIcons.avatar(bingoAvatarPick.emoji);
+      preview.innerHTML = myPhoto || UTNIcons.initials(nick, bingoAvatarPick.color);
       if (changed && bingoMotionOk()) {
         preview.classList.remove("bump");
         void preview.offsetWidth;
@@ -760,13 +751,8 @@
     voiceToggle.addEventListener("change", function () { bingoVoiceOn = voiceToggle.checked; });
   }
 
-  var emojiWrapEl = bingoEl("bingo-avatar-emojis");
-  if (emojiWrapEl) emojiWrapEl.addEventListener("click", function (e) {
-    var btn = e.target.closest(".bingo-avatar-option");
-    if (!btn) return;
-    bingoAvatarPick.emoji = btn.dataset.emoji;
-    updateAvatarPreview();
-  });
+  var nickEl = bingoEl("bingo-avatar-nickname");
+  if (nickEl) nickEl.addEventListener("input", updateAvatarPreview);
 
   var colorWrapEl = bingoEl("bingo-avatar-colors");
   if (colorWrapEl) colorWrapEl.addEventListener("click", function (e) {

@@ -6,7 +6,6 @@
   function reloadAppState() {
     state = loadProgress();
     activeLevelIndex = state.currentLevelIndex;
-    selectedAvatar = normAvatar(state.profile.avatar);
     syncBadgesSilently();
     if (typeof updateTiNav === "function") updateTiNav();
     updateBoardingPass();

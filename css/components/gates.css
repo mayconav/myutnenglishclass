@@ -73,6 +73,7 @@
 .path-mascot{ position:absolute; right: calc(100% + 4px); top: -4px; width: 52px; height: 52px; padding: 7px; border-radius: 50%;
   background: var(--surface); border: 2px solid var(--blue); box-shadow: var(--shadow-card); animation: pathBob 1.6s ease-in-out infinite; }
 .path-mascot .icon, .path-mascot svg{ width:100%; height:100%; }
+.path-mascot:has(.avatar-photo), .path-mascot:has(.avatar-art){ padding:0; overflow:hidden; }
 @keyframes pathIn{ from{ opacity:0; transform: translateX(var(--x, 0)) translateY(18px) scale(.8); } }
 @media (prefers-reduced-motion: reduce){ .path-node{ animation:none; } .path-mascot{ animation:none; } }
 

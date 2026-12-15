@@ -224,7 +224,10 @@ function renderReminderCard() {
   if (!isNativeApp()) {
     controls.hidden = true;
     info.hidden = false;
-    info.innerHTML = 'Daily reminders work in the Android app. <a href="descargar.html">Download the app</a> to get a gentle nudge at the time you choose.';
+    /* El enlace de descarga solo se ofrece en celulares Android; en PC o laptop solo se explica */
+    info.innerHTML = /Android/i.test(navigator.userAgent || "")
+      ? 'Daily reminders work in the Android app. <a href="descargar.html">Download the app</a> to get a gentle nudge at the time you choose.'
+      : "Daily reminders work in the Android app on your phone.";
     return;
   }
   if (!ln) {

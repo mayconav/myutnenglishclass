@@ -327,7 +327,7 @@
             '<div class="bingo-roster-row' + (p.wonAt ? " won" : "") + (isNew ? " joined" : "") + '">' +
             (UTNIcons.photo(p.photo)
               ? '<span class="bingo-avatar-badge has-photo">' + UTNIcons.photo(p.photo) + '</span>'
-              : '<span class="bingo-avatar-badge" style="background:' + (p.avatarColor || "#0C4EB8") + '">' + UTNIcons.avatar(p.avatarEmoji) + '</span>') +
+              : '<span class="bingo-avatar-badge" style="background:' + (p.avatarColor || "#0C4EB8") + '">' + UTNIcons.initials(p.nombre, p.avatarColor || "#0C4EB8") + '</span>') +
             '<span class="bingo-roster-name">' + escapeHtmlBt(p.nombre || "Student") + '</span>' +
             '<span class="bingo-chip-count">' + count + '/' + total + '</span>' +
             (p.wonAt ? '<span class="bingo-crown">' + UTNIcons.svg("trophy") + '</span>' : "") +
