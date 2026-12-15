@@ -1,0 +1,55 @@
+/* Encabezado (js/app/header-plus.js): raya dorada deslizante bajo la pestana activa, progreso de lectura,
+   entrada escalonada al cargar, iconos que saltan y logo compacto al hacer scroll.
+   Solo transform/opacity (el estado "scrolled" no cambia la altura). */
+
+/* ---------- Raya deslizante ---------- */
+.main-nav{ position: relative; }
+.hd-ink{
+  position: absolute; left: 0; bottom: 0; height: 3px; width: var(--iw, 0px); border-radius: 3px 3px 0 0;
+  background: var(--u-gold, #E8B93A); transform: translateX(var(--ix, 0px)); opacity: 0; pointer-events: none;
+  box-shadow: 0 0 10px color-mix(in srgb, var(--u-gold, #E8B93A) 65%, transparent);
+}
+.main-nav.hd-ink-on .hd-ink{ opacity: 1; }
+.main-nav.hd-ink-on a.active{ border-color: transparent; }
+@media (prefers-reduced-motion: no-preference){
+  .main-nav.hd-ink-on .hd-ink{ transition: transform .45s cubic-bezier(.34,1.3,.5,1), width .45s cubic-bezier(.34,1.3,.5,1), opacity .2s; }
+}
+@media (max-width: 620px){ .hd-ink{ display: none; } .main-nav.hd-ink-on a.active{ border-color: var(--u-gold, #E8B93A); } }
+
+/* ---------- Progreso de lectura ---------- */
+.site-header{ --sp: 0; }
+.hd-progress{
+  position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 3; pointer-events: none;
+  background: linear-gradient(90deg, var(--u-gold, #E8B93A), var(--u-gold-soft, #F6DD8F));
+  transform-origin: 0 50%; transform: scaleX(var(--sp, 0)); opacity: 0;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--u-gold, #E8B93A) 70%, transparent);
+}
+.hd-progress.is-on{ opacity: 1; }
+@media (prefers-reduced-motion: no-preference){ .hd-progress{ transition: opacity .25s; } }
+
+/* ---------- Logo, iconos y detalles ---------- */
+.site-header .logo-mark{ transform-origin: 0 50%; }
+@media (prefers-reduced-motion: no-preference){
+  .site-header .logo-mark{ transition: scale .3s ease, rotate .35s cubic-bezier(.34,1.56,.64,1); }
+  .site-header .logo:hover .logo-mark{ rotate: -7deg; scale: 1.07; }
+  body.hdr-scrolled .site-header .logo-mark{ scale: .88; }
+  body.hdr-scrolled .site-header .logo:hover .logo-mark{ scale: .94; }
+  .site-header{ transition: box-shadow .3s ease; }
+  .main-nav a:hover .nav-ico{ animation: hdWiggle .5s ease; }
+  .profile-chip{ transition: scale .25s cubic-bezier(.34,1.56,.64,1); }
+  .profile-chip:hover{ scale: 1.07; }
+  .topbar-uni::before{ animation: hdPulse 3s ease-in-out infinite; }
+
+  /* Entrada al cargar */
+  .site-header .logo{ animation: hdDrop .55s cubic-bezier(.2,.8,.2,1) backwards; }
+  .main-nav a{ animation: hdDrop .5s cubic-bezier(.2,.8,.2,1) backwards; }
+  .main-nav a:nth-child(1){ animation-delay: .08s; } .main-nav a:nth-child(2){ animation-delay: .14s; }
+  .main-nav a:nth-child(3){ animation-delay: .20s; } .main-nav a:nth-child(4){ animation-delay: .26s; }
+  .main-nav a:nth-child(5){ animation-delay: .32s; } .main-nav a:nth-child(6){ animation-delay: .38s; }
+  .header-actions > *{ animation: hdDrop .5s cubic-bezier(.2,.8,.2,1) .3s backwards; }
+
+  @keyframes hdDrop{ from{ opacity: 0; transform: translateY(-10px); } to{ opacity: 1; transform: none; } }
+  @keyframes hdWiggle{ 0%,100%{ transform: none; } 30%{ transform: translateY(-3px) rotate(-8deg); } 60%{ transform: translateY(0) rotate(6deg); } }
+  @keyframes hdPulse{ 0%,100%{ scale: 1; opacity: 1; } 50%{ scale: 1.35; opacity: .65; } }
+}
+body.hdr-scrolled .site-header{ box-shadow: 0 14px 28px -12px rgba(6,27,69,.85); }
