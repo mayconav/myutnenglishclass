@@ -66,5 +66,6 @@
   "css/components/route-trail.css",
   "css/components/stamp-moment.css",
   "css/components/boarding-pass-plus.css",
-  "css/components/home-dash-plus.css"
+  "css/components/home-dash-plus.css",
+  "css/components/path-plus.css"
 ]

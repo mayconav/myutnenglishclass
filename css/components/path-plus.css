@@ -1,0 +1,108 @@
+/* Ruta de aprendizaje de la portada (js/app/path-plus.js): ruta A1 -> C2 con avion, entrada escalonada,
+   brillo que sigue al cursor y letra grande con paralaje. Solo usa transform/opacity/clip-path.
+   Sin JS o con "reducir movimiento" todo se ve completo y quieto. */
+
+/* ---------- Ruta con seis paradas ---------- */
+.pp-route{
+  --pp-gold: var(--u-gold, #E8B93A);
+  list-style: none; margin: 0 0 22px; padding: 0 6px; position: relative;
+  display: grid; grid-template-columns: repeat(6, 1fr); align-items: start;
+}
+.pp-route::before, .pp-route::after{   /* riel punteado + tramo recorrido */
+  content: ""; position: absolute; left: calc(100% / 12); right: calc(100% / 12); top: 8px; height: 0;
+  border-top: 2px dashed color-mix(in srgb, var(--text-muted, #7a8699) 55%, transparent);
+}
+.pp-route::after{
+  border-top: 3px solid var(--pp-gold); top: 7.5px; border-radius: 3px;
+  transform-origin: 0 50%; transform: scaleX(1);
+}
+.pp-stop{ position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.pp-stop i{
+  width: 18px; height: 18px; border-radius: 50%; box-sizing: border-box; display: block;
+  background: var(--surface, #fff); border: 3px solid var(--pp-c); box-shadow: 0 0 0 4px var(--surface, #fff);
+  transition: transform .3s cubic-bezier(.34,1.56,.64,1), background .25s, box-shadow .3s;
+}
+.pp-stop b{ font: 700 12px var(--font-display, inherit); letter-spacing: .04em; color: var(--pp-c); transition: transform .3s cubic-bezier(.34,1.56,.64,1); }
+.pp-a{ --pp-c: var(--green-dark, #0E7C4A); } .pp-b{ --pp-c: var(--blue, #0C4EB8); } .pp-c{ --pp-c: var(--red-dark, #B3141B); }
+:root[data-theme="dark"] .pp-a{ --pp-c: var(--green-light, #5FD3A0); }
+:root[data-theme="dark"] .pp-b{ --pp-c: #7FA8EA; }
+:root[data-theme="dark"] .pp-c{ --pp-c: var(--red-light, #FF8A8A); }
+:root[data-theme="dark"] .pp-stop i{ background: var(--surface, #12161C); box-shadow: 0 0 0 4px var(--surface, #12161C); }
+.pp-stop.is-hot i{ transform: scale(1.35); background: var(--pp-c); box-shadow: 0 0 0 4px var(--surface, #fff), 0 0 0 8px color-mix(in srgb, var(--pp-c) 28%, transparent); }
+.pp-stop.is-hot b{ transform: translateY(1px) scale(1.18); }
+.pp-route.has-hot .pp-stop:not(.is-hot){ opacity: .6; }
+.pp-plane{
+  position: absolute; left: calc(100% / 12); top: -2px; width: 22px; height: 22px; margin-left: -11px;
+  color: var(--pp-gold); opacity: 0; pointer-events: none; will-change: transform;
+}
+.pp-plane svg{ width: 100%; height: 100%; display: block; transform: rotate(45deg); fill: currentColor; stroke: none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+
+/* ---------- Tarjetas: brillo bajo el cursor y letra grande con paralaje ---------- */
+.cefr .path-band{ --gx: 50%; --gy: 0%; isolation: isolate; }
+.cefr .path-band::before{
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .3s;
+  background: radial-gradient(260px 200px at var(--gx) var(--gy), color-mix(in srgb, var(--band, var(--blue)) 20%, transparent), transparent 70%);
+}
+@media (hover: hover){ .cefr .path-band:hover::before{ opacity: 1; } }
+.cefr .path-band::after{
+  transform: translate3d(calc(var(--px, 0) * -16px), calc(var(--py, 0) * -10px), 0);
+  transition: transform .35s ease-out;
+}
+
+/* ---------- Boton: avion que despega y brillo ---------- */
+.cefr .path-cta .btn{ position: relative; overflow: hidden; }
+.cefr .path-cta .btn::after{
+  content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.35), transparent); transform: skewX(-18deg) translateX(0); opacity: 0;
+}
+
+/* ---------- Movimiento (solo si el sistema lo permite) ---------- */
+@media (prefers-reduced-motion: no-preference){
+  /* Estado inicial solo cuando el JS ya esta listo; si no, todo visible */
+  .cefr.pp-ready .section-head h2::after{ transform: scaleX(0); transform-origin: 0 50%; }
+  .cefr.pp-in .section-head h2::after{ animation: ppTrack .7s cubic-bezier(.45,.05,.25,1) .1s both; }
+  .cefr.pp-ready .pp-route::after{ transform: scaleX(0); }
+  .cefr.pp-ready .pp-stop i{ transform: scale(0); }
+  .cefr.pp-ready .pp-stop b{ opacity: 0; }
+  .cefr.pp-ready .path-levels span, .cefr.pp-ready .path-kind{ opacity: 0; }
+  .cefr.pp-ready .path-band li{ opacity: 0; transform: translateX(-10px); }
+
+  .cefr.pp-in .pp-route::after{ animation: ppTrack 1.5s cubic-bezier(.45,.05,.25,1) .2s both; }
+  .cefr.pp-in .pp-plane{ animation: ppFly 1.5s cubic-bezier(.45,.05,.25,1) .2s both; }
+  .cefr.pp-in .pp-stop i{ animation: ppPop .5s cubic-bezier(.34,1.56,.64,1) calc(.2s + var(--i) * .26s) both; }
+  .cefr.pp-in .pp-stop b{ animation: ppFade .4s ease calc(.3s + var(--i) * .26s) both; }
+  .cefr.pp-in .path-kind{ animation: ppFade .5s ease .3s both; }
+  .cefr.pp-in .path-levels span{ animation: ppFade .5s ease .55s both; }
+  .cefr.pp-in .path-band .path-levels{ animation: ppRise .6s cubic-bezier(.2,.8,.2,1) .35s both; }
+  .cefr.pp-in .path-band li{ animation: ppSlide .5s cubic-bezier(.2,.8,.2,1) both; }
+  .cefr.pp-in .path-band li:nth-child(1){ animation-delay: .6s; }
+  .cefr.pp-in .path-band li:nth-child(2){ animation-delay: .75s; }
+  .cefr.pp-in .path-b .path-levels, .cefr.pp-in .path-b li:nth-child(1){ animation-delay: .5s; }
+  .cefr.pp-in .path-b li:nth-child(2){ animation-delay: .9s; }
+  .cefr.pp-in .path-c .path-levels{ animation-delay: .65s; }
+  .cefr.pp-in .path-c li:nth-child(1){ animation-delay: 1s; }
+  .cefr.pp-in .path-c li:nth-child(2){ animation-delay: 1.15s; }
+  .cefr.pp-in .path-cta .btn::after{ animation: ppShine 3.6s ease 1.8s infinite; }
+  .cefr .path-cta .btn:hover{ transform: translateY(-2px); }
+
+  @keyframes ppTrack{ from{ transform: scaleX(0); } to{ transform: scaleX(1); } }
+  @keyframes ppFly{ 0%{ transform: translateX(0); opacity: 0; } 10%{ opacity: 1; } 88%{ opacity: 1; } 100%{ transform: translateX(var(--pp-run, 0px)); opacity: 0; } }
+  @keyframes ppPop{ from{ transform: scale(0); } to{ transform: scale(1); } }
+  @keyframes ppFade{ from{ opacity: 0; } to{ opacity: 1; } }
+  @keyframes ppRise{ from{ opacity: 0; transform: translateY(14px); } to{ opacity: 1; transform: none; } }
+  @keyframes ppSlide{ from{ opacity: 0; transform: translateX(-10px); } to{ opacity: 1; transform: none; } }
+  @keyframes ppShine{ 0%, 55%{ opacity: 0; transform: skewX(-18deg) translateX(0); } 65%{ opacity: 1; } 100%{ opacity: 0; transform: skewX(-18deg) translateX(520%); } }
+}
+@media (prefers-reduced-motion: reduce){
+  .cefr .path-band::after{ transition: none; transform: none; }
+}
+
+/* Celular: paradas mas compactas */
+@media (max-width: 620px){
+  .pp-route{ padding: 0; margin-bottom: 16px; }
+  .pp-stop b{ font-size: 11px; }
+  .pp-stop i{ width: 14px; height: 14px; border-width: 3px; }
+  .pp-route::before, .pp-route::after{ top: 6px; }
+  .pp-route::after{ top: 5.5px; }
+  .pp-plane{ top: -4px; width: 18px; height: 18px; margin-left: -9px; }
+}
