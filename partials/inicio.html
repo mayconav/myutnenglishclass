@@ -180,37 +180,100 @@
     </div>
 
     <!-- ============ LEARNING PATH (CEFR) ============ -->
-    <section class="cefr" aria-labelledby="path-title">
+    <section class="cefr" id="cefr" aria-labelledby="path-title">
       <div class="section-head">
         <p class="eyebrow">Learning path</p>
         <h2 id="path-title">Six levels, one clear route</h2>
         <p class="lead">The program follows the CEFR, the international scale for language levels. Each gate opens when you finish the one before it.</p>
+        <p class="pl-sum" id="pl-sum"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg><span>6 levels · 6 stamps to collect</span></p>
       </div>
-      <div class="path-grid">
-        <article class="path-band path-a">
-          <p class="path-kind">Basic user</p>
+      <div class="path-grid" id="path-grid">
+        <article class="path-band path-a" data-band="0">
+          <div class="pb-head">
+            <p class="path-kind">Basic user</p>
+            <span class="pb-chip">Start here</span>
+          </div>
           <p class="path-levels">A1 <span>–</span> A2</p>
           <ul>
-            <li><strong>A1 Beginner</strong> Greetings, introductions, and everyday vocabulary.</li>
-            <li><strong>A2 Elementary</strong> Describing routines, places, and simple plans.</li>
+            <li class="pl" data-lvl="A1">
+              <span class="pl-seal" aria-hidden="true"><b>A1</b></span>
+              <span class="pl-body">
+                <strong>A1 Beginner</strong>
+                <span class="pl-desc">Greetings, introductions, and everyday vocabulary.</span>
+                <span class="pl-meter" aria-hidden="true"><i></i></span>
+                <span class="pl-meta" data-stamp="Neza Departures">Earn the “Neza Departures” stamp</span>
+              </span>
+            </li>
+            <li class="pl" data-lvl="A2">
+              <span class="pl-seal" aria-hidden="true"><b>A2</b></span>
+              <span class="pl-body">
+                <strong>A2 Elementary</strong>
+                <span class="pl-desc">Describing routines, places, and simple plans.</span>
+                <span class="pl-meter" aria-hidden="true"><i></i></span>
+                <span class="pl-meta" data-stamp="Pantitlán Transfer">Earn the “Pantitlán Transfer” stamp</span>
+              </span>
+            </li>
           </ul>
+          <div class="pb-foot" aria-hidden="true"><span class="pb-pips"><i></i><i></i></span><span class="pb-count">2 stamps to collect</span></div>
         </article>
-        <article class="path-band path-b">
-          <p class="path-kind">Independent user</p>
+        <article class="path-band path-b" data-band="1">
+          <div class="pb-head">
+            <p class="path-kind">Independent user</p>
+            <span class="pb-chip">Ahead</span>
+          </div>
           <p class="path-levels">B1 <span>–</span> B2</p>
           <ul>
-            <li><strong>B1 Intermediate</strong> Conversations about studies, work, and opinions.</li>
-            <li><strong>B2 Upper Intermediate</strong> Listening to and discussing academic topics.</li>
+            <li class="pl" data-lvl="B1">
+              <span class="pl-seal" aria-hidden="true"><b>B1</b></span>
+              <span class="pl-body">
+                <strong>B1 Intermediate</strong>
+                <span class="pl-desc">Conversations about studies, work, and opinions.</span>
+                <span class="pl-meter" aria-hidden="true"><i></i></span>
+                <span class="pl-meta" data-stamp="Terminal Aérea">Earn the “Terminal Aérea” stamp</span>
+              </span>
+            </li>
+            <li class="pl" data-lvl="B2">
+              <span class="pl-seal" aria-hidden="true"><b>B2</b></span>
+              <span class="pl-body">
+                <strong>B2 Upper Intermediate</strong>
+                <span class="pl-desc">Listening to and discussing academic topics.</span>
+                <span class="pl-meter" aria-hidden="true"><i></i></span>
+                <span class="pl-meta" data-stamp="Open Skies">Earn the “Open Skies” stamp</span>
+              </span>
+            </li>
           </ul>
+          <div class="pb-foot" aria-hidden="true"><span class="pb-pips"><i></i><i></i></span><span class="pb-count">2 stamps to collect</span></div>
         </article>
-        <article class="path-band path-c">
-          <p class="path-kind">Proficient user</p>
+        <article class="path-band path-c" data-band="2">
+          <div class="pb-head">
+            <p class="path-kind">Proficient user</p>
+            <span class="pb-chip">Ahead</span>
+          </div>
           <p class="path-levels">C1 <span>–</span> C2</p>
           <ul>
-            <li><strong>C1 Advanced</strong> Essay writing and argumentation.</li>
-            <li><strong>C2 Mastery</strong> Presentations and specialized communication.</li>
+            <li class="pl" data-lvl="C1">
+              <span class="pl-seal" aria-hidden="true"><b>C1</b></span>
+              <span class="pl-body">
+                <strong>C1 Advanced</strong>
+                <span class="pl-desc">Essay writing and argumentation.</span>
+                <span class="pl-meter" aria-hidden="true"><i></i></span>
+                <span class="pl-meta" data-stamp="Cruising Altitude">Earn the “Cruising Altitude” stamp</span>
+              </span>
+            </li>
+            <li class="pl" data-lvl="C2">
+              <span class="pl-seal" aria-hidden="true"><b>C2</b></span>
+              <span class="pl-body">
+                <strong>C2 Mastery</strong>
+                <span class="pl-desc">Presentations and specialized communication.</span>
+                <span class="pl-meter" aria-hidden="true"><i></i></span>
+                <span class="pl-meta" data-stamp="Global Arrivals">Earn the “Global Arrivals” stamp</span>
+              </span>
+            </li>
           </ul>
+          <div class="pb-foot" aria-hidden="true"><span class="pb-pips"><i></i><i></i></span><span class="pb-count">2 stamps to collect</span></div>
         </article>
+        <span class="path-link l1" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span>
+        <span class="path-link l2" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></span>
       </div>
       <p class="path-cta"><button type="button" class="btn btn-primary" data-goto="niveles">Explore all levels</button></p>
     </section>

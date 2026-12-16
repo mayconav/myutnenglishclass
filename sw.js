@@ -8,7 +8,7 @@
    - Firestore y el resto de dominios externos no se tocan. */
 
 /* BUILD:START (generado por scripts/build.js; no editar a mano) */
-const CACHE = 'myutn-a5e210e0';
+const CACHE = 'myutn-a2016f88';
 const CORE = [
   "/",
   "/index.html",
@@ -32,14 +32,13 @@ const EXTRA = [
   "/js/app/certificate.js",
   "/js/app/chat.js",
   "/js/app/copilot3d.js",
-  "/js/app/footer-plus.js",
   "/js/app/gates.js",
   "/js/app/grammar-menu.js",
   "/js/app/grammar-render.js",
-  "/js/app/header-plus.js",
   "/js/app/home-dashboard.js",
   "/js/app/init.js",
   "/js/app/lazy.js",
+  "/js/app/learning-path.js",
   "/js/app/lesson-player.js",
   "/js/app/level-review.js",
   "/js/app/material-audio.js",
@@ -47,7 +46,6 @@ const EXTRA = [
   "/js/app/memory.js",
   "/js/app/motivation.js",
   "/js/app/navigation.js",
-  "/js/app/path-plus.js",
   "/js/app/profile.js",
   "/js/app/progress.js",
   "/js/app/puzzles.js",
@@ -60,7 +58,6 @@ const EXTRA = [
   "/js/app/stamp-moment.js",
   "/js/app/state-reload.js",
   "/js/app/state.js",
-  "/js/app/teacher-plus.js",
   "/js/app/testing-ti.js",
   "/js/app/toast.js",
   "/js/app/tour.js",
@@ -324,9 +321,7 @@ const EXTRA = [
   "/img/verbs/withdraw.webp",
   "/img/verbs/work.webp",
   "/img/verbs/worry.webp",
-  "/img/verbs/write.webp",
-  "/img/world-dots-night.svg",
-  "/img/world-dots.svg"
+  "/img/verbs/write.webp"
 ];
 /* BUILD:END */
 

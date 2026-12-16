@@ -16,6 +16,7 @@
     updateBoardingFlight(lvl, doneInLevel, totalLessons);
     updateProfileUI();
     if (typeof renderHomeDash === "function") renderHomeDash();
+    if (typeof renderLearningPath === "function") renderLearningPath();
   }
 
   /* ---- Detalles del pase: cielo segun la hora, estado del vuelo, ruta curva A1 -> C2 con sellos de pasaporte,
