@@ -82,5 +82,6 @@
   "css/components/skills-desk.css",
   "css/components/games-deck.css",
   "css/components/progress-deck.css",
-  "css/components/grammar-deck.css"
+  "css/components/grammar-deck.css",
+  "css/components/material-deck.css"
 ]

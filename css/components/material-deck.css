@@ -1,0 +1,12 @@
+/* Support Material: frasario de viaje (cada grupo es una pagina de tablero de salidas) */
+#view-material .material-jump-btn{ border-style:dashed; border-radius:10px; }
+#view-material .material-block{ border-left-width:1px; border-top:6px solid #c99a2e; }
+#view-material .material-block-head{ border-bottom:2px dashed var(--border); padding-bottom:12px; margin-bottom:14px; }
+#view-material .material-tag{ border-radius:6px; background:#0b1a3d; color:#f0c766; font-family:var(--font-mono); letter-spacing:.14em; }
+#view-material .material-table th{ background:#0b1a3d; color:#f0c766; font-family:var(--font-mono); letter-spacing:.14em; }
+#view-material .material-table tbody{ counter-reset:row; }
+#view-material .material-table td{ transition:background .2s ease; }
+@media (min-width:721px){ #view-material .material-table tbody tr:nth-child(even) td{ background:rgba(120,145,200,.09); } }
+#view-material .material-table tbody tr:hover td{ background:rgba(232,189,85,.22); }
+#view-material .material-table tbody td:first-child{ box-shadow:inset 3px 0 0 transparent; }
+#view-material .material-table tbody tr:hover td:first-child{ box-shadow:inset 3px 0 0 #c99a2e; }
