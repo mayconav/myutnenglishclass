@@ -1,0 +1,145 @@
+/* Encabezado "cabina de mando" (js/app/header-deck.js): reloj de Neza en la franja institucional con luces de pista,
+   orbita dorada alrededor del escudo, puertas en las pestanas, avion que viaja con la raya dorada, placa de
+   tripulante en la zona de usuario y avion en la barra de XP.
+   Solo transform/opacity/background-position. Todo lo animado vive en prefers-reduced-motion: no-preference. */
+
+/* ---------- Franja institucional: reloj de Neza + luces de pista ---------- */
+.topbar{ position: relative; }
+.topbar::after{
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px; pointer-events: none; opacity: .38;
+  background: repeating-linear-gradient(90deg, var(--u-gold, #E8B93A) 0 10px, transparent 10px 26px);
+}
+.hd-clock{
+  display: inline-flex; align-items: center; gap: 8px; padding: 2px 11px 2px 9px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.16); background: rgba(255,255,255,.06);
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: 11.5px; letter-spacing: .04em; color: rgba(255,255,255,.78);
+  white-space: nowrap;
+}
+.hd-clock-lbl{ text-transform: uppercase; letter-spacing: .14em; font-size: 10px; opacity: .8; }
+.hd-clock-t{ color: var(--u-gold-soft, #F6DD8F); font-weight: 600; font-variant-numeric: tabular-nums; }
+.hd-live{
+  width: 7px; height: 7px; border-radius: 50%; background: #3DDC84; flex-shrink: 0;
+  box-shadow: 0 0 0 3px rgba(61,220,132,.18), 0 0 8px rgba(61,220,132,.7);
+}
+
+@media (max-width: 480px){ .hd-clock{ display: none; } }   /* en celular la franja queda como estaba: solo el nombre de la universidad */
+
+/* ---------- Logo: orbita dorada con un satelite ---------- */
+.hdk-on .logo{ position: relative; --hk-m: 44px; }
+.hdk-on .logo::before{
+  content: ""; position: absolute; z-index: 0; pointer-events: none;
+  left: -7px; top: 50%; width: calc(var(--hk-m) + 14px); height: calc(var(--hk-m) + 14px); margin-top: calc((var(--hk-m) + 14px) / -2);
+  border-radius: 50%; border: 1.5px dashed rgba(232,185,58,.5);
+  background: radial-gradient(circle at 50% 0, var(--u-gold, #E8B93A) 0 3px, transparent 3.6px);
+  opacity: .9;
+}
+.hdk-on .logo-mark{ position: relative; z-index: 1; }
+.hdk-on .logo-text{ position: relative; z-index: 1; }
+.hdk-on .logo-text .logo-tag{ display: inline-flex; align-items: center; gap: 6px; }
+.hdk-on .logo-text .logo-tag::before{
+  content: ""; width: 14px; height: 1.5px; background: var(--u-gold, #E8B93A); border-radius: 2px; flex-shrink: 0; opacity: .9;
+}
+@media (max-width: 620px){ .hdk-on .logo::before{ display: none; } }
+
+/* ---------- Pestanas: puerta + avion sobre la raya dorada ---------- */
+.hdk-on .main-nav a{ position: relative; white-space: nowrap; }
+.hdk-on .main-nav a::before{
+  content: attr(data-gate); position: absolute; top: -4px; right: 3px; z-index: 2; pointer-events: none;
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: 8.5px; font-weight: 700; letter-spacing: .1em; line-height: 1;
+  color: var(--u-navy-deep, #061B45); background: var(--u-gold, #E8B93A); padding: 2px 4px; border-radius: 3px;
+  opacity: 0; transform: translateY(3px) scale(.9);
+}
+.hdk-on .main-nav a:hover::before, .hdk-on .main-nav a:focus-visible::before{ opacity: 1; transform: none; }
+.hdk-on .main-nav a.active::before{ opacity: .9; transform: none; background: rgba(232,185,58,.22); color: var(--u-gold-soft, #F6DD8F); }
+.hd-ink .hd-plane{
+  position: absolute; left: 50%; top: -6px; width: 15px; height: 15px; margin-left: -7px; color: #fff;
+  transform: rotate(90deg); filter: drop-shadow(0 0 4px rgba(232,185,58,.9)); pointer-events: none;
+}
+.hd-ink .hd-plane svg{ display: block; width: 100%; height: 100%; }
+@media (max-width: 900px){ .hdk-on .main-nav a::before{ display: none; } }
+@media (max-width: 620px){ .hd-ink .hd-plane{ display: none; } }
+
+/* ---------- Zona de usuario: boton "Log In" y placa de tripulante ---------- */
+.hdk-on .btn-header-auth:not([hidden]){
+  position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 8px;
+}
+.hdk-on .btn-header-auth::before{
+  content: ""; width: 15px; height: 15px; flex-shrink: 0; background: currentColor; transform: rotate(45deg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.btn-header-auth::after{
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: translateX(-130%) skewX(-18deg);
+}
+@media (max-width: 620px){ .hdk-on .btn-header-auth::before{ display: none; } }
+
+.hd-who{ display: inline-flex; flex-direction: column; align-items: flex-end; gap: 3px; min-width: 0; line-height: 1; }
+.hdk-on .hd-who .student-name-chip{
+  background: transparent; border: 0; box-shadow: none; padding: 0; border-radius: 0;
+  -webkit-backdrop-filter: none; backdrop-filter: none; font-weight: 700; font-size: 13.5px; max-width: 150px;
+}
+.hd-role{
+  display: inline-flex; align-items: center; gap: 5px; font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 9px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: var(--u-gold, #E8B93A);
+}
+.hd-role::before{ content: ""; width: 9px; height: 1.5px; background: currentColor; border-radius: 2px; opacity: .8; }
+@media (max-width: 1080px){ .hd-who{ display: none; } }
+
+.hdk-on .profile-chip{
+  position: relative; border-color: var(--u-gold, #E8B93A);
+  box-shadow: 0 0 0 3px rgba(232,185,58,.2), inset 0 1px 0 rgba(255,255,255,.3);
+}
+.hd-onboard{
+  position: absolute; right: -3px; bottom: -3px; width: 11px; height: 11px; border-radius: 50%; background: #3DDC84;
+  border: 2px solid var(--u-navy, #0A2A66); pointer-events: none;
+}
+
+/* ---------- Barra de XP: pista con un avion en la punta del avance ---------- */
+.hdk-on .xps-bar{
+  overflow: visible; height: 6px;
+  background: repeating-linear-gradient(90deg, rgba(255,255,255,.34) 0 7px, rgba(255,255,255,.14) 7px 12px);
+}
+.hdk-on .xps-bar .rk-fill{ position: relative; background: linear-gradient(90deg, var(--u-gold, #E8B93A), var(--u-gold-soft, #F6DD8F)); }
+.hdk-on .xps-bar .rk-fill::after{
+  content: ""; position: absolute; right: -8px; top: 50%; width: 15px; height: 15px; margin-top: -7.5px; background: #fff;
+  transform: rotate(90deg); filter: drop-shadow(0 0 3px rgba(232,185,58,.95)); pointer-events: none;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.hdk-on .xps-rank .rk-name{ color: var(--u-gold-soft, #F6DD8F); }
+
+/* ---------- Luces de pista bajo la barra (por encima de la franja tricolor) ---------- */
+.hdk-on::before{
+  content: ""; position: absolute; left: 0; right: 0; bottom: 4px; height: 2px; z-index: 1; pointer-events: none; opacity: .22;
+  background: repeating-linear-gradient(90deg, var(--u-gold-soft, #F6DD8F) 0 12px, transparent 12px 28px);
+}
+
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion: no-preference){
+  .hd-live{ animation: hdkBlink 2.4s ease-in-out infinite; }
+  .hd-onboard{ animation: hdkBlink 2.4s ease-in-out infinite; }
+  .topbar::after{ animation: hdkRunway 1.6s linear infinite; }
+  .hdk-on::before{ animation: hdkRunway 1.6s linear infinite; }
+  .hd-clock{ animation: hdkRise .5s cubic-bezier(.2,.8,.2,1) .35s backwards; }
+
+  .hdk-on .logo::before{ animation: hdkOrbit 16s linear infinite; transition: scale .3s ease, opacity .3s ease; }
+  body.hdr-scrolled .hdk-on .logo::before{ scale: .88; }
+  .hdk-on .logo:hover::before{ animation-duration: 5s; opacity: 1; }
+
+  .hdk-on .main-nav a::before{ transition: opacity .2s ease, transform .3s cubic-bezier(.34,1.56,.64,1); }
+  .hd-ink .hd-plane{ animation: hdkCruise 3.2s ease-in-out infinite; }
+
+  .hdk-on .btn-header-auth::after{ animation: hdkSheen 6s ease-in-out 1.6s infinite; }
+  .hdk-on .btn-header-auth::before{ transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+  .hdk-on .btn-header-auth:hover::before{ transform: translate(3px,-3px) rotate(45deg); }
+  .hdk-on .theme-toggle-btn:hover .theme-toggle-icon{ rotate: 24deg; }
+  .theme-toggle-icon{ transition: rotate .35s cubic-bezier(.34,1.56,.64,1); display: inline-flex; }
+
+  @keyframes hdkBlink{ 0%,100%{ opacity: 1; } 50%{ opacity: .35; } }
+  @keyframes hdkRunway{ from{ background-position: 0 0; } to{ background-position: 26px 0; } }
+  @keyframes hdkOrbit{ to{ transform: rotate(360deg); } }
+  @keyframes hdkRise{ from{ opacity: 0; transform: translateY(-6px); } to{ opacity: 1; transform: none; } }
+  @keyframes hdkCruise{ 0%,100%{ transform: translateX(-3px) rotate(90deg); } 50%{ transform: translateX(3px) rotate(90deg); } }
+  @keyframes hdkSheen{ 0%,70%{ transform: translateX(-130%) skewX(-18deg); opacity: 0; } 78%{ opacity: 1; } 100%{ transform: translateX(330%) skewX(-18deg); opacity: 0; } }
+}
