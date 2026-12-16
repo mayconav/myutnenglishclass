@@ -80,5 +80,6 @@
   "css/components/levels-deck.css",
   "css/components/lesson-cabin.css",
   "css/components/skills-desk.css",
-  "css/components/games-deck.css"
+  "css/components/games-deck.css",
+  "css/components/progress-deck.css"
 ]
