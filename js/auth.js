@@ -252,6 +252,22 @@
     };
   }
 
+  /* Nombre corto para el encabezado: primer nombre + primer apellido. El registro guarda un solo campo, asi que se
+     supone el orden comun en Mexico: 2 palabras = nombre y apellido; 3 = un nombre y dos apellidos; 4 o mas = dos
+     nombres y dos apellidos. Las particulas (de, del, la, los, san...) se pegan a la palabra que sigue. */
+  function shortName(full) {
+    var raw = String(full || "").replace(/\s+/g, " ").trim();
+    if (!raw) return "";
+    var parts = raw.split(" "), words = [], carry = "";
+    for (var i = 0; i < parts.length; i++) {
+      var w = parts[i];
+      if (/^(de|del|la|las|los|y|san|santa|van|von)$/i.test(w) && i < parts.length - 1) { carry += w + " "; continue; }
+      words.push(carry + w); carry = "";
+    }
+    if (words.length <= 2) return words.join(" ");
+    return words[0] + " " + (words.length === 3 ? words[1] : words[2]);
+  }
+
   function startStudentSession(uid, data) {
     isAuthedStudent = true;
     hide(gate);
@@ -260,7 +276,9 @@
     show($("main"));
     show($("header-authed-actions"));
     hide($("auth-open-btn"));
-    $("nav-student-name").textContent = data.nombre || "UTN Student";
+    var navName = $("nav-student-name");
+    navName.textContent = shortName(data.nombre) || "UTN Student";
+    navName.title = data.nombre || "";   /* el nombre completo se ve al pasar el cursor */
 
     if (typeof window.__UTN_BINGO_SET_STUDENT__ === "function") window.__UTN_BINGO_SET_STUDENT__(uid, data);
     /* Tareas del profesor: se guarda el contexto por si assignments.js aun no termino de cargar */
