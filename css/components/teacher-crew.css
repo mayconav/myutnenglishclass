@@ -1,0 +1,147 @@
+/* Meet Your Teacher, "cabina del capitan" (js/app/teacher-crew.js): panel azul como credencial de tripulacion
+   (radar, alas, galones, marco con esquinas, destello, codigo de barras), "Flight plan", cita como anuncio de cabina
+   y firma con avion. Solo transform/opacity en las animaciones. Sin JS o con "reducir movimiento" todo se ve completo y quieto. */
+
+/* ---------- Panel azul: radar de fondo ---------- */
+.teacher-intro-figure{
+  --tc-g: var(--u-gold, #E8B93A);
+  background:
+    radial-gradient(circle 118px at 50% 36%, transparent 116px, rgba(255,255,255,.075) 117px, transparent 119px),
+    radial-gradient(circle 180px at 50% 36%, transparent 178px, rgba(255,255,255,.055) 179px, transparent 181px),
+    radial-gradient(circle 245px at 50% 36%, transparent 243px, rgba(255,255,255,.04) 244px, transparent 246px),
+    radial-gradient(ellipse at 15% 0%, rgba(59,116,214,.38), transparent 62%),
+    var(--u-navy, #0A2A66);
+}
+.teacher-intro-figure::before{
+  content: ""; position: absolute; z-index: 0; pointer-events: none; border-radius: 50%;
+  left: 50%; top: 36%; width: 150%; aspect-ratio: 1; margin: -75% 0 0 -75%;
+  background: conic-gradient(from 0deg, transparent 0 305deg, color-mix(in srgb, var(--tc-g) 20%, transparent) 358deg, transparent 360deg);
+}
+.teacher-intro-figure > *{ position: relative; z-index: 1; }
+
+/* ---------- Encabezado de la credencial ---------- */
+.tc-strip{ display: flex; align-items: center; gap: 10px; margin: -4px 0 -2px; color: var(--tc-g); }
+.tc-wings{ width: 36px; height: 15px; flex-shrink: 0; }
+.tc-strip-t{ font: 700 10.5px var(--font-display, inherit); letter-spacing: .18em; text-transform: uppercase; color: var(--u-gold-soft, #F6DD8F); }
+.tc-stripes{ margin-left: auto; display: flex; flex-direction: column; gap: 2px; padding: 4px 6px; border-radius: 3px; background: rgba(255,255,255,.07); }
+.tc-stripes i{ display: block; width: 24px; height: 3px; border-radius: 1px; background: linear-gradient(90deg, var(--u-gold-soft, #F6DD8F), var(--tc-g)); transform-origin: 0 50%; }
+
+/* ---------- Foto: esquinas doradas + destello ---------- */
+.tc-photo{ position: relative; }
+.tc-photo .teacher-intro-avatar{ display: block; }
+.tc-photo::before{
+  content: ""; position: absolute; inset: -7px; pointer-events: none; z-index: 2;
+  background:
+    linear-gradient(var(--tc-g), var(--tc-g)) 0 0 / 20px 2px no-repeat,
+    linear-gradient(var(--tc-g), var(--tc-g)) 0 0 / 2px 20px no-repeat,
+    linear-gradient(var(--tc-g), var(--tc-g)) 100% 0 / 20px 2px no-repeat,
+    linear-gradient(var(--tc-g), var(--tc-g)) 100% 0 / 2px 20px no-repeat,
+    linear-gradient(var(--tc-g), var(--tc-g)) 0 100% / 20px 2px no-repeat,
+    linear-gradient(var(--tc-g), var(--tc-g)) 0 100% / 2px 20px no-repeat,
+    linear-gradient(var(--tc-g), var(--tc-g)) 100% 100% / 20px 2px no-repeat,
+    linear-gradient(var(--tc-g), var(--tc-g)) 100% 100% / 2px 20px no-repeat;
+}
+.tc-sheen{ position: absolute; inset: 0; border-radius: 8px; overflow: hidden; pointer-events: none; z-index: 1; }
+.tc-sheen::after{
+  content: ""; position: absolute; inset: 0; transform: translateX(-130%);
+  background: linear-gradient(115deg, transparent 38%, rgba(255,255,255,.28) 50%, transparent 62%);
+}
+
+/* ---------- Codigo de barras ---------- */
+.tc-bar{ display: flex; flex-direction: column; gap: 6px; margin-top: 2px; }
+.tc-bars{ display: flex; align-items: stretch; gap: 2px; height: 24px; }
+.tc-bars i{ display: block; width: var(--w, 2px); background: rgba(255,255,255,.58); border-radius: 1px; }
+.tc-bar span{ font: 600 9.5px var(--font-display, inherit); letter-spacing: .2em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+
+/* ---------- Flight plan ---------- */
+.tc-deck{ margin: -6px 0 22px; }
+.tc-deck-label{ display: block; margin-bottom: 9px; font: 700 10.5px var(--font-display, inherit); letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); }
+.tc-deck ul{ list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.tc-deck li{
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 13px 6px 6px; border-radius: 999px;
+  font: 600 12.5px var(--font-display, inherit); color: var(--text-primary);
+  background: var(--blue-tint); border: 1px solid color-mix(in srgb, var(--blue) 22%, transparent);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+@media (hover: hover){
+  .tc-deck li:hover{ transform: translateY(-2px); box-shadow: 0 8px 16px -8px color-mix(in srgb, var(--u-navy, #0A2A66) 55%, transparent); }
+}
+.tc-ico{ width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--u-navy, #0A2A66); color: var(--tc-g, #E8B93A); flex-shrink: 0; }
+.tc-ico svg{ width: 13px; height: 13px; }
+:root[data-theme="dark"] .tc-deck li{ background: rgba(59,116,214,.16); border-color: rgba(59,116,214,.4); }
+
+/* ---------- Cita: anuncio de cabina ---------- */
+.teacher-intro-text .teacher-quote{
+  margin: 8px 0 22px; padding: 26px 22px 16px 60px; border-radius: 0 12px 12px 0;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--u-gold, #E8B93A) 16%, transparent), color-mix(in srgb, var(--blue) 5%, transparent));
+}
+.teacher-intro-text .teacher-quote::before{
+  content: "\201C"; position: absolute; left: 16px; top: 6px;
+  font: 700 66px/1 var(--font-heading, serif); color: var(--u-gold, #E8B93A);
+}
+.teacher-intro-text .teacher-quote::after{
+  content: "Cabin announcement"; position: absolute; left: 60px; top: 9px;
+  font: 700 9.5px var(--font-display, inherit); letter-spacing: .16em; text-transform: uppercase; color: var(--blue);
+}
+:root[data-theme="dark"] .teacher-intro-text .teacher-quote::after{ color: #7FA8EA; }
+
+/* ---------- Marca de agua de alas ---------- */
+.teacher-intro-content::after{
+  content: ""; position: absolute; right: -6px; bottom: 6px; width: 230px; height: 96px; z-index: -1; pointer-events: none; opacity: .055;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 20' fill='%230A2A66'%3E%3Cpath d='M24 1l3 5-3 4-3-4z'/%3E%3Cpath d='M20 8C14 8 7 6 1 3c2 6 8 10 17 10l2-5zM28 8c6 0 13-2 19-5-2 6-8 10-17 10l-2-5z'/%3E%3Cpath d='M19 15c-4 0-8-1-11-3 2 3 6 5 12 5zM29 15c4 0 8-1 11-3-2 3-6 5-12 5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+:root[data-theme="dark"] .teacher-intro-content::after{ filter: brightness(0) invert(1); opacity: .06; }
+
+/* ---------- Firma ---------- */
+.tc-sign{ display: flex; align-items: center; gap: 14px; margin-top: 24px; padding-top: 18px; border-top: 1px dashed var(--border); max-width: 66ch; }
+.tc-sign-name small{ display: block; margin-bottom: 2px; font: 600 10.5px var(--font-display, inherit); letter-spacing: .16em; text-transform: uppercase; color: var(--text-secondary); }
+.tc-sign-name b{ font: 600 21px/1.15 var(--font-heading, serif); color: var(--text-primary); }
+.tc-sign-line{ flex: 1; min-width: 24px; border-top: 2px dotted color-mix(in srgb, var(--blue) 45%, transparent); }
+.tc-sign-plane{ width: 24px; height: 24px; flex-shrink: 0; color: var(--blue); transform: rotate(90deg); }
+:root[data-theme="dark"] .tc-sign-plane{ color: #7FA8EA; }
+
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion: no-preference){
+  .teacher-intro-figure::before{ animation: tcSweep 10s linear infinite; }
+  .teacher-intro.ti-ready .tc-strip,
+  .teacher-intro.ti-ready .tc-bar,
+  .teacher-intro.ti-ready .tc-deck-label,
+  .teacher-intro.ti-ready .tc-deck li,
+  .teacher-intro.ti-ready .tc-sign{ opacity: 0; }
+  .teacher-intro.ti-ready .tc-stripes i{ transform: scaleX(0); }
+
+  .teacher-intro.ti-in .tc-strip{ animation: tiUp .5s ease .1s both; }
+  .teacher-intro.ti-in .tc-stripes i:nth-child(1){ animation: tcStripe .4s ease .5s both; }
+  .teacher-intro.ti-in .tc-stripes i:nth-child(2){ animation: tcStripe .4s ease .62s both; }
+  .teacher-intro.ti-in .tc-stripes i:nth-child(3){ animation: tcStripe .4s ease .74s both; }
+  .teacher-intro.ti-in .tc-stripes i:nth-child(4){ animation: tcStripe .4s ease .86s both; }
+  .teacher-intro.ti-in .tc-sheen::after{ animation: tcSheen 7s ease-in-out 1.8s infinite; }
+  .teacher-intro.ti-in .tc-bar{ animation: tiUp .5s ease 1.15s both; }
+  .teacher-intro.ti-in .tc-deck-label{ animation: tiUp .5s ease .8s both; }
+  .teacher-intro.ti-in .tc-deck li:nth-child(1){ animation: tiPop .5s cubic-bezier(.34,1.56,.64,1) .92s both; }
+  .teacher-intro.ti-in .tc-deck li:nth-child(2){ animation: tiPop .5s cubic-bezier(.34,1.56,.64,1) 1.04s both; }
+  .teacher-intro.ti-in .tc-deck li:nth-child(3){ animation: tiPop .5s cubic-bezier(.34,1.56,.64,1) 1.16s both; }
+  .teacher-intro.ti-in .tc-sign{ animation: tiUp .6s ease 1.3s both; }
+  .teacher-intro.ti-in .tc-sign-plane{ animation: tcFly 1.8s cubic-bezier(.3,.7,.2,1) 1.6s both; }
+
+  @keyframes tcSweep{ to{ transform: rotate(360deg); } }
+  @keyframes tcStripe{ from{ transform: scaleX(0); } to{ transform: scaleX(1); } }
+  @keyframes tcSheen{ 0%, 62%{ transform: translateX(-130%); } 88%, 100%{ transform: translateX(130%); } }
+  @keyframes tcFly{ from{ opacity: 0; transform: translateX(-160px) rotate(90deg); } to{ opacity: 1; transform: rotate(90deg); } }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px){
+  .teacher-intro-figure{ flex-wrap: wrap; }
+  .tc-strip, .ti-chips, .tc-bar{ flex: 1 1 100%; }
+  .tc-photo{ width: 120px; flex-shrink: 0; margin: 7px; }
+  .tc-photo .teacher-intro-avatar{ width: 100%; }
+  .teacher-intro-figure figcaption{ flex: 1 1 150px; }
+}
+@media (max-width: 620px){
+  .teacher-intro-text .teacher-quote{ padding: 26px 16px 14px 50px; }
+  .teacher-intro-text .teacher-quote::before{ left: 12px; font-size: 56px; }
+  .teacher-intro-text .teacher-quote::after{ left: 50px; }
+  .tc-sign-name b{ font-size: 19px; }
+  .teacher-intro-content::after{ width: 170px; height: 70px; }
+}
