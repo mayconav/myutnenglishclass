@@ -72,6 +72,7 @@
     document.getElementById("skills-streak").textContent = state.skillsStreak;
     document.getElementById("skills-xp").textContent = state.skillsXP;
     document.getElementById("skills-level-label").textContent = activeSkillsLevel;
+    document.getElementById("view-habilidades").dataset.level = activeSkillsLevel;
   }
 
   /* ---- Main hub (4-card grid) ---- */
