@@ -2,7 +2,7 @@
 #tabbar-juegos:not([hidden]){ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; counter-reset:ch; padding:14px 14px 18px;
   border-radius:24px; border:1px solid #243a6b; background:linear-gradient(160deg,#0b1a3d,#132a5c); box-shadow:0 14px 30px rgba(8,20,50,.25); }
 #tabbar-juegos .group-tab{ --ch:#3b82f6; counter-increment:ch; position:relative; display:flex; flex-direction:column; align-items:center; gap:8px;
-  padding:10px 8px 12px; border-radius:14px; color:#dbe6ff; background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.1); }
+  padding:10px 8px 28px; border-radius:14px; color:#dbe6ff; background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.1); }
 #tabbar-juegos [data-nav="crucigrama"]{ --ch:#12a56b; }
 #tabbar-juegos [data-nav="sopa"]{ --ch:#e0353f; }
 #tabbar-juegos [data-nav="memorama"]{ --ch:#8b5cf6; }
@@ -12,7 +12,7 @@
 #tabbar-juegos .group-tab:hover:not(.active){ color:#fff; background:rgba(255,255,255,.12); transform:translateY(-3px); }
 #tabbar-juegos .group-tab:hover svg{ transform:rotate(-8deg) scale(1.08); }
 #tabbar-juegos .group-tab.active{ color:#fff; background:color-mix(in srgb,var(--ch) 30%,#0b1a3d); border-color:#e8bd55; box-shadow:0 0 0 1px #e8bd55; }
-#tabbar-juegos .group-tab.active::after{ content:"Now playing"; position:absolute; bottom:-9px; padding:2px 9px; border-radius:999px;
+#tabbar-juegos .group-tab.active::after{ content:"Now playing"; position:absolute; bottom:7px; padding:2px 9px; border-radius:999px;
   background:#e8bd55; color:#14213d; font:700 9px var(--font-mono); letter-spacing:.1em; text-transform:uppercase; white-space:nowrap; }
 @media (max-width:620px){
   #tabbar-juegos:not([hidden]){ grid-template-columns:repeat(6,1fr); gap:8px; padding:10px 10px 14px; }
