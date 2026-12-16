@@ -68,6 +68,7 @@
   "css/components/boarding-pass-plus.css",
   "css/components/home-dash-plus.css",
   "css/components/header-plus.css",
+  "css/components/journey.css",
   "css/components/header-deck.css",
   "css/components/footer-plus.css",
   "css/components/footer-board.css",
@@ -75,5 +76,6 @@
   "css/components/teacher-plus.css",
   "css/components/teacher-crew.css",
   "css/components/learning-path-plus.css",
-  "css/components/hero-flight.css"
+  "css/components/hero-flight.css",
+  "css/components/levels-deck.css"
 ]

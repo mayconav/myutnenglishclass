@@ -1,0 +1,65 @@
+/* Levels, "tu itinerario" (js/app/levels-deck.js): ruta de ciudades, pase de abordar por nivel y horizonte de
+   cada destino. Se apoya en journey.css (mapa, cielo y --city). */
+
+/* ---------- Itinerario ---------- */
+#ld-itinerary{ --ld-run: 0; position: relative; display: grid; grid-template-columns: repeat(6, 1fr); max-width: 640px; margin: 0 auto 18px;
+  padding: 16px 4px 12px; border-radius: 18px; background: var(--u-navy); border-bottom: 3px solid var(--u-gold); }
+#ld-itinerary::before, #ld-itinerary::after{ content: ""; position: absolute; top: 29px; left: calc(4px + (100% - 8px) / 12); height: 0; pointer-events: none; }
+#ld-itinerary::before{ width: calc((100% - 8px) * 5 / 6); border-top: 2px dashed rgba(255,255,255,.35); }
+#ld-itinerary::after{ width: calc((100% - 8px) * 5 / 6 * var(--ld-run)); border-top: 3px solid var(--u-gold); }
+.ld-stop{ position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; }
+.ld-stop i{ display: grid; place-items: center; width: 28px; height: 28px; box-sizing: border-box; border-radius: 50%; background: var(--u-navy); border: 2px solid rgba(255,255,255,.45); font: 800 13px/1 var(--font-display); font-style: normal; }
+.ld-stop b{ font: 800 13px var(--font-display); }
+.ld-stop small{ font-size: 11px; opacity: .75; white-space: nowrap; }
+.ld-stop.is-done i{ background: var(--u-gold); border-color: #FFE9A8; color: var(--u-navy); }
+.ld-stop.is-here i{ background: #fff; border-color: var(--u-gold); color: var(--u-navy); box-shadow: 0 0 0 4px rgba(232,185,58,.35); }
+.ld-stop.is-here i svg{ width: 17px; height: 17px; transform: rotate(90deg); }
+.ld-stop.is-here b{ color: var(--u-gold); }
+.ld-stop.is-locked{ opacity: .6; }
+.ld-stop:focus-visible{ outline: 2px solid var(--u-gold); outline-offset: 2px; border-radius: 8px; }
+
+/* ---------- Pase de abordar: el rotulo de puerta y la unidad son una sola pieza ---------- */
+#gates-grid .path-unit{ scroll-margin-top: calc(var(--hdr-h, 72px) + 8px); }
+#gates-grid .path-unit > .gate-strip{ margin: 0; border-radius: 18px 18px 0 0; border-bottom: 2px dashed rgba(255,255,255,.35); }
+#gates-grid .path-unit > .path-unit-head{ position: relative; margin: 0; border-radius: 0 0 18px 18px; }
+/* muescas de boleto */
+#gates-grid .path-unit > .path-unit-head::before, #gates-grid .path-unit > .path-unit-head::after{
+  content: ""; position: absolute; top: -8px; width: 16px; height: 16px; border-radius: 50%; background: var(--from); }
+#gates-grid .path-unit > .path-unit-head::before{ left: -8px; }
+#gates-grid .path-unit > .path-unit-head::after{ right: -8px; }
+#gates-grid .path-unit-code{ align-self: stretch; display: flex; align-items: center; padding-right: 14px; border-right: 2px dashed color-mix(in srgb, currentColor 35%, transparent); }
+.ld-dest{ display: flex; align-items: center; gap: 7px; margin: 0 0 2px; font: 800 22px/1.15 var(--font-display); }
+.ld-dest svg{ width: 16px; height: 16px; transform: rotate(45deg); color: var(--u-gold); flex: none; }
+.ld-pips{ display: flex; gap: 4px; margin-top: 8px; }
+.ld-pips i{ flex: 1; max-width: 26px; height: 5px; border-radius: 3px; background: color-mix(in srgb, currentColor 22%, transparent); }
+.ld-pips i.on{ background: var(--u-gold); }
+.ld-pips i.now{ background: #fff; }
+
+/* ---------- La ciudad ya va en el pase; abajo queda su horizonte ---------- */
+#gates-grid .path-track{ padding-top: 28px; }
+#gates-grid .path-track::before{ content: none; }
+#gates-grid .path-track::after{ content: ""; position: absolute; left: -12px; right: -12px; bottom: -14px; height: 120px; z-index: 0; pointer-events: none;
+  background: var(--u-navy); opacity: .17; -webkit-mask: var(--sky) center bottom / 600px 120px no-repeat; mask: var(--sky) center bottom / 600px 120px no-repeat; }
+:root[data-theme="dark"] #gates-grid .path-track::after{ background: #A0BEFF; }
+#gates-grid .path-unit.locked .path-track::after{ opacity: .14; }
+#gates-grid .path-unit[data-level="A1"]{ --sky: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%20120%27%20preserveAspectRatio%3D%27xMidYMax%20meet%27%3E%3Cpath%20d%3D%27M0%20120V90h26V120z%27/%3E%3Cpath%20d%3D%27M30%20120V74h20V120z%27/%3E%3Cpath%20d%3D%27M54%20120V96h30V120z%27/%3E%3Cpath%20d%3D%27M515%20120V84h24V120z%27/%3E%3Cpath%20d%3D%27M543%20120V98h30V120z%27/%3E%3Cpath%20d%3D%27M576%20120V78h24V120z%27/%3E%3Cpath%20d%3D%27M92%20120V50h22V120z%27/%3E%3Cpath%20d%3D%27M118%20120V68h28V120z%27/%3E%3Cpath%20d%3D%27M150%20120V34h18V120z%27/%3E%3Cpath%20d%3D%27M440%20120v-24h40v24zM448%2096l6-42h14l6%2042zM461%2036a9%209%200%201%200%20.1%200zM468%2056l12-32h6l-12%2036zM479%2024l4-12%204%2012zM449%2036l-6-8%2010%204%201-11%205%2010%205-10%202%2011%209-4-6%209z%27/%3E%3C/svg%3E"); }
+#gates-grid .path-unit[data-level="A2"]{ --sky: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%20120%27%20preserveAspectRatio%3D%27xMidYMax%20meet%27%3E%3Cpath%20d%3D%27M0%20120V90h26V120z%27/%3E%3Cpath%20d%3D%27M30%20120V74h20V120z%27/%3E%3Cpath%20d%3D%27M54%20120V96h30V120z%27/%3E%3Cpath%20d%3D%27M515%20120V84h24V120z%27/%3E%3Cpath%20d%3D%27M543%20120V98h30V120z%27/%3E%3Cpath%20d%3D%27M576%20120V78h24V120z%27/%3E%3Cpath%20d%3D%27M110%20120V42h30v78zM106%2042h38l-6-12h-26zM114%2030l11-26%2011%2026z%27/%3E%3Cpath%20d%3D%27M440%20120V80h30V120z%27/%3E%3Cpath%20d%3D%27M474%20120V62h18V120z%27/%3E%3Cpath%20d%3D%27M496%20120V86h26V120z%27/%3E%3C/svg%3E"); }
+#gates-grid .path-unit[data-level="B1"]{ --sky: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%20120%27%20preserveAspectRatio%3D%27xMidYMax%20meet%27%3E%3Cpath%20d%3D%27M0%20120V90h26V120z%27/%3E%3Cpath%20d%3D%27M30%20120V74h20V120z%27/%3E%3Cpath%20d%3D%27M54%20120V96h30V120z%27/%3E%3Cpath%20d%3D%27M515%20120V84h24V120z%27/%3E%3Cpath%20d%3D%27M543%20120V98h30V120z%27/%3E%3Cpath%20d%3D%27M576%20120V78h24V120z%27/%3E%3Cpath%20d%3D%27M60%20120l48-58%2014%203%2010-6h84l12%208%2016-2%2046%2055zM420%20120l40-44%2040%2044z%27/%3E%3C/svg%3E"); }
+#gates-grid .path-unit[data-level="B2"]{ --sky: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%20120%27%20preserveAspectRatio%3D%27xMidYMax%20meet%27%3E%3Cpath%20d%3D%27M0%20120V90h26V120z%27/%3E%3Cpath%20d%3D%27M30%20120V74h20V120z%27/%3E%3Cpath%20d%3D%27M54%20120V96h30V120z%27/%3E%3Cpath%20d%3D%27M515%20120V84h24V120z%27/%3E%3Cpath%20d%3D%27M543%20120V98h30V120z%27/%3E%3Cpath%20d%3D%27M576%20120V78h24V120z%27/%3E%3Cpath%20d%3D%27M420%20120V48h22V120z%27/%3E%3Cpath%20d%3D%27M456%20120V48h22V120z%27/%3E%3Cpath%20d%3D%27M492%20120V48h22V120z%27/%3E%3Cpath%20d%3D%27M410%2048q52-18%20118-6v8H410z%27/%3E%3Cpath%20d%3D%27M96%20120V60h18V120z%27/%3E%3Cpath%20d%3D%27M118%20120V32h26V120z%27/%3E%3Cpath%20d%3D%27M148%20120V72h20V120z%27/%3E%3C/svg%3E"); }
+#gates-grid .path-unit[data-level="C1"]{ --sky: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%20120%27%20preserveAspectRatio%3D%27xMidYMax%20meet%27%3E%3Cpath%20d%3D%27M0%20120V90h26V120z%27/%3E%3Cpath%20d%3D%27M30%20120V74h20V120z%27/%3E%3Cpath%20d%3D%27M54%20120V96h30V120z%27/%3E%3Cpath%20d%3D%27M515%20120V84h24V120z%27/%3E%3Cpath%20d%3D%27M543%20120V98h30V120z%27/%3E%3Cpath%20d%3D%27M576%20120V78h24V120z%27/%3E%3Cpath%20d%3D%27M400%20120v-8h150v8zM410%20112q4-44%2040-58-6%2036%206%2058zM448%20112q6-56%2046-74-8%2044%204%2074zM492%20112q6-34%2038-46-6%2024%200%2046z%27/%3E%3Cpath%20d%3D%27M70%20120q75-90%20150%200h-14q-61-66-122%200z%27/%3E%3C/svg%3E"); }
+#gates-grid .path-unit[data-level="C2"]{ --sky: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%20600%20120%27%20preserveAspectRatio%3D%27xMidYMax%20meet%27%3E%3Cpath%20d%3D%27M0%20120V90h26V120z%27/%3E%3Cpath%20d%3D%27M30%20120V74h20V120z%27/%3E%3Cpath%20d%3D%27M54%20120V96h30V120z%27/%3E%3Cpath%20d%3D%27M515%20120V84h24V120z%27/%3E%3Cpath%20d%3D%27M543%20120V98h30V120z%27/%3E%3Cpath%20d%3D%27M576%20120V78h24V120z%27/%3E%3Cpath%20d%3D%27M462%20120l5-76h-9l4-14h7l3-28h2l3%2028h7l4%2014h-9l5%2076z%27/%3E%3Cpath%20d%3D%27M100%20120V86h24V120z%27/%3E%3Cpath%20d%3D%27M128%20120V70h30V120z%27/%3E%3Cpath%20d%3D%27M162%20120V92h18V120z%27/%3E%3C/svg%3E"); }
+
+@media (prefers-reduced-motion: no-preference){
+  #ld-itinerary::after{ animation: ldDraw 1.1s cubic-bezier(.45,.05,.25,1) both; transform-origin: 0 50%; }
+  .ld-stop.is-here i{ animation: ldPing 2.2s ease-out infinite; }
+  .ld-pips i.now{ animation: ldBlink 1.6s ease-in-out infinite; }
+  @keyframes ldDraw{ from{ transform: scaleX(0); } }
+  @keyframes ldPing{ 0%{ box-shadow: 0 0 0 0 rgba(232,185,58,.7); } 100%{ box-shadow: 0 0 0 12px rgba(232,185,58,0); } }
+  @keyframes ldBlink{ 50%{ opacity: .35; } }
+}
+@media (max-width: 620px){
+  .ld-stop small{ display: none; }
+  .ld-dest{ font-size: 18px; padding-right: 92px; }
+  #gates-grid .path-unit-badge{ position: absolute; top: 14px; right: 12px; }
+  #gates-grid .path-unit-code{ padding-right: 10px; }
+}
