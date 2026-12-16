@@ -1,0 +1,23 @@
+/* Grammar: guia de viaje (equipaje de la leccion, buscador y capitulos como paradas) */
+#view-gramatica .grammar-template-card{ border:2px dashed rgba(201,154,46,.7); border-radius:22px; }
+#view-gramatica .grammar-template-grid{ counter-reset:pack; display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:8px; }
+#view-gramatica .grammar-template-item{ counter-increment:pack; border-radius:10px; justify-content:flex-start; }
+#view-gramatica .grammar-template-item::after{ content:counter(pack,decimal-leading-zero); margin-left:auto; padding-left:8px; border-left:1px dashed currentColor;
+  font:700 10px var(--font-mono); opacity:.5; }
+#view-gramatica .grammar-search{ border:2px solid #c99a2e; border-radius:999px; }
+#view-gramatica .grammar-menu{ position:relative; counter-reset:stop; padding-left:34px; }
+#view-gramatica .grammar-menu::before{ content:""; position:absolute; left:11px; top:20px; bottom:20px; border-left:3px dashed #c99a2e; opacity:.6; }
+#view-gramatica .grammar-cat{ counter-increment:stop; position:relative; overflow:visible; border-left-width:1px; }
+#view-gramatica .grammar-cat::before{ content:""; position:absolute; left:-29px; top:28px; width:13px; height:13px; border-radius:50%;
+  background:var(--surface); border:3px solid #c99a2e; transition:background .25s ease; }
+#view-gramatica .grammar-cat[open]::before, #view-gramatica .grammar-cat.open::before{ content:"✈"; left:-33px; top:22px; width:26px; height:26px; background:#0b1a3d;
+  color:#fff; font-size:13px; line-height:20px; text-align:center; }
+#view-gramatica .grammar-topic{ border-radius:8px; border-style:dashed; }
+@media (max-width:620px){
+  #view-gramatica .grammar-menu{ padding-left:24px; }
+  #view-gramatica .grammar-menu::before{ left:6px; }
+  #view-gramatica .grammar-cat::before{ left:-23px; }
+  #view-gramatica .grammar-cat[open]::before, #view-gramatica .grammar-cat.open::before{ left:-29px; }
+  #view-gramatica .grammar-template-grid{ grid-template-columns:repeat(2,minmax(0,1fr)); }
+  #view-gramatica .grammar-template-item{ min-width:0; white-space:normal; padding-left:9px; padding-right:9px; font-size:11px; }
+}
