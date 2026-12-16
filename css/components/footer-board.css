@@ -1,0 +1,135 @@
+/* Pie de pagina, "terminal de salidas" (js/app/footer-board.js): cielo con estrellas, enlaces como tablero de vuelos
+   con puerta, ruta A1 -> C2 bajo el escudo y datos del programa. Solo transform/opacity en las animaciones.
+   Sin JS o con "reducir movimiento" todo se ve completo y quieto. */
+
+.site-footer{ position: relative; --fb-g: var(--u-gold, #E8B93A); }
+@media (min-width: 861px){ .footer-inner{ grid-template-columns: 1.15fr .95fr 1.1fr; } }
+
+/* ---------- Cielo: estrellas que se desvanecen hacia abajo ---------- */
+.site-footer::before{
+  display: block; content: ""; position: absolute; inset: 0 0 auto 0; height: 190px; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(1.3px 1.3px at 6% 26%, rgba(246,221,143,.85), transparent),
+    radial-gradient(1px 1px at 14% 58%, rgba(255,255,255,.6), transparent),
+    radial-gradient(1.4px 1.4px at 23% 18%, rgba(255,255,255,.7), transparent),
+    radial-gradient(1px 1px at 33% 44%, rgba(246,221,143,.6), transparent),
+    radial-gradient(1.2px 1.2px at 44% 12%, rgba(255,255,255,.65), transparent),
+    radial-gradient(1px 1px at 52% 64%, rgba(255,255,255,.5), transparent),
+    radial-gradient(1.4px 1.4px at 63% 30%, rgba(246,221,143,.8), transparent),
+    radial-gradient(1px 1px at 72% 52%, rgba(255,255,255,.6), transparent),
+    radial-gradient(1.2px 1.2px at 81% 16%, rgba(255,255,255,.7), transparent),
+    radial-gradient(1px 1px at 90% 40%, rgba(246,221,143,.7), transparent),
+    radial-gradient(1.3px 1.3px at 96% 70%, rgba(255,255,255,.55), transparent),
+    radial-gradient(ellipse 60% 100% at 50% 0%, color-mix(in srgb, var(--fb-g) 9%, transparent), transparent 70%);
+  -webkit-mask-image: linear-gradient(#000 30%, transparent);
+          mask-image: linear-gradient(#000 30%, transparent);
+}
+
+/* ---------- Tablero de salidas (Explore) ---------- */
+.footer-links{
+  align-items: stretch; padding: 16px 18px 8px; border-radius: 12px;
+  background: linear-gradient(180deg, rgba(255,255,255,.065), rgba(255,255,255,.025));
+  border: 1px solid rgba(255,255,255,.12);
+}
+.footer-links .footer-heading{ display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.fb-live{ position: relative; width: 7px; height: 7px; border-radius: 50%; background: #3DDC84; margin-left: auto; order: 2; flex-shrink: 0; }
+.fb-live::after{
+  content: "Now boarding"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); white-space: nowrap;
+  font: 600 9.5px var(--font-display, inherit); letter-spacing: .14em; text-transform: uppercase; color: #6FE3A2;
+}
+.fb-cols{
+  display: flex; justify-content: space-between; padding: 0 0 6px; margin-bottom: 2px;
+  font: 700 9.5px var(--font-display, inherit); letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.45);
+  border-bottom: 1px solid rgba(255,255,255,.12);
+}
+.footer-links button{
+  display: flex; align-items: center; justify-content: space-between; width: 100%;
+  padding: 10px 0; border-bottom: 1px dashed rgba(255,255,255,.12); border-radius: 0;
+  transition: color .2s, padding-left .25s cubic-bezier(.2,.8,.2,1), background .2s;
+}
+.footer-links button:last-of-type{ border-bottom: 0; }
+.footer-links button::before{ left: 1px; margin-top: -4px; }
+.footer-links button::after{
+  content: "Gate " attr(data-gate); flex-shrink: 0; margin-left: 12px; padding: 3px 8px; border-radius: 5px;
+  font: 700 10px ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .1em; text-transform: uppercase;
+  color: var(--fb-g); background: rgba(232,185,58,.1); border: 1px solid rgba(232,185,58,.35);
+  transition: background .2s, color .2s;
+}
+.footer-links button:not([data-gate])::after{ display: none; }
+.footer-links button:hover, .footer-links button:focus-visible{ transform: none; padding-left: 16px; background: rgba(255,255,255,.05); }
+.footer-links button:hover::after, .footer-links button:focus-visible::after{ background: var(--fb-g); color: var(--u-navy-deep, #061B45); }
+
+/* ---------- Ruta A1 -> C2 bajo el escudo ---------- */
+.footer-brand{ flex-wrap: wrap; align-content: flex-start; }
+.footer-brand > div:not(.fb-route-wrap){ flex: 1 1 180px; min-width: 0; }
+.fb-route-wrap{ flex: 1 1 100%; margin-top: 22px; max-width: 360px; }
+.fb-route-label{ display: block; margin-bottom: 12px; font: 700 10px var(--font-display, inherit); letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.5); }
+.fb-route{ position: relative; }
+.fb-route::before{ content: ""; position: absolute; left: 5px; right: 5px; top: 4px; border-top: 2px dashed rgba(255,255,255,.2); }
+.fb-route ol{ list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; position: relative; }
+.fb-route li{ display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.fb-route li i{ width: 10px; height: 10px; border-radius: 50%; background: var(--u-navy-deep, #061B45); border: 2px solid rgba(255,255,255,.4); }
+.fb-route li:first-child i, .fb-route li:last-child i{ border-color: var(--fb-g); }
+.fb-route li:first-child i{ background: var(--fb-g); }
+.fb-route li b{ font: 700 10px ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .06em; color: rgba(255,255,255,.62); }
+.fb-route li:first-child b, .fb-route li:last-child b{ color: var(--u-gold-soft, #F6DD8F); }
+.fb-route-plane{ position: absolute; left: 0; top: -5px; width: 14px; height: 14px; color: var(--fb-g); opacity: 0; pointer-events: none; }
+.fb-route-plane svg{ width: 100%; height: 100%; display: block; transform: rotate(90deg); }
+
+/* ---------- Datos del programa ---------- */
+.fb-facts{ list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.fb-facts li{
+  padding: 5px 11px; border-radius: 999px; font: 600 12px var(--font-display, inherit); color: rgba(255,255,255,.85);
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.18);
+}
+.fb-facts b{ color: var(--fb-g); font-weight: 700; }
+.footer-program .fb-facts + p{ margin-top: 14px; }
+
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion: no-preference){
+  .site-footer::before{ animation: fbTwinkle 6s ease-in-out infinite; }
+  .fb-live{ animation: fbLive 2s ease-in-out infinite; }
+
+  .site-footer.ft-ready .footer-links button,
+  .site-footer.ft-ready .fb-route-wrap,
+  .site-footer.ft-ready .fb-facts li{ opacity: 0; }
+
+  .site-footer.ft-in .footer-links button:nth-of-type(1){ animation: fbFlip .55s cubic-bezier(.2,.8,.2,1) .75s both; }
+  .site-footer.ft-in .footer-links button:nth-of-type(2){ animation: fbFlip .55s cubic-bezier(.2,.8,.2,1) .87s both; }
+  .site-footer.ft-in .footer-links button:nth-of-type(3){ animation: fbFlip .55s cubic-bezier(.2,.8,.2,1) .99s both; }
+  .site-footer.ft-in .footer-links button:nth-of-type(4){ animation: fbFlip .55s cubic-bezier(.2,.8,.2,1) 1.11s both; }
+  .site-footer.ft-in .fb-route-wrap{ animation: ftUp .6s ease .5s both; }
+  .site-footer.ft-in .fb-route-plane{ animation: fbPlane 1.9s cubic-bezier(.45,.05,.25,1) 1s both; }
+  .site-footer.ft-in .fb-route li:nth-child(1) i{ animation: fbDot .6s ease 1s both; }
+  .site-footer.ft-in .fb-route li:nth-child(2) i{ animation: fbDot .6s ease 1.3s both; }
+  .site-footer.ft-in .fb-route li:nth-child(3) i{ animation: fbDot .6s ease 1.6s both; }
+  .site-footer.ft-in .fb-route li:nth-child(4) i{ animation: fbDot .6s ease 1.9s both; }
+  .site-footer.ft-in .fb-route li:nth-child(5) i{ animation: fbDot .6s ease 2.2s both; }
+  .site-footer.ft-in .fb-route li:nth-child(6) i{ animation: fbDot .6s ease 2.5s both; }
+  .site-footer.ft-in .fb-facts li:nth-child(1){ animation: tiPop .5s cubic-bezier(.34,1.56,.64,1) 1s both; }
+  .site-footer.ft-in .fb-facts li:nth-child(2){ animation: tiPop .5s cubic-bezier(.34,1.56,.64,1) 1.12s both; }
+  .site-footer.ft-in .fb-facts li:nth-child(3){ animation: tiPop .5s cubic-bezier(.34,1.56,.64,1) 1.24s both; }
+
+  @keyframes fbTwinkle{ 0%, 100%{ opacity: 1; } 50%{ opacity: .55; } }
+  @keyframes fbLive{ 0%, 100%{ box-shadow: 0 0 0 0 rgba(61,220,132,.55); } 60%{ box-shadow: 0 0 0 6px rgba(61,220,132,0); } }
+  @keyframes fbFlip{ from{ opacity: 0; transform: perspective(420px) rotateX(-80deg); transform-origin: 50% 0; } to{ opacity: 1; transform: none; } }
+  @keyframes fbPlane{ 0%{ left: 0; opacity: 0; } 12%{ opacity: 1; } 88%{ opacity: 1; } 100%{ left: calc(100% - 14px); opacity: 0; } }
+  @keyframes fbDot{ 0%{ transform: scale(1); box-shadow: 0 0 0 0 transparent; } 45%{ transform: scale(1.55); box-shadow: 0 0 0 5px rgba(232,185,58,.3); } 100%{ transform: scale(1); box-shadow: 0 0 0 0 transparent; } }
+}
+@media (prefers-reduced-motion: reduce){
+  .footer-links button:hover, .footer-links button:focus-visible{ padding-left: 0; background: none; }
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px){
+  .fb-route-wrap{ max-width: 420px; }
+}
+@media (max-width: 620px){
+  .footer-links{ padding: 14px 14px 6px; }
+  .footer-links button:hover, .footer-links button:focus-visible{ padding-left: 0; background: none; }
+  .fb-live::after{ right: 12px; }
+}
+/* El boton "Help" flotante no tapa la franja tricolor en pantallas medianas */
+@media (min-width: 621px) and (max-width: 1320px){
+  .footer-bottom{ padding-right: 130px; }
+}

@@ -17,8 +17,9 @@ test("Play lee en voz alta las lineas de la leccion en orden", async () => {
   const a = loadApp({ beforeScripts: (w) => { spoken = withSynth(w); } }); const w = a.w;
   w.renderLesson(0, 0);
   w.document.getElementById("player-play").click();
-  await sleep(1800);
   const caps = Array.from(w.LESSONS.A1[0].captions, (c) => c.text);
+  /* espera a que termine de hablar (con tope), en vez de un tiempo fijo que falla si la maquina va lenta */
+  for (let i = 0; i < 100 && !(spoken.length >= caps.length && w.player.playing === false); i++) await sleep(100);
   assert.deepStrictEqual(spoken.map((u) => u.text), caps);
   assert.strictEqual(spoken[0].lang, "en-US");
   assert.strictEqual(w.player.playing, false, "al terminar vuelve al icono de play");
