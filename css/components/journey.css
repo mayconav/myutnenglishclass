@@ -89,17 +89,17 @@ html body .hero-student[data-level] .hd-level{
 #view-habilidades[data-level] .section-head::before{ content: "\2708\FE0E  Practicing in " var(--city); }
 
 /* Bingo: sala de abordaje. Cielo y mapa arriba; mientras no hay partida, el avion vuela en espera */
-:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso, #view-gramatica, #view-material){
+:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso, #view-gramatica, #view-material, #view-testingti){
   --dot: rgba(10,42,102,.16); position: relative; isolation: isolate; padding: 20px 16px; border-radius: 24px;
   background: linear-gradient(#DCEEFF, #EAF4FF 300px, transparent 520px);
 }
-:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso, #view-gramatica, #view-material)::before{
+:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso, #view-gramatica, #view-material, #view-testingti)::before{
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 420px; z-index: -1; pointer-events: none; background: var(--dot);
   -webkit-mask: url('../../img/world-dots.svg') 50% 40% / 1400px 544px repeat-x;
   mask: url('../../img/world-dots.svg') 50% 40% / 1400px 544px repeat-x;
 }
-:root[data-theme="dark"] :is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso, #view-gramatica, #view-material){ --dot: rgba(160,190,255,.17); background: linear-gradient(#132440, #10294A 300px, transparent 520px); }
-:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso, #view-gramatica, #view-material) .section-head::before{
+:root[data-theme="dark"] :is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso, #view-gramatica, #view-material, #view-testingti){ --dot: rgba(160,190,255,.17); background: linear-gradient(#132440, #10294A 300px, transparent 520px); }
+:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso, #view-gramatica, #view-material, #view-testingti) .section-head::before{
   content: "\2708\FE0E  Now boarding"; display: table; margin-bottom: 10px; padding: 6px 14px; border-radius: 999px;
   background: var(--u-navy); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 13px;
   border-bottom: 2px solid var(--u-gold);
@@ -161,4 +161,22 @@ html body .hero-student[data-level] .hd-level{
 }
 #view-gramatica .grammar-topic.is-ready:hover::after, #view-gramatica .grammar-topic.is-ready:focus-visible::after{
   content: "\2708\FE0E"; margin-left: 8px; color: var(--u-gold);
+}
+
+/* Testing TI: escala tecnologica, cada nivel es una puerta de embarque */
+#view-testingti .section-head::before{ content: "\2708\FE0E  Tech hub stopover"; }
+#ti-levels .gate-card{ position: relative; overflow: hidden; border-top: 4px solid var(--u-gold); }
+#ti-levels .gate-code{ padding: 4px 12px; border-radius: 8px; background: var(--u-navy); color: var(--u-gold); font-family: var(--font-mono); }
+#ti-levels .gate-code::before{ content: "Gate "; font-size: 12px; color: rgba(255,255,255,.75); }
+#ti-levels .gate-card.locked{ border-top: 4px dashed var(--paper-line); }
+#ti-levels .gate-card.locked .gate-code{ background: var(--border); color: var(--text-muted); }
+#ti-levels .gate-card.locked .gate-code::before{ color: var(--text-muted); }
+/* franja de codigo de barras, como en un pase de abordar */
+#ti-levels .gate-card::after{
+  content: ""; display: block; height: 16px; margin-top: 4px; opacity: .22; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--ink) 0 2px, transparent 2px 5px, var(--ink) 5px 6px, transparent 6px 11px);
+}
+@media (prefers-reduced-motion: no-preference){
+  #ti-levels .gate-card:not(.locked){ transition: transform .2s ease; }
+  #ti-levels .gate-card:not(.locked):hover{ transform: translateY(-4px); }
 }
