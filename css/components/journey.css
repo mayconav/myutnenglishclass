@@ -89,17 +89,17 @@ html body .hero-student[data-level] .hd-level{
 #view-habilidades[data-level] .section-head::before{ content: "\2708\FE0E  Practicing in " var(--city); }
 
 /* Bingo: sala de abordaje. Cielo y mapa arriba; mientras no hay partida, el avion vuela en espera */
-:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso){
+:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso){
   --dot: rgba(10,42,102,.16); position: relative; isolation: isolate; padding: 20px 16px; border-radius: 24px;
   background: linear-gradient(#DCEEFF, #EAF4FF 300px, transparent 520px);
 }
-:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso)::before{
+:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso)::before{
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 420px; z-index: -1; pointer-events: none; background: var(--dot);
   -webkit-mask: url('../../img/world-dots.svg') 50% 40% / 1400px 544px repeat-x;
   mask: url('../../img/world-dots.svg') 50% 40% / 1400px 544px repeat-x;
 }
-:root[data-theme="dark"] :is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso){ --dot: rgba(160,190,255,.17); background: linear-gradient(#132440, #10294A 300px, transparent 520px); }
-:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso) .section-head::before{
+:root[data-theme="dark"] :is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso){ --dot: rgba(160,190,255,.17); background: linear-gradient(#132440, #10294A 300px, transparent 520px); }
+:is(#view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso) .section-head::before{
   content: "\2708\FE0E  Now boarding"; display: table; margin-bottom: 10px; padding: 6px 14px; border-radius: 999px;
   background: var(--u-navy); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 13px;
   border-bottom: 2px solid var(--u-gold);
@@ -120,3 +120,33 @@ html body .hero-student[data-level] .hd-level{
 #view-sopa .section-head::before{ content: "\2708\FE0E  Window seat search"; }
 #view-memorama .section-head::before{ content: "\2708\FE0E  Travel memories"; }
 #view-repaso .section-head::before{ content: "\2708\FE0E  Layover review"; }
+
+/* Progress: la bitacora del viajero */
+#view-progreso .section-head::before{ content: "\2708\FE0E  Your journey so far"; }
+/* cifras como talones de pase de abordar */
+#view-progreso .progress-summary .summary-card{
+  position: relative; overflow: hidden; background: linear-gradient(135deg, var(--u-navy), var(--u-navy-deep));
+  border: 0; border-bottom: 3px solid var(--u-gold);
+}
+#view-progreso .summary-card .summary-num{ color: var(--u-gold); }
+#view-progreso .summary-card .summary-label{ color: rgba(255,255,255,.8); }
+#view-progreso .summary-card::after{
+  content: "\2708\FE0E"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%) rotate(-12deg);
+  font-size: 46px; color: rgba(255,255,255,.14); pointer-events: none;
+}
+/* insignias ganadas: borde de sello y un destello */
+#view-progreso .badge.earned{ position: relative; overflow: hidden; border: 2px dashed var(--u-gold); }
+#view-progreso .badge.earned::after{
+  content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(110deg, transparent 40%, rgba(255,255,255,.75) 50%, transparent 60%);
+}
+@media (prefers-reduced-motion: no-preference){ #view-progreso .badge.earned::after{ animation: jyShine 5s ease-in-out infinite; } }
+@keyframes jyShine{ 0%, 65%{ transform: translateX(-120%); } 100%{ transform: translateX(120%); } }
+/* entregables: escalas unidas por la ruta */
+#view-progreso .deliverable-check{ position: relative; border-radius: 50%; }
+#view-progreso li:not(:last-child) > .deliverable-check::after{
+  content: ""; position: absolute; left: 50%; top: calc(100% + 2px); height: 22px; margin-left: -1px;
+  border-left: 2px dashed var(--u-gold); pointer-events: none;
+}
+/* bitacora vacia: pista lista para el primer vuelo */
+#view-progreso .fl-empty{ border-bottom: 3px dashed var(--u-gold); padding-bottom: 16px; }
