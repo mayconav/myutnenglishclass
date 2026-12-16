@@ -1,0 +1,87 @@
+/* Portada del alumno, "tu proximo vuelo" (js/app/hero-flight.js): fila de tablero con el codigo del vuelo (letras que
+   giran), ruta con una escala por leccion y avion en la punta del avance, boton principal con avion que despega.
+   Solo transform/opacity en lo animado; todo el movimiento vive en prefers-reduced-motion: no-preference. */
+
+/* ---------- Fila "Next flight" ---------- */
+.hs-flight{
+  display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 6px 12px 6px 10px; border-radius: 8px;
+  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16); color: rgba(255,255,255,.82);
+  font-family: var(--font-mono, ui-monospace, monospace); font-size: 11px; letter-spacing: .16em; text-transform: uppercase;
+}
+.hs-live{ width: 7px; height: 7px; border-radius: 50%; background: #3DDC84; box-shadow: 0 0 0 3px rgba(61,220,132,.18), 0 0 8px rgba(61,220,132,.7); flex-shrink: 0; }
+.hs-nf{ white-space: nowrap; }
+.hs-code{ display: inline-flex; gap: 2px; font-weight: 700; letter-spacing: 0; perspective: 120px; }
+.hs-code i{
+  position: relative; display: inline-block; min-width: 1.1em; padding: 3px 2px; text-align: center; font-style: normal;
+  color: var(--u-gold-soft, #F6DD8F); background: rgba(0,0,0,.34); border-radius: 3px; font-size: 12.5px; line-height: 1;
+}
+.hs-code i::after{ content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: rgba(0,0,0,.55); }
+.hs-jet-mini{ display: inline-grid; width: 14px; height: 14px; color: var(--u-gold, #E8B93A); transform: rotate(90deg); }
+.hs-jet-mini svg{ width: 100%; height: 100%; }
+
+/* ---------- Ruta con escalas ---------- */
+body.is-student .hero-student .hd-sub{ margin-bottom: 4px; }
+body.is-student .hero-student .hd-level{ position: relative; overflow: visible; margin-top: 30px; }
+.hs-route{ position: absolute; inset: 0; pointer-events: none; }
+.hs-end{
+  position: absolute; top: -22px; font-family: var(--font-mono, ui-monospace, monospace); font-size: 10.5px; font-weight: 700;
+  letter-spacing: .16em; color: rgba(255,255,255,.7); white-space: nowrap;
+}
+.hs-from{ left: 0; color: var(--u-gold-soft, #F6DD8F); }
+.hs-to{ right: 0; }
+.hs-stops{ position: absolute; inset: 0; }
+.hs-stop{
+  position: absolute; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; box-sizing: border-box;
+  background: #0A2A66; border: 2px solid rgba(255,255,255,.5);
+}
+.hs-stop.is-done{ background: var(--u-gold, #E8B93A); border-color: #FFE9A8; box-shadow: 0 0 10px rgba(232,185,58,.6); }
+.hs-stop.is-here{ border-color: var(--u-gold, #E8B93A); box-shadow: 0 0 0 4px rgba(232,185,58,.22); }
+.hs-jet{
+  position: absolute; left: var(--hs-p, 0%); top: 50%; width: 26px; height: 26px; margin: -13px 0 0 -13px; color: #fff; z-index: 2;
+  transform: rotate(90deg); filter: drop-shadow(0 0 6px rgba(232,185,58,.9)) drop-shadow(0 2px 3px rgba(0,0,0,.4));
+}
+.hs-jet svg{ display: block; width: 100%; height: 100%; }
+/* el codigo de nivel no se encima con el avion cuando el avance esta en 0 o al 100 % */
+.hero-student .hd-level-label{ margin-top: 12px; }
+
+/* ---------- Boton principal: avion que despega + destello ---------- */
+body.is-student .hd-continue{ position: relative; overflow: hidden; display: inline-flex; align-items: center; gap: 9px; }
+body.is-student .hd-continue::before{
+  content: ""; width: 16px; height: 16px; flex-shrink: 0; background: currentColor; transform: rotate(45deg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+body.is-student .hd-continue::after{
+  content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 40%; pointer-events: none; opacity: 0;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.6), transparent); transform: translateX(-130%) skewX(-18deg);
+}
+
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion: no-preference){
+  .hs-live{ animation: hsBlink 2.4s ease-in-out infinite; }
+  .hs-jet-mini{ animation: hsTaxi 2.8s ease-in-out infinite; }
+  .hs-code.is-flip i{ animation: hsFlap .55s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 80ms + 200ms); transform-origin: 50% 50%; }
+  .hs-jet{ transition: left .6s ease; }
+  .hs-stop.is-here{ animation: hsPing 2.2s ease-out infinite; }
+  .hs-stop.is-done{ transition: background .4s ease; }
+  body.is-student .hd-continue::before{ transition: transform .35s cubic-bezier(.34,1.56,.64,1); }
+  body.is-student .hd-continue:hover::before{ transform: translate(3px,-3px) rotate(45deg); }
+  body.is-student .hd-continue::after{ animation: hsSheen 6.5s ease-in-out 1.8s infinite; }
+
+  body.is-student .hsf-on > .hs-flight, body.is-student .hsf-on > #hd-greeting, body.is-student .hsf-on > .hd-title, body.is-student .hsf-on > .hd-sub,
+  body.is-student .hsf-on > .hd-level, body.is-student .hsf-on > .hd-level-label, body.is-student .hsf-on > .hero-actions{ animation: hsRise .6s cubic-bezier(.2,.8,.2,1) backwards; }
+  body.is-student .hsf-on > #hd-greeting{ animation-delay: .06s; } body.is-student .hsf-on > .hd-title{ animation-delay: .12s; }
+  body.is-student .hsf-on > .hd-sub{ animation-delay: .18s; } body.is-student .hsf-on > .hd-level{ animation-delay: .24s; }
+  body.is-student .hsf-on > .hd-level-label{ animation-delay: .3s; } body.is-student .hsf-on > .hero-actions{ animation-delay: .36s; }
+
+  @keyframes hsBlink{ 0%,100%{ opacity: 1; } 50%{ opacity: .35; } }
+  @keyframes hsTaxi{ 0%,100%{ transform: translateX(-2px) rotate(90deg); } 50%{ transform: translateX(3px) rotate(90deg); } }
+  @keyframes hsFlap{ 0%{ opacity: 0; transform: rotateX(-90deg); } 60%{ opacity: 1; transform: rotateX(18deg); } 100%{ opacity: 1; transform: none; } }
+  @keyframes hsPing{ 0%{ box-shadow: 0 0 0 0 rgba(232,185,58,.55); } 100%{ box-shadow: 0 0 0 11px rgba(232,185,58,0); } }
+  @keyframes hsRise{ from{ opacity: 0; transform: translateY(12px); } to{ opacity: 1; transform: none; } }
+  @keyframes hsSheen{ 0%,70%{ transform: translateX(-130%) skewX(-18deg); opacity: 0; } 78%{ opacity: 1; } 100%{ transform: translateX(350%) skewX(-18deg); opacity: 0; } }
+}
+@media (max-width: 620px){
+  .hs-flight{ font-size: 10px; gap: 8px; }
+  .hs-jet{ width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+}
