@@ -185,8 +185,8 @@ html body .hero-student[data-level] .hd-level{
 .view:not(#view-inicio) > .section-head{
   position: relative; overflow: hidden; isolation: isolate; max-width: none; padding: 28px 24px 52px; border-radius: 22px; color: #fff;
   background:
-    radial-gradient(60px 18px at 50% 50%, rgba(255,255,255,.16) 60%, transparent 62%) 0 22px / 420px 90px repeat-x,
-    radial-gradient(38px 13px at 50% 50%, rgba(255,255,255,.11) 60%, transparent 62%) 180px 120px / 310px 70px repeat-x,
+    radial-gradient(60px 18px at 50% 50%, rgba(255,255,255,.07) 30%, transparent 70%) 0 22px / 420px 90px repeat-x,
+    radial-gradient(38px 13px at 50% 50%, rgba(255,255,255,.05) 30%, transparent 70%) 180px 120px / 310px 70px repeat-x,
     url('../../img/world-dots-night.svg') calc(50% + var(--dx, 0px)) calc(50% + var(--dy, 0px)) / 1400px 544px repeat-x,
     repeating-radial-gradient(circle at 100% 50%, transparent 0 68px, rgba(255,255,255,.09) 68px 70px),
     linear-gradient(135deg, #061B45, #0A2A66 60%, #123C8C);
@@ -210,3 +210,9 @@ html body .hero-student[data-level] .hd-level{
   to{ background-position: 420px 22px, 800px 120px, calc(50% + var(--dx, 0px)) calc(50% + var(--dy, 0px)), 0 0, 0 0; }
 }
 @keyframes jyCross{ from{ left: 0; } to{ left: calc(100% + 150px); } }
+
+/* Sin recuadro celeste ni segundo mapa detras de la cabecera: solo un resplandor suave, sin bordes */
+.view[data-view]:is(#view-leccion, #view-habilidades, #view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso, #view-gramatica, #view-material, #view-testingti){
+  padding: 0; border-radius: 0; background: none; }
+.view[data-view]:is(#view-leccion, #view-habilidades, #view-bingo, #view-crucigrama, #view-sopa, #view-memorama, #view-repaso, #view-progreso, #view-gramatica, #view-material, #view-testingti)::before{
+  height: 520px; -webkit-mask: none; mask: none; background: radial-gradient(closest-side, rgba(90,150,240,.16), transparent); }
