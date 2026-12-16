@@ -83,5 +83,6 @@
   "css/components/games-deck.css",
   "css/components/progress-deck.css",
   "css/components/grammar-deck.css",
-  "css/components/material-deck.css"
+  "css/components/material-deck.css",
+  "css/components/testingti-deck.css"
 ]

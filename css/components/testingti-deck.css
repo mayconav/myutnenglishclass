@@ -1,0 +1,16 @@
+/* Testing TI: escala en el hub de tecnologia (radar, etiquetas de equipaje y pista) */
+#view-testingti .gate-code{ display:inline-flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.1; }
+#view-testingti .gate-code::before{ margin:0; }
+#view-testingti .gate-desc{ padding-bottom:12px; border-bottom:2px dashed var(--border); }
+#view-testingti .ti-stage{ background:repeating-radial-gradient(circle at 50% 100%,transparent 0 38px,rgba(120,200,255,.18) 38px 40px),linear-gradient(180deg,#0b1a3d,#12326f);
+  border:1px solid #2c447c; }
+#view-testingti .ti-say{ border-left:4px solid #c99a2e; font-family:var(--font-mono); }
+#view-testingti .ti-terms li{ position:relative; padding-left:34px; border-style:dashed; border-radius:8px 16px 16px 8px; transition:transform .2s ease; }
+#view-testingti .ti-terms li::before{ content:""; position:absolute; left:12px; top:50%; width:9px; height:9px; margin-top:-6px; border-radius:50%; border:2px solid #c99a2e; }
+#view-testingti .ti-terms li:hover{ transform:translateY(-3px) rotate(-1deg); }
+#view-testingti .ti-terms b{ font-family:var(--font-mono); }
+#view-testingti .ti-progress{ padding:8px 10px; border-radius:10px; background:#0b1a3d; }
+#view-testingti .ti-progress i{ background:rgba(255,255,255,.22); }
+#view-testingti .ti-progress i.done{ background:#e8bd55; }
+#view-testingti .ti-progress i.now{ background:#fff; }
+@media (prefers-reduced-motion: reduce){ #view-testingti .ti-terms li:hover{ transform:none; } }
