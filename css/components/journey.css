@@ -89,17 +89,17 @@ html body .hero-student[data-level] .hd-level{
 #view-habilidades[data-level] .section-head::before{ content: "\2708\FE0E  Practicing in " var(--city); }
 
 /* Bingo: sala de abordaje. Cielo y mapa arriba; mientras no hay partida, el avion vuela en espera */
-#view-bingo{
+:is(#view-bingo, #view-crucigrama){
   --dot: rgba(10,42,102,.16); position: relative; isolation: isolate; padding: 20px 16px; border-radius: 24px;
   background: linear-gradient(#DCEEFF, #EAF4FF 300px, transparent 520px);
 }
-#view-bingo::before{
+:is(#view-bingo, #view-crucigrama)::before{
   content: ""; position: absolute; left: 0; right: 0; top: 0; height: 420px; z-index: -1; pointer-events: none; background: var(--dot);
   -webkit-mask: url('../../img/world-dots.svg') 50% 40% / 1400px 544px repeat-x;
   mask: url('../../img/world-dots.svg') 50% 40% / 1400px 544px repeat-x;
 }
-:root[data-theme="dark"] #view-bingo{ --dot: rgba(160,190,255,.17); background: linear-gradient(#132440, #10294A 300px, transparent 520px); }
-#view-bingo .section-head::before{
+:root[data-theme="dark"] :is(#view-bingo, #view-crucigrama){ --dot: rgba(160,190,255,.17); background: linear-gradient(#132440, #10294A 300px, transparent 520px); }
+:is(#view-bingo, #view-crucigrama) .section-head::before{
   content: "\2708\FE0E  Now boarding"; display: table; margin-bottom: 10px; padding: 6px 14px; border-radius: 999px;
   background: var(--u-navy); color: #fff; font-family: var(--font-display); font-weight: 700; font-size: 13px;
   border-bottom: 2px solid var(--u-gold);
@@ -112,3 +112,6 @@ html body .hero-student[data-level] .hd-level{
 }
 @media (prefers-reduced-motion: no-preference){ #bingo-closed-screen .bingo-start-icon::after{ animation: jyHold 9s linear infinite; } }
 @keyframes jyHold{ to{ transform: rotate(360deg); } }
+
+/* Crossword: el pasatiempo del vuelo */
+#view-crucigrama .section-head::before{ content: "\2708\FE0E  In-flight puzzle"; }
