@@ -1,0 +1,15 @@
+/* Skill Tests: mostradores de check-in */
+#sd-bags{ display:flex; align-items:center; gap:8px; margin:0 0 14px; }
+#sd-bags[hidden]{ display:none; }
+#sd-bags i{ position:relative; width:26px; height:20px; margin-top:6px; border-radius:5px; border:2px dashed rgba(120,135,165,.55); }
+#sd-bags i::before{ content:""; position:absolute; left:6px; right:6px; top:-7px; height:5px; border:2px solid rgba(120,135,165,.55); border-bottom:0; border-radius:4px 4px 0 0; }
+#sd-bags i.on, #sd-bags i.on::before{ border-style:solid; border-color:#c99a2e; }
+#sd-bags i.on{ background:#e8bd55; }
+#sd-bags span{ margin-left:6px; font-family:var(--font-mono); font-size:12px; font-weight:600; color:var(--text-secondary); }
+#view-habilidades .skill-card{ border-top-width:0; padding-top:0; }
+#view-habilidades .sd-desk{ display:block; margin:0 -20px 4px; padding:9px 20px; background:var(--skill-accent); color:#fff;
+  font-family:var(--font-mono); font-size:11px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; }
+#view-habilidades .skill-card-foot{ position:relative; margin:auto -20px 0; padding:14px 20px 0; border-top:2px dashed var(--border); }
+#view-habilidades .skill-card.done::after{ content:"PASSED"; top:52%; right:14px; transform:rotate(-12deg); background:none;
+  border:2px solid currentColor; border-radius:6px; font-size:13px; letter-spacing:.12em; }
+@media (prefers-color-scheme: dark){ #view-habilidades .sd-desk{ filter:saturate(.85) brightness(.9); } }
