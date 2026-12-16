@@ -180,3 +180,33 @@ html body .hero-student[data-level] .hd-level{
   #ti-levels .gate-card:not(.locked){ transition: transform .2s ease; }
   #ti-levels .gate-card:not(.locked):hover{ transform: translateY(-4px); }
 }
+
+/* Cabecera viva en cada seccion, con la energia de Home: noche azul, mapa, nubes y un avion que cruza */
+.view:not(#view-inicio) > .section-head{
+  position: relative; overflow: hidden; isolation: isolate; max-width: none; padding: 28px 24px 52px; border-radius: 22px; color: #fff;
+  background:
+    radial-gradient(60px 18px at 50% 50%, rgba(255,255,255,.16) 60%, transparent 62%) 0 22px / 420px 90px repeat-x,
+    radial-gradient(38px 13px at 50% 50%, rgba(255,255,255,.11) 60%, transparent 62%) 180px 120px / 310px 70px repeat-x,
+    url('../../img/world-dots-night.svg') calc(50% + var(--dx, 0px)) calc(50% + var(--dy, 0px)) / 1400px 544px repeat-x,
+    repeating-radial-gradient(circle at 100% 50%, transparent 0 68px, rgba(255,255,255,.09) 68px 70px),
+    linear-gradient(135deg, #061B45, #0A2A66 60%, #123C8C);
+  box-shadow: 0 14px 30px rgba(6,27,69,.28);
+}
+.view:not(#view-inicio) > .section-head h2{ color: #fff; }
+.view:not(#view-inicio) > .section-head .eyebrow{ color: #F4D675; }
+.view:not(#view-inicio) > .section-head .lead, .view:not(#view-inicio) > .section-head .level-progress-label{ color: rgba(255,255,255,.85); }
+.view:not(#view-inicio) > .section-head .level-progress-track{ background: rgba(255,255,255,.22); }
+.view:not(#view-inicio) > .section-head::before{ background: var(--u-gold); color: var(--u-navy-deep); }
+.view:not(#view-inicio) > .section-head::after{
+  content: "\2708\FE0E"; position: absolute; left: 82%; bottom: 8px; width: 150px; margin-left: -150px; text-align: right;
+  font-size: 26px; line-height: 1; color: #fff; pointer-events: none;
+  background: repeating-linear-gradient(90deg, var(--u-gold) 0 8px, transparent 8px 15px) left center / calc(100% - 34px) 2px no-repeat;
+}
+@media (prefers-reduced-motion: no-preference){
+  .view:not(#view-inicio) > .section-head{ animation: jyClouds 40s linear infinite; }
+  .view:not(#view-inicio) > .section-head::after{ animation: jyCross 11s linear infinite; }
+}
+@keyframes jyClouds{
+  to{ background-position: 420px 22px, 800px 120px, calc(50% + var(--dx, 0px)) calc(50% + var(--dy, 0px)), 0 0, 0 0; }
+}
+@keyframes jyCross{ from{ left: 0; } to{ left: calc(100% + 150px); } }
