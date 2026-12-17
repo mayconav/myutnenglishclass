@@ -86,5 +86,6 @@
   "css/components/material-deck.css",
   "css/components/testingti-deck.css",
   "css/themes/mobile-app-pass.css",
-  "css/components/auth-journey.css"
+  "css/components/auth-journey.css",
+  "css/components/modern.css"
 ]
