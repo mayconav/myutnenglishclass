@@ -49,8 +49,10 @@
       if (!good.length && !bad.length) return;
       good.slice(0, 12).forEach(function (el) { play(el, "al-hit"); });
       bad.slice(0, 12).forEach(function (el) { play(el, "al-miss"); });
+      var lost = bad.length ? combo : 0;
       if (bad.length) { combo = 0; say("Almost! Keep going", true); }
       else { combo++; say(PRAISE[(combo - 1) % PRAISE.length], false); }
+      document.dispatchEvent(new CustomEvent("al:combo", { detail: { combo: combo, lost: lost } }));
       if (bad.length && navigator.vibrate) navigator.vibrate(60);
     }).observe(document.body, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["class"] });
 

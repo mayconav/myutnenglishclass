@@ -18,3 +18,17 @@
 @keyframes alHit{ 40%{ scale: 1.07; box-shadow: 0 0 0 8px rgba(12,156,97,.25); } }
 @keyframes alMiss{ 20%, 60%{ translate: -7px 0; } 40%, 80%{ translate: 7px 0; } }
 @keyframes alJump{ 40%{ translate: 0 -8px; scale: 1.2; } 70%{ translate: 0 1px; scale: .95; } }
+
+/* ---------- Skye celebra las rachas ---------- */
+.sp-box{ position: fixed; left: 12px; bottom: calc(160px + env(safe-area-inset-bottom, 0px)); z-index: 9997; display: flex; align-items: flex-end; gap: 6px; max-width: calc(100vw - 24px); cursor: pointer; }
+.sp-box[hidden]{ display: none; }
+.sp-stage{ position: relative; flex: none; width: 116px; height: 132px; display: grid; place-items: center; }
+.sp-stage img{ width: 76px; height: 76px; padding: 8px; border-radius: 50%; background: #fff; box-shadow: 0 8px 20px rgba(6,27,69,.3); }
+.sp-stage canvas{ position: absolute; inset: 0; width: 100% !important; height: 100% !important; }
+.sp-stage.has-3d img{ display: none; }
+.sp-bubble{ margin: 0 0 56px; padding: 12px 16px; border-radius: 18px 18px 18px 4px; background: var(--surface); color: var(--text-primary); border: 2px solid #E8B93A; box-shadow: 0 12px 30px rgba(6,27,69,.25); font-family: var(--font-display); }
+.sp-bubble b{ display: block; font-size: 18px; } .sp-bubble span{ font-size: 13px; }
+.sp-bit{ position: fixed; top: -14px; width: 8px; height: 14px; border-radius: 2px; z-index: 9996; pointer-events: none; animation: spFall 1.9s ease-in both; }
+@media (prefers-reduced-motion: no-preference){ .sp-box{ animation: spIn .5s cubic-bezier(.2,1.4,.4,1) both; } }
+@keyframes spIn{ from{ opacity: 0; translate: -120px 0; rotate: -8deg; } }
+@keyframes spFall{ to{ translate: 30px 105vh; rotate: 620deg; } }
