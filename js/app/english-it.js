@@ -82,10 +82,10 @@ function eitInput(label, answer) {
 function eitWordCard(w, x) {
   var dots = EIT_WORDS.map(function (_, i) { return "<i" + (i === eitWord ? ' class="on"' : "") + "></i>"; }).join("");
   return '<article class="eit-word-card"><div class="eit-word-top"><span>Word ' + (eitWord + 1) + " of " + EIT_WORDS.length + '</span><div class="eit-dots" aria-hidden="true">' + dots + "</div></div>" +
-    '<div class="eit-pic" aria-hidden="true">' + x[0] + '</div><h4 class="eit-word">' + w[0] + '</h4><p class="eit-ipa">' + x[1] + "</p>" +
-    '<p class="eit-def">' + w[2] + '</p><p class="eit-ex">“' + x[2] + '”</p>' +
+    '<div class="eit-wc-left"><div class="eit-pic" aria-hidden="true">' + x[0] + '</div><h4 class="eit-word">' + w[0] + '</h4><p class="eit-ipa">' + x[1] + "</p></div>" +
+    '<div class="eit-wc-right"><p class="eit-def">' + w[2] + '</p><p class="eit-ex">“' + x[2] + '”</p>' +
     '<details class="eit-es"><summary>Meaning in Spanish</summary><p>' + w[1] + "</p></details>" +
-    '<div class="eit-actions"><button type="button" class="btn eit-btn-light" data-eit="hear">🔊 Listen</button><button type="button" class="btn eit-btn-gold" data-eit="next">Next word →</button></div></article>';
+    '<div class="eit-actions"><button type="button" class="btn eit-btn-light" data-eit="hear">🔊 Listen</button><button type="button" class="btn eit-btn-gold" data-eit="next">Next word →</button></div></div></article>';
 }
 
 function eitPractice() {
@@ -138,7 +138,7 @@ function eitQuizHtml(skill) {
       return '<button type="button" class="quiz-option" data-ok="' + (i === q[2] ? 1 : 0) + '">' + o + "</button>";
     }).join("") + '</div><p class="eit-fb" role="status"></p></div>';
   }).join("");
-  return qs ? '<aside class="quiz-card eit-quiz"><p class="quiz-heading">Check What You Learned</p>' + qs + "</aside>" : "";
+  return qs ? '<section class="eit-card eit-quiz"><h4>Check What You Learned</h4><div class="eit-qgrid">' + qs + "</div></section>" : "";
 }
 
 function renderEnglishIT() {
@@ -157,7 +157,7 @@ function renderEnglishIT() {
 
   var w = EIT_WORDS[eitWord];
   body.innerHTML = eitHero(u, d) + '<div class="lesson-tabs" id="eit-skills"></div>' +
-    '<div class="eit-grid"><div class="eit-main">' + eitPanel(eitSkill) + "</div>" + eitQuizHtml(eitSkill) + "</div>" +
+    '<div class="eit-main">' + eitPanel(eitSkill) + "</div>" + eitQuizHtml(eitSkill) +
     (eitSkill === "vocabulary" ? eitPractice() : "") + eitReport();
   eitTabs(document.getElementById("eit-skills"), EIT_KEYS.map(function (k) { return EIT_LABELS[k]; }), EIT_KEYS.indexOf(eitSkill), function (i) {
     eitSkill = EIT_KEYS[i]; renderEnglishIT();

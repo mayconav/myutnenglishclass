@@ -335,10 +335,9 @@
     var maxLv = 0;
     r.levels.forEach(function (l) { if (l.students > maxLv) maxLv = l.students; });
     var levels = '<ul class="ins-list ins-list-plain">' + r.levels.map(function (l, i) {
-      var t = r.testingTi[i];
       return '<li><span class="ins-list-main"><strong>' + l.code + '</strong></span>' +
         bar(r.total ? (l.students / r.total) * 100 : 0, "good") +
-        '<span class="ins-list-num">' + l.students + ' with lessons · ' + t.passed + '/' + t.tried + ' passed TI</span></li>';
+        '<span class="ins-list-num">' + l.students + ' with lessons</span></li>';
     }).join("") + '</ul>';
 
     var maxAct = 1;
@@ -367,7 +366,7 @@
       card("Verbs the group misses most", "Past simple and past participle drills, from every student's practice history.", verbs) +
       card("Grammar quizzes with the lowest scores", "Average of each student's best score, so real first-try results are usually lower.", quizzes) +
       card("Students to check in with", "No activity in 7+ days, or never started.", attn) +
-      card("Progress by level", "Students with at least one lesson done, and Testing TI results (pass = " + TI_PASS + "/6).", levels) +
+      card("Progress by level", "Students with at least one lesson done at each level.", levels) +
       '</div>' +
       card("Daily activity, last " + r.activity.length + " days", "How many students were active each day.", chart);
   }

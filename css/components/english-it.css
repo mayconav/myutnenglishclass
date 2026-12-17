@@ -24,20 +24,16 @@
 .eit-bar{ height:8px; border-radius:999px; background:rgba(255,255,255,.22); overflow:hidden; }
 .eit-bar i{ display:block; height:100%; border-radius:999px; background:#F2C230; transition:width .4s ease; }
 
-/* Rejilla principal: contenido + preguntas, siempre con columnas de la misma altura (sin huecos) */
-.eit-grid{ display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 18px; align-items:stretch; }
-.eit-main{ display:flex; flex-direction:column; gap:18px; min-width:0; }
-.eit-main > *{ flex:1 1 auto; }
-.eit-quiz{ display:flex; flex-direction:column; justify-content:space-evenly; gap:12px; margin:0; }
-.eit-quiz .quiz-heading{ margin:0 0 4px; }
-/* Sin preguntas (Speaking y Writing): dos tarjetas lado a lado */
-.eit-grid:not(:has(.eit-quiz)){ grid-template-columns: minmax(0,1fr); }
-.eit-grid:not(:has(.eit-quiz)) .eit-main{ flex-direction:row; }
-.eit-grid:not(:has(.eit-quiz)) .eit-main > *{ flex:1 1 0; min-width:0; }
-@media (max-width: 820px){
-  .eit-grid{ grid-template-columns: minmax(0,1fr); }
-  .eit-grid:not(:has(.eit-quiz)) .eit-main{ flex-direction:column; }
-}
+/* Estructura fija: contenido arriba (1 o 2 tarjetas del mismo alto) y preguntas en su propia fila */
+.eit-main{ display:grid; grid-template-columns: minmax(0,1fr); gap:18px; align-items:stretch; }
+.eit-main:has(> :nth-child(2)){ grid-template-columns: repeat(2, minmax(0,1fr)); }
+.eit-quiz{ margin-top:18px; }
+.eit-qgrid{ display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap:14px; align-items:stretch; }
+.eit-qgrid .quiz-q{ margin:0; padding:14px 16px; border:1px solid var(--border); border-radius:14px; background: var(--bg); display:flex; flex-direction:column; }
+.eit-qgrid .quiz-q > p:first-child{ margin:0 0 10px; font-weight:600; color: var(--text-primary); }
+.eit-qgrid .quiz-options{ margin-top:auto; }
+.eit-qgrid .eit-fb{ margin:8px 0 0; min-height:1.2em; }
+@media (max-width: 820px){ .eit-main:has(> :nth-child(2)){ grid-template-columns: minmax(0,1fr); } }
 
 /* Tarjetas claras (texto oscuro sobre superficie del tema) */
 .eit-card{ background: var(--surface); color: var(--text-primary); border:1px solid var(--border); border-radius: 18px; padding: 22px 24px; box-shadow: 0 4px 14px rgba(16,24,40,.06); }
@@ -50,20 +46,23 @@
 .eit-card summary{ cursor:pointer; font-weight:600; color: var(--blue); }
 
 /* Tarjeta de palabra */
-.eit-word-card{ display:flex; flex-direction:column; justify-content:center; border-radius: 22px; padding: 22px 26px 26px; text-align:center; color:#fff; background: linear-gradient(160deg, #082B63 0%, #0C4EB8 100%); box-shadow: 0 10px 26px rgba(8,43,99,.25); }
-.eit-word-top{ display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:600; color: rgba(255,255,255,.85); }
+.eit-word-card{ display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); column-gap: 32px; align-items:center; border-radius: 22px; padding: 20px 30px 28px; color:#fff; background: linear-gradient(160deg, #082B63 0%, #0C4EB8 100%); box-shadow: 0 10px 26px rgba(8,43,99,.25); }
+.eit-word-top{ grid-column: 1 / -1; display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:600; color: rgba(255,255,255,.85); margin-bottom: 6px; }
 .eit-dots{ display:flex; gap:6px; }
 .eit-dots i{ width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.3); }
 .eit-dots i.on{ background:#F2C230; }
-.eit-pic{ font-size: 76px; line-height:1.1; margin: 14px 0 4px; }
-.eit-word{ margin: 0; font-size: 36px; color:#fff; font-family: var(--font-display); }
-.eit-ipa{ margin: 4px 0 12px; color:#F2C230; font-size:17px; font-family: var(--font-mono); }
-.eit-def{ margin: 0 0 6px; font-size:17px; color:#fff; }
-.eit-ex{ margin: 0 0 12px; font-style: italic; color: rgba(255,255,255,.85); }
-.eit-word-card details{ margin: 10px auto; max-width: 320px; background: rgba(255,255,255,.12); border-radius: 12px; padding: 8px 14px; }
+.eit-wc-left{ text-align:center; }
+.eit-wc-right{ text-align:left; }
+.eit-pic{ font-size: 76px; line-height:1.1; margin: 4px 0; }
+.eit-word{ margin: 0; font-size: 38px; color:#fff; font-family: var(--font-display); }
+.eit-ipa{ margin: 4px 0 0; color:#F2C230; font-size:17px; font-family: var(--font-mono); }
+.eit-def{ margin: 0 0 8px; font-size:20px; color:#fff; }
+.eit-ex{ margin: 0 0 14px; font-style: italic; color: rgba(255,255,255,.85); font-size:17px; }
+.eit-word-card details{ margin: 10px 0; max-width: 340px; background: rgba(255,255,255,.12); border-radius: 12px; padding: 8px 14px; }
 .eit-word-card summary{ color:#fff; cursor:pointer; font-weight:600; }
 .eit-word-card details p{ margin: 8px 0 2px; font-size:20px; font-weight:700; color:#FFE08A; }
-.eit-word-card .eit-actions{ justify-content:center; margin-top: 14px; }
+.eit-word-card .eit-actions{ margin-top: 16px; }
+@media (max-width: 700px){ .eit-word-card{ grid-template-columns: minmax(0,1fr); } .eit-wc-right{ text-align:center; margin-top:12px; } .eit-word-card details{ margin-inline:auto; } .eit-word-card .eit-actions{ justify-content:center; } }
 .eit-btn-light{ background:#fff; color:#082B63; border:0; font-weight:700; }
 .eit-btn-gold{ background:#F2C230; color:#1b1500; border:0; font-weight:700; }
 
@@ -115,8 +114,6 @@
 .eit-donemsg{ margin: 10px 0 0; font-weight:700; color: var(--green-dark); }
 
 /* Preguntas (tarjeta de la derecha) */
-.eit-quiz .quiz-q{ margin-bottom: 18px; }
-.eit-quiz .eit-fb{ margin: 6px 0 0; min-height: 1.2em; }
 .eit-quiz .quiz-option.correct{ border-color: var(--green); background:#EAF8F1; }
 .eit-quiz .quiz-option.incorrect{ border-color: var(--red); background:#FDECEC; }
 
@@ -134,6 +131,4 @@
 .eit-pending{ margin-top:18px; text-align:center; padding: 34px 24px; }
 .eit-pending > span{ font-size: 40px; }
 .eit-pending p{ max-width: 520px; margin: 6px auto 0; color: var(--text-secondary); }
-.eit-read{ display:flex; flex-direction:column; justify-content:center; }
 .eit-read .btn{ align-self:flex-start; }
-.eit-card .eit-actions{ margin-top:auto; }
