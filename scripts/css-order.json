@@ -87,5 +87,6 @@
   "css/components/testingti-deck.css",
   "css/themes/mobile-app-pass.css",
   "css/components/auth-journey.css",
-  "css/components/modern.css"
+  "css/components/modern.css",
+  "css/components/alive.css"
 ]
