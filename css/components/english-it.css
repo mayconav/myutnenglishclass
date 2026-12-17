@@ -24,11 +24,20 @@
 .eit-bar{ height:8px; border-radius:999px; background:rgba(255,255,255,.22); overflow:hidden; }
 .eit-bar i{ display:block; height:100%; border-radius:999px; background:#F2C230; transition:width .4s ease; }
 
-/* Rejilla principal: contenido + preguntas */
-.eit-grid{ display:grid; grid-template-columns: minmax(0,1.15fr) minmax(0,1fr); gap: 18px; align-items:start; }
+/* Rejilla principal: contenido + preguntas, siempre con columnas de la misma altura (sin huecos) */
+.eit-grid{ display:grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 18px; align-items:stretch; }
+.eit-main{ display:flex; flex-direction:column; gap:18px; min-width:0; }
+.eit-main > *{ flex:1 1 auto; }
+.eit-quiz{ display:flex; flex-direction:column; justify-content:space-evenly; gap:12px; margin:0; }
+.eit-quiz .quiz-heading{ margin:0 0 4px; }
+/* Sin preguntas (Speaking y Writing): dos tarjetas lado a lado */
 .eit-grid:not(:has(.eit-quiz)){ grid-template-columns: minmax(0,1fr); }
-.eit-main{ display:grid; gap:18px; }
-@media (max-width: 820px){ .eit-grid{ grid-template-columns: minmax(0,1fr); } }
+.eit-grid:not(:has(.eit-quiz)) .eit-main{ flex-direction:row; }
+.eit-grid:not(:has(.eit-quiz)) .eit-main > *{ flex:1 1 0; min-width:0; }
+@media (max-width: 820px){
+  .eit-grid{ grid-template-columns: minmax(0,1fr); }
+  .eit-grid:not(:has(.eit-quiz)) .eit-main{ flex-direction:column; }
+}
 
 /* Tarjetas claras (texto oscuro sobre superficie del tema) */
 .eit-card{ background: var(--surface); color: var(--text-primary); border:1px solid var(--border); border-radius: 18px; padding: 22px 24px; box-shadow: 0 4px 14px rgba(16,24,40,.06); }
@@ -41,7 +50,7 @@
 .eit-card summary{ cursor:pointer; font-weight:600; color: var(--blue); }
 
 /* Tarjeta de palabra */
-.eit-word-card{ border-radius: 22px; padding: 22px 26px 26px; text-align:center; color:#fff; background: linear-gradient(160deg, #082B63 0%, #0C4EB8 100%); box-shadow: 0 10px 26px rgba(8,43,99,.25); }
+.eit-word-card{ display:flex; flex-direction:column; justify-content:center; border-radius: 22px; padding: 22px 26px 26px; text-align:center; color:#fff; background: linear-gradient(160deg, #082B63 0%, #0C4EB8 100%); box-shadow: 0 10px 26px rgba(8,43,99,.25); }
 .eit-word-top{ display:flex; justify-content:space-between; align-items:center; font-size:13px; font-weight:600; color: rgba(255,255,255,.85); }
 .eit-dots{ display:flex; gap:6px; }
 .eit-dots i{ width:8px; height:8px; border-radius:50%; background:rgba(255,255,255,.3); }
@@ -125,3 +134,6 @@
 .eit-pending{ margin-top:18px; text-align:center; padding: 34px 24px; }
 .eit-pending > span{ font-size: 40px; }
 .eit-pending p{ max-width: 520px; margin: 6px auto 0; color: var(--text-secondary); }
+.eit-read{ display:flex; flex-direction:column; justify-content:center; }
+.eit-read .btn{ align-self:flex-start; }
+.eit-card .eit-actions{ margin-top:auto; }
