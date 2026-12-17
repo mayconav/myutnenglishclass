@@ -4,6 +4,9 @@
 
   function applyTheme(theme) {
     document.documentElement.setAttribute("data-theme", theme);
+    /* la barra del navegador sigue al tema */
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", theme === "dark" ? "#0B1220" : "#0C4EB8");
     document.querySelectorAll(".theme-toggle-icon").forEach(function (icon) {
       icon.innerHTML = UTNIcons.svg(theme === "dark" ? "sun" : "moon");
       icon.classList.remove("spin");

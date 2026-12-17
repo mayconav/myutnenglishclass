@@ -71,3 +71,19 @@
   body.kb-open .chat-chips,
   body.kb-open .chat-note{ display: none !important; }
 }
+
+/* ---------- Barra inferior solida y pegada al borde ---------- */
+@media (max-width: 620px){
+  html body .bottom-nav{
+    left: 0; right: 0; bottom: 0; border-radius: 0;
+    padding: 6px max(6px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom, 0px)) max(6px, env(safe-area-inset-left));
+    background: var(--surface); border: 0; border-top: 1px solid var(--border);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    box-shadow: 0 -6px 18px -8px rgba(6,27,69,.25);
+  }
+  html body{ padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  html body main{ padding-bottom: 16px; }
+  html body.kb-open, html body.chat-open{ padding-bottom: 0; }
+}
+:root[data-theme="dark"]{ color-scheme: dark; }
+:root[data-theme="light"]{ color-scheme: light; }

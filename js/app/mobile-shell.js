@@ -85,8 +85,58 @@
       }
       new MutationObserver(paintChat).observe(box, { attributes: true, attributeFilter: ["hidden"] });
       paintChat();
+
+      /* Atras con el chat abierto: cierra el chat, no cambia de seccion */
+      var wasOpen = !box.hidden;
+      new MutationObserver(function () {
+        var open = !box.hidden;
+        if (open === wasOpen) return;
+        wasOpen = open;
+        try {
+          var st = history.state || {};
+          if (open && mq.matches && !st.ov) {
+            var base = { v: st.v || document.body.dataset.section || "inicio", y: window.scrollY };
+            history.replaceState(base, "", "#" + base.v);
+            history.pushState({ v: base.v, y: base.y, ov: 1 }, "", "#" + base.v);
+          } else if (!open && st.ov) history.back();
+        } catch (e) {}
+      }).observe(box, { attributes: true, attributeFilter: ["hidden"] });
+      window.addEventListener("popstate", function () {
+        if (box.hidden || (history.state && history.state.ov)) return;
+        var x = Array.prototype.filter.call(box.querySelectorAll(".chat-head button"),
+          function (n) { return n.textContent.trim() === "\u2715"; })[0];
+        if (x) x.click(); else fab.click();
+      });
     }
     mount();
     update();
+
+    /* ---------- 4) Deslizar para cambiar de seccion (barra inferior) ---------- */
+    var start = null;
+    function blocksSwipe(el) {
+      if (el.closest("input,textarea,select,[draggable=true],canvas,[data-view=bingo],[data-view=crucigrama],[data-view=sopa],[data-view=memorama],[data-view=examen]")) return true;
+      for (; el && el !== body; el = el.parentElement) {
+        if (el.scrollWidth > el.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(el).overflowX)) return true;
+      }
+      return false;
+    }
+    document.addEventListener("touchstart", function (e) {
+      var t = e.touches[0], el = e.target;
+      start = null;
+      /* los bordes (28px) quedan libres para el gesto "atras" de Android */
+      if (!mq.matches || e.touches.length !== 1 || t.clientX < 28 || t.clientX > innerWidth - 28) return;
+      if (!el.closest || !el.closest("main") || blocksSwipe(el)) return;
+      start = { x: t.clientX, y: t.clientY, at: Date.now() };
+    }, { passive: true });
+    document.addEventListener("touchend", function (e) {
+      if (!start) return;
+      var t = e.changedTouches[0], dx = t.clientX - start.x, dy = t.clientY - start.y, quick = Date.now() - start.at < 600;
+      start = null;
+      if (!quick || Math.abs(dx) < 90 || Math.abs(dy) > Math.abs(dx) * 0.4 || String(getSelection())) return;
+      var links = Array.prototype.slice.call(document.querySelectorAll("#bottom-nav a:not(.ti-locked)"));
+      var i = links.findIndex(function (a) { return a.classList.contains("active"); });
+      var next = links[i + (dx < 0 ? 1 : -1)];
+      if (i !== -1 && next) next.click();
+    }, { passive: true });
   } catch (e) { /* si algo falla, la app sigue como antes */ }
 })();
