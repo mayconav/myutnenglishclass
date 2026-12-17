@@ -47,7 +47,7 @@
   function goto(name, opts) {
     opts = opts || {};
     /* English for IT se abre solo con el nivel A1 completado */
-    if (name === "testingti" && typeof tiUnlocked === "function" && !tiUnlocked()) { tiLockedHint(); return; }
+    /* English for IT esta abierta; el candado queda en los examenes */
     /* If navigating to a group (click on "Learn"/"Grammar" in the navbar),
        resolve to the last visited tab within that group. */
     /* "Grammar" (grupo recursos) SIEMPRE abre en Grammar; Support Material se elige con su pestana. */

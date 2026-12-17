@@ -37,7 +37,7 @@
   function tiUnlocked() { return state.stamps.indexOf("A1") !== -1; }
   function tiBest(code) { return (state.tiTests && state.tiTests[code]) || 0; }
   function tiPassed(code) { return tiBest(code) >= TI_PASS; }
-  function tiLevelOpen(i) { return i === 0 || tiPassed(TI_CODES[i - 1]); }
+  function tiLevelOpen(i) { return i === 0 ? tiUnlocked() : tiPassed(TI_CODES[i - 1]); }
 
   function tiToast(msg) {
     var t = document.getElementById("xp-toast");
@@ -49,7 +49,7 @@
 
   /* Candado en el menu (escritorio y celular) segun el progreso */
   function updateTiNav() {
-    var on = tiUnlocked();
+    var on = true;
     document.querySelectorAll('[data-nav="testingti"]').forEach(function (a) {
       a.classList.toggle("ti-locked", !on);
       a.setAttribute("aria-disabled", on ? "false" : "true");
