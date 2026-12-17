@@ -53,3 +53,23 @@ html body .summary-card.m-ring{ position: relative; isolation: isolate; }
 @keyframes mPop{ from{ opacity: 0; scale: .5; } }
 @keyframes mWin{ from{ opacity: 0; scale: .6; } }
 @media (prefers-reduced-motion: reduce){ .bingo-start-card, .bingo-start-icon, .bingo-cell, .puz-setup, .vr-panel, .puz-win-card, .vr-done, .bingo-winner-banner{ animation: none; } }
+
+/* ---------- Grammar: indice y lecciones con vida ---------- */
+.grammar-cat{ animation: mRise .5s cubic-bezier(.2,.9,.25,1) both; }
+.grammar-cat:nth-of-type(2){ animation-delay: .06s; } .grammar-cat:nth-of-type(3){ animation-delay: .12s; }
+.grammar-cat:nth-of-type(4){ animation-delay: .18s; } .grammar-cat:nth-of-type(n+5){ animation-delay: .24s; }
+.grammar-topic, .grammar-template-item{ transition: translate .25s cubic-bezier(.2,1.4,.4,1), box-shadow .25s; }
+.grammar-topic:active, .grammar-template-item:active{ scale: .97; }
+@media (hover: hover){ .grammar-topic.is-ready:hover, .grammar-template-item:hover{ translate: 8px 0; box-shadow: -5px 0 0 #E8B93A; } }
+.grammar-definition-hero{ position: relative; overflow: hidden; animation: mRise .55s both; }
+.grammar-definition-hero::after{ content: "\2708\FE0E"; position: absolute; right: -30px; top: 12px; font-size: 22px; opacity: .55; pointer-events: none; animation: mCross 7s linear infinite; }
+.grammar-def-chip{ animation: mPop .4s both; }
+.grammar-def-chip:nth-child(2){ animation-delay: .1s; } .grammar-def-chip:nth-child(3){ animation-delay: .2s; } .grammar-def-chip:nth-child(n+4){ animation-delay: .3s; }
+.grammar-rule-num{ animation: mStamp .6s .15s cubic-bezier(.2,1.4,.4,1) both; }
+.grammar-tip-box{ animation: mTip 2.8s ease-in-out 2; }
+.grammar-practice-cta{ position: relative; overflow: hidden; }
+.grammar-practice-cta::after{ content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 30%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255,215,100,.35), transparent); animation: mShine 3.8s infinite; }
+@keyframes mRise{ from{ opacity: 0; translate: 0 22px; } }
+@keyframes mCross{ to{ translate: -120vw -10px; rotate: -8deg; } }
+@keyframes mTip{ 50%{ box-shadow: 0 0 0 5px rgba(232,185,58,.35); } }
+@media (prefers-reduced-motion: reduce){ .grammar-cat, .grammar-definition-hero, .grammar-definition-hero::after, .grammar-def-chip, .grammar-rule-num, .grammar-tip-box, .grammar-practice-cta::after{ animation: none; } }
