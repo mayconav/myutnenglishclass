@@ -1,0 +1,48 @@
+/* ============ Acceso y registro: tema de viaje (solo visual) ============ */
+html body .auth-gate .auth-card{ max-height: 94dvh; overflow-y: auto; overflow-x: hidden; animation: ajIn .45s cubic-bezier(.2,1.1,.3,1); }
+
+/* Portada con cielo, avion y saludo */
+html body .auth-card .auth-brand{
+  position: relative; overflow: hidden; flex-wrap: wrap; justify-content: center; text-align: center; gap: 6px 12px;
+  margin: -6px -6px 14px; padding: 26px 14px 16px; border-radius: 18px; color: #fff;
+  background: radial-gradient(circle at 85% 90%, rgba(255,170,80,.65), transparent 42%), linear-gradient(165deg, #061B45, #0C4EB8 68%, #6A3D8F);
+}
+html body .auth-brand .logo-mark{ width: 52px; height: 52px; padding: 5px; background: #fff; border-radius: 14px; animation: ajFloat 4s ease-in-out infinite; }
+html body .auth-brand .logo-text{ text-align: left; }
+html body .auth-brand .logo-name, html body .auth-brand .logo-name strong{ color: #fff; }
+html body .auth-brand .logo-tag{ color: #FFD466; }
+.auth-brand::before{ content: "\2708\FE0E"; position: absolute; top: 4px; left: -30px; font-size: 20px; color: #fff; animation: ajFly 5.5s linear infinite; }
+.auth-brand::after{ content: "Welcome back, traveler!"; width: 100%; margin-top: 6px; font: 700 17px/1.3 var(--font-display); }
+.auth-card:has(#register-form:not([hidden])) .auth-brand::after{ content: "Get your boarding pass"; }
+/* La X queda sobre la portada */
+html body .auth-card .auth-close{ z-index: 3; color: #fff; }
+
+/* Pestanas tipo interruptor */
+html body .auth-card .auth-tabs{ gap: 4px; padding: 4px; border: 0; border-radius: 14px; background: rgba(12,78,184,.1); }
+html body .auth-card .auth-tab{ flex: 1; border: 0; border-radius: 11px; transition: background .25s, color .25s, transform .15s; }
+html body .auth-card .auth-tab.active{ background: #0C4EB8; color: #fff; box-shadow: 0 6px 14px -6px rgba(12,78,184,.8); }
+
+/* Los campos entran en cascada */
+.auth-form:not([hidden]) > *{ animation: ajUp .4s both; }
+.auth-form > :nth-child(2){ animation-delay: .05s; } .auth-form > :nth-child(3){ animation-delay: .1s; }
+.auth-form > :nth-child(4){ animation-delay: .15s; } .auth-form > :nth-child(5){ animation-delay: .2s; }
+.auth-form > :nth-child(n+6){ animation-delay: .25s; }
+html body .auth-form input{ transition: box-shadow .2s, transform .2s; }
+html body .auth-form input:focus{ transform: translateY(-2px); box-shadow: 0 8px 18px -10px rgba(232,185,58,.9); }
+
+/* Boton dorado con brillo */
+html body .auth-form button[type="submit"]{
+  position: relative; overflow: hidden; color: #061B45; border: 0;
+  background: linear-gradient(180deg, #FFD466, #E8B93A); box-shadow: 0 5px 0 #B48A1E;
+}
+html body .auth-form button[type="submit"]::after{ content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.75), transparent); animation: ajShine 3s infinite; }
+html body .auth-form button[type="submit"]:active{ transform: translateY(4px); box-shadow: 0 1px 0 #B48A1E; }
+
+@keyframes ajIn{ from{ opacity: 0; transform: translateY(34px) scale(.95); } }
+@keyframes ajUp{ from{ opacity: 0; transform: translateY(14px); } }
+@keyframes ajFloat{ 50%{ transform: translateY(-5px) rotate(3deg); } }
+@keyframes ajFly{ to{ transform: translate(460px, 6px); } }
+@keyframes ajShine{ 60%,100%{ left: 130%; } }
+@media (prefers-reduced-motion: reduce){
+  html body .auth-gate .auth-card, .auth-brand::before, html body .auth-brand .logo-mark, .auth-form:not([hidden]) > *, html body .auth-form button[type="submit"]::after{ animation: none; }
+}
