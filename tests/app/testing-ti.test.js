@@ -12,18 +12,18 @@ function answerAll(w, correct) {
   }
 }
 
-test("Testing TI esta bloqueada sin el sello de A1 y se abre con el", () => {
+test("English for IT abre sin A1, pero los examenes siguen bloqueados hasta el sello de A1", () => {
   const a = loadApp(); const w = a.w;
   assert.strictEqual(w.tiUnlocked(), false);
   w.goto("testingti");
-  assert.ok(w.document.getElementById("view-testingti").hidden, "no navega");
-  assert.ok(w.document.querySelector('.main-nav [data-nav="testingti"]').classList.contains("ti-locked"));
-  w.state.stamps.push("A1"); w.saveProgress(w.state);
-  w.goto("testingti");
-  assert.ok(!w.document.getElementById("view-testingti").hidden);
+  assert.ok(!w.document.getElementById("view-testingti").hidden, "la seccion debe abrir sin A1");
   assert.ok(!w.document.querySelector('.main-nav [data-nav="testingti"]').classList.contains("ti-locked"));
-  const cards = [...w.document.querySelectorAll("#ti-levels .gate-card")];
+  let cards = [...w.document.querySelectorAll("#ti-levels .gate-card")];
   assert.strictEqual(cards.length, 6);
+  assert.ok(cards.every((c) => c.classList.contains("locked")), "sin A1 todos los examenes estan bloqueados");
+  w.state.stamps.push("A1"); w.saveProgress(w.state);
+  w.goto("testingti"); w.renderTestingTI();
+  cards = [...w.document.querySelectorAll("#ti-levels .gate-card")];
   assert.ok(!cards[0].classList.contains("locked") && cards.slice(1).every((c) => c.classList.contains("locked")));
   assert.deepStrictEqual(a.errors, []);
   a.close();
