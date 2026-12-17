@@ -1,6 +1,8 @@
 /* Contenedor principal y vistas (css/styles.css original: L112-L125) */
 /* ============ MAIN / VIEWS ============ */
 main{ max-width: 1100px; margin: 0 auto; padding: 48px 24px 80px; }
+/* Mientras llega partials/inicio.html el contenedor está vacío: se reserva alto para que lo que va debajo no salte (CLS). */
+#partial-inicio:empty{ min-height: 85vh; }
 .view{ animation: fadeIn .35s ease; }
 @keyframes fadeIn{ from{ opacity:0; transform: translateY(6px); } to{ opacity:1; transform:none; } }
 /* La portada no hace fundido al abrir la app: desde opacity:0, Chrome tarda en contar el título como pintado (LCP). */
@@ -15,3 +17,7 @@ main{ max-width: 1100px; margin: 0 auto; padding: 48px 24px 80px; }
 .section-head{ margin-bottom: 32px; }
 .section-head h2{ font-size: 28px; }
 
+
+/* Alturas reservadas para lo que JS rellena después (CLS): el reloj de Neza en la franja superior y la fecha del boarding pass. */
+.topbar-inner{ min-height: 41px; }
+.bp-top{ min-height: 42px; }

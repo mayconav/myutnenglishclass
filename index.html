@@ -6,6 +6,7 @@
 <meta name="google" content="notranslate">
 <title>MyUTNEnglishClass — Learn English at Your Own Pace</title>
 <meta name="description" content="English learning platform by UTN Nezahualcóyotl. Levels, lessons, quizzes, and progress tracking.">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("myutn_theme")||"light")}catch(e){}</script>
 <link rel="preload" href="fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="partials/inicio.html" as="fetch" crossorigin>
@@ -20,6 +21,8 @@
 <meta name="theme-color" content="#0C4EB8">
 </head>
 <body>
+<script>/* Sin esto, la franja de XP se ve unos instantes y luego se oculta: el header cambia de alto y la portada salta (CLS). */
+(function(){var h=location.hash.slice(1);if(!h||h==="inicio")document.body.setAttribute("data-section","inicio");})();</script>
 
 <div class="skip-link"><a href="#main">Skip to content</a></div>
 
