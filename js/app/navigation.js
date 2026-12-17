@@ -46,7 +46,7 @@
 
   function goto(name, opts) {
     opts = opts || {};
-    /* Testing TI se abre solo con el nivel A1 completado */
+    /* English for IT se abre solo con el nivel A1 completado */
     if (name === "testingti" && typeof tiUnlocked === "function" && !tiUnlocked()) { tiLockedHint(); return; }
     /* If navigating to a group (click on "Learn"/"Grammar" in the navbar),
        resolve to the last visited tab within that group. */

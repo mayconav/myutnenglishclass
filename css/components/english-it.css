@@ -1,0 +1,7 @@
+.eit-card textarea{width:100%;box-sizing:border-box;font:inherit;padding:.75rem;border-radius:10px;color:#111;background:#fff}
+.eit-card details{margin:.75rem 0}
+.eit-word{font-size:2rem;font-weight:700;margin:.25rem 0}
+#eit-units,#eit-skills{flex-wrap:wrap}
+.eit-pic{font-size:3.5rem;margin:0}
+.eit-row{margin:.5rem 0}
+.eit-row input{font:inherit;padding:.4rem;border-radius:8px;max-width:11rem;color:#111;background:#fff}

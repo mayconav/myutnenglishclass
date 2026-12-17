@@ -1,5 +1,5 @@
 "use strict";
-/* Puertas de abordar: rotulo de estado en cada nivel (Learn y Testing TI) y animacion
+/* Puertas de abordar: rotulo de estado en cada nivel (Learn y English for IT) y animacion
    la primera vez que el alumno VE una puerta recien abierta. No cambia la logica de niveles.
    items: [{ el, code, status }]  ·  status: "closed" | "boarding" | "landed" */
 (function () {

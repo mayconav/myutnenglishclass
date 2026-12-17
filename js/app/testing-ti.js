@@ -1,5 +1,5 @@
 "use strict";
-/* Testing TI: pestana superior de ingles para TI. Se habilita al completar A1 (sello);
+/* English for IT: pestana superior de ingles para TI. Se habilita al completar A1 (sello);
    dentro, los niveles A1-C2 van en orden: cada uno se abre al aprobar el anterior. */
   var TI_CODES = ["A1", "A2", "B1", "B2", "C1", "C2"];
   var tiRun = null, tiSkye = null, tiSkyeTried = false, tiVoiceToken = 0;
@@ -53,16 +53,18 @@
     document.querySelectorAll('[data-nav="testingti"]').forEach(function (a) {
       a.classList.toggle("ti-locked", !on);
       a.setAttribute("aria-disabled", on ? "false" : "true");
-      a.title = on ? "" : "Pass level A1 to unlock Testing TI";
+      a.title = on ? "" : "Pass level A1 to unlock English for IT";
     });
   }
-  function tiLockedHint() { tiToast("Pass level A1 to unlock Testing TI."); }
+  function tiLockedHint() { tiToast("Pass level A1 to unlock English for IT."); }
 
   function renderTestingTI() {
     tiStopVoice();
     document.getElementById("ti-panel").hidden = true;
     var grid = document.getElementById("ti-levels");
     grid.hidden = false; grid.innerHTML = "";
+    document.getElementById("eit-home").hidden = false;
+    renderEnglishIT();
     var gateItems = [];
     TI_CODES.forEach(function (code, i) {
       var t = TI_TESTS[code], open = tiLevelOpen(i), passed = tiPassed(code);
@@ -85,9 +87,10 @@
   function openTiLevel(code) {
     var t = TI_TESTS[code];
     document.getElementById("ti-levels").hidden = true;
+    document.getElementById("eit-home").hidden = true;
     document.getElementById("ti-panel").hidden = false;
     document.getElementById("ti-panel-inner").innerHTML =
-      '<div class="skill-panel-head"><p class="eyebrow">Testing TI · Level ' + code + '</p><h3>' + t.title + '</h3>' +
+      '<div class="skill-panel-head"><p class="eyebrow">English for IT · Level ' + code + '</p><h3>' + t.title + '</h3>' +
       '<p>Study the key terms, then answer ' + TI_RUN_SIZE + ' questions. Pass with ' + TI_PASS + ' correct.</p></div>' +
       '<div class="exercise-card"><p class="quiz-heading">Key terms</p><ul class="ti-terms">' +
       t.terms.map(function (x) { return "<li><b>" + x[0] + "</b><span>" + x[1] + "</span></li>"; }).join("") +
@@ -135,7 +138,7 @@
   function renderTiQuestion() {
     var r = tiRun, q = r.qs[r.i], box = document.getElementById("ti-panel-inner");
     box.innerHTML =
-      '<p class="eyebrow">Testing TI · ' + r.code + (r.practice ? ' · Practice' : '') + ' · Question ' + (r.i + 1) + ' of ' + r.qs.length + '</p>' +
+      '<p class="eyebrow">English for IT · ' + r.code + (r.practice ? ' · Practice' : '') + ' · Question ' + (r.i + 1) + ' of ' + r.qs.length + '</p>' +
       '<div class="ti-progress" aria-hidden="true">' + r.qs.map(function (_, k) { return '<i class="' + (k < r.i ? "done" : k === r.i ? "now" : "") + '"></i>'; }).join("") + '</div>' +
       '<div class="exercise-card"><p class="ti-q">' + q.q + '</p><div class="quiz-options">' +
       q.o.map(function (o) { return '<button type="button" class="quiz-option">' + o + '</button>'; }).join("") +
@@ -171,7 +174,7 @@
     document.getElementById("ti-panel-inner").innerHTML =
       '<div class="exercise-card ti-result ' + (left ? "fail" : "pass") + '"><p class="quiz-heading">' + (left ? "Keep practicing" : "All mistakes reviewed! 🎉") + '</p>' +
       '<p class="ti-score">' + r.ok + ' / ' + r.qs.length + '</p>' +
-      '<p>Practice does not change your Testing TI score.</p>' + tiReviewHtml(r.missed) +
+      '<p>Practice does not change your English for IT score.</p>' + tiReviewHtml(r.missed) +
       '<div class="ti-actions">' + (left ? '<button type="button" class="btn btn-primary" id="ti-retry-missed">Retry the ' + left + ' missed</button>' : "") +
       '<button type="button" class="btn btn-primary" id="ti-again">New test</button>' +
       '<button type="button" class="quiz-retry" id="ti-list">All levels</button></div></div>';
@@ -201,7 +204,7 @@
     document.getElementById("ti-panel-inner").innerHTML =
       '<div class="exercise-card ti-result ' + (passed ? "pass" : "fail") + '"><p class="quiz-heading">' + (passed ? "Level " + r.code + " passed! 🎉" : "Almost there") + '</p>' +
       '<p class="ti-score">' + r.ok + ' / ' + r.qs.length + '</p>' +
-      '<p>' + (passed ? (next ? "Testing TI " + next + " is now unlocked." : "You completed every Testing TI level.") : "You need " + TI_PASS + " correct answers to pass. Review the key terms and try again.") + '</p>' +
+      '<p>' + (passed ? (next ? "English for IT " + next + " is now unlocked." : "You completed every English for IT level.") : "You need " + TI_PASS + " correct answers to pass. Review the key terms and try again.") + '</p>' +
       tiReviewHtml(r.missed) +
       '<div class="ti-actions">' + (r.missed.length ? '<button type="button" class="btn btn-primary" id="ti-retry-missed">Retry the ' + r.missed.length + ' missed</button>' : "") + '<button type="button" class="btn btn-primary" id="ti-again">' + (passed ? "Retake" : "Try again") + '</button>' +
       (passed && next ? '<button type="button" class="btn btn-primary" id="ti-nextlvl">Go to ' + next + '</button>' : "") +
