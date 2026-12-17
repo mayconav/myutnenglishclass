@@ -29,7 +29,7 @@
     var pending = 0;
     new MutationObserver(function () {           // contenido que se genera despues
       if (!pending) pending = requestAnimationFrame(function () { pending = 0; watch(); });
-    }).observe(main, { childList: true, subtree: true });
+    }).observe(main, { subtree: true });
     watch();
 
     /* 2) Barra de avance de lectura */
@@ -100,5 +100,36 @@
       new MutationObserver(function () { requestAnimationFrame(countUp); }).observe(view, { attributes: true, attributeFilter: ["hidden"] });
       countUp();
     }
+
+    /* 6) Games: chispas en cada acierto (el confeti al ganar ya lo pone cada juego) */
+    var HIT = ["found", "matched", "cw-word-done", "line-win", "marked"];
+    var COLORS = ["#E8B93A", "#0C4EB8", "#C8102E", "#00843D", "#8B5CF6"];
+    var lastHit = 0;
+    function burst(x, y, n, spread) {
+      for (var i = 0; i < n; i++) {
+        var p = document.createElement("i");
+        p.className = "m-spark"; p.setAttribute("aria-hidden", "true");
+        p.style.left = x + "px"; p.style.top = y + "px"; p.style.background = COLORS[i % COLORS.length];
+        document.body.appendChild(p);
+        var a = Math.random() * 6.283, d = spread * (0.4 + Math.random() * 0.6);
+        p.animate([{ translate: "0 0", rotate: "0deg", opacity: 1 },
+          { translate: Math.cos(a) * d + "px " + (Math.sin(a) * d + spread * 0.5) + "px", rotate: "540deg", opacity: 0 }],
+          { duration: 700 + Math.random() * 600, easing: "cubic-bezier(.15,.7,.4,1)", fill: "forwards" })
+          .onfinish = p.remove.bind(p);
+      }
+    }
+    new MutationObserver(function (list) {
+      list.forEach(function (m) {
+        var el = m.target;
+        if (m.attributeName !== "class" || Date.now() - lastHit < 250) return;
+        var had = " " + (m.oldValue || "") + " ";
+        if (!HIT.some(function (c) { return el.classList.contains(c) && had.indexOf(" " + c + " ") === -1; })) return;
+        if (!el.closest("[data-view=bingo],[data-view=crucigrama],[data-view=sopa],[data-view=memorama],[data-view=repaso]")) return;
+        var r = el.getBoundingClientRect();
+        if (!r.width) return;
+        lastHit = Date.now();
+        burst(r.left + r.width / 2, r.top + r.height / 2, 14, 70);
+      });
+    }).observe(document.body, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["class"] });
   } catch (e) {}
 })();

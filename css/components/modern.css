@@ -37,3 +37,19 @@ html body .summary-card.m-ring{ position: relative; isolation: isolate; }
 @keyframes mShine{ 55%,100%{ left: 130%; } }
 @keyframes mFill{ from{ transform: scaleX(0); } }
 @media (prefers-reduced-motion: reduce){ #view-progreso .pp-item, #view-progreso .flight-log li, #view-progreso .rk-fill, #view-progreso .badge.earned::after{ animation: none; } }
+
+/* ---------- Games ---------- */
+.m-spark{ position: fixed; z-index: 9999; width: 8px; height: 12px; margin: -6px 0 0 -4px; border-radius: 2px; pointer-events: none; }
+.bingo-start-card{ animation: mDeal .55s cubic-bezier(.2,1.2,.4,1) both; }
+.bingo-start-card:nth-child(2){ animation-delay: .1s; }
+.bingo-start-icon{ animation: mBob 3s ease-in-out infinite; }
+.bingo-cell{ animation: mPop .35s both; }
+.bingo-cell:nth-child(5n+2){ animation-delay: .05s; } .bingo-cell:nth-child(5n+3){ animation-delay: .1s; }
+.bingo-cell:nth-child(5n+4){ animation-delay: .15s; } .bingo-cell:nth-child(5n){ animation-delay: .2s; }
+.puz-setup, .vr-panel{ animation: mDeal .5s both; }
+.puz-win-card, .vr-done, .bingo-winner-banner{ animation: mWin .7s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes mDeal{ from{ opacity: 0; translate: 0 34px; rotate: -3deg; } }
+@keyframes mBob{ 50%{ translate: 0 -6px; } }
+@keyframes mPop{ from{ opacity: 0; scale: .5; } }
+@keyframes mWin{ from{ opacity: 0; scale: .6; } }
+@media (prefers-reduced-motion: reduce){ .bingo-start-card, .bingo-start-icon, .bingo-cell, .puz-setup, .vr-panel, .puz-win-card, .vr-done, .bingo-winner-banner{ animation: none; } }
