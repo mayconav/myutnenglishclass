@@ -1,0 +1,56 @@
+/* ============ Tarjetas con vida: semana, bitacora, recordatorio, pasaporte, entregas y plantilla ============ */
+html body :is([aria-labelledby="week-heading"], .log-section, .reminder-card, .deliverables){ position: relative; overflow: hidden; border-top: 5px solid var(--blue); }
+html body :is(#week-heading, #log-heading, #rm-heading, .deliverables .quiz-heading){ display: flex; align-items: center; gap: 10px; font-size: 19px; }
+#week-heading::before, #log-heading::before, #rm-heading::before, .deliverables .quiz-heading::before{ display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 13px; font-size: 20px; background: linear-gradient(135deg, #0C4EB8, #061B45); box-shadow: 0 8px 16px -6px rgba(12,78,184,.6); }
+#week-heading::before{ content: "🔥"; } #log-heading::before{ content: "🧭"; } #rm-heading::before{ content: "🔔"; } .deliverables .quiz-heading::before{ content: "📦"; }
+
+/* Semana */
+html body .week-dot .week-mark{ width: 38px; height: 38px; }
+html body .week-dot.on .week-mark{ background: linear-gradient(140deg, #20C27F, #076B43); box-shadow: 0 0 0 4px rgba(12,156,97,.18), 0 8px 14px -4px rgba(12,156,97,.6); }
+html body .week-tiles li{ border: 0; color: #fff; background: linear-gradient(140deg, var(--c1), var(--c2)); box-shadow: 0 12px 20px -10px var(--c2); transition: translate .25s; }
+html body .week-tiles li *{ color: #fff; }
+.week-tiles li:nth-child(1){ --c1: #F08A1D; --c2: #B8480A; } .week-tiles li:nth-child(2){ --c1: #2F6FDB; --c2: #083A8A; }
+.week-tiles li:nth-child(3){ --c1: #9350BC; --c2: #54286F; } .week-tiles li:nth-child(4){ --c1: #14A86B; --c2: #065C39; }
+.week-verbs li{ padding-inline: 12px; border-radius: 12px; background: rgba(226,20,27,.07); border-left: 4px solid var(--red); }
+
+/* Bitacora */
+html body .flight-log li:not(.fl-empty){ padding: 10px 14px; margin-bottom: 8px; border-radius: 12px; background: rgba(12,78,184,.07); border-left: 4px solid #E8B93A; }
+html body .flight-log li.fl-empty{ position: relative; padding: 66px 16px 16px; text-align: center; border-radius: 18px; color: #fff; background: linear-gradient(170deg, #061B45, #0C4EB8); }
+.flight-log li.fl-empty::before{ content: "✈️"; position: absolute; top: 18px; left: 6%; font-size: 30px; }
+
+/* Recordatorio */
+html body .reminder-card{ background: linear-gradient(120deg, rgba(232,185,58,.22), var(--surface) 65%); border-top-color: #E8B93A; }
+
+/* Pasaporte */
+html body .certificate-card{ position: relative; overflow: hidden; color: #fff; background: radial-gradient(circle at 85% 20%, rgba(232,185,58,.35), transparent 45%), linear-gradient(135deg, #0A2A66, #061B45); border: 2px solid #E8B93A; box-shadow: 0 18px 34px -14px rgba(6,27,69,.7); }
+html body .certificate-card :is(.quiz-heading, .certificate-desc, .cert-count){ color: #fff; }
+html body .certificate-card .quiz-heading{ color: #FFD466; font-size: 21px; }
+.certificate-card::after{ content: "🌍"; position: absolute; right: 24%; bottom: -34px; font-size: 130px; opacity: .16; pointer-events: none; }
+html body .certificate-card .cert-progress{ height: 14px; background: rgba(255,255,255,.18); }
+html body .certificate-card .cert-progress i{ background: linear-gradient(90deg, #FFD466, #20C27F); }
+html body .certificate-card .btn{ background: #E8B93A; color: #061B45; opacity: 1; }
+html body .certificate-card .btn:disabled{ opacity: .65; }
+
+/* Entregas */
+html body .deliverables-list li{ margin-bottom: 8px; padding-inline: 12px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface); transition: translate .25s; }
+html body .deliverables-list li:has(.done){ background: linear-gradient(90deg, rgba(12,156,97,.2), var(--surface)); border-color: var(--green); }
+
+/* Plantilla de leccion */
+html body .grammar-template-item{ --c: #0C4EB8; border: 1px solid var(--border); border-bottom: 4px solid var(--c); background: var(--surface); font-family: var(--font-display); font-weight: 600; }
+.grammar-template-item .icon{ box-sizing: content-box; padding: 7px; border-radius: 10px; color: #fff; background: var(--c); }
+html body .grammar-template-item:nth-child(5n+2){ --c: #C8102E; } html body .grammar-template-item:nth-child(5n+3){ --c: #0C8A56; }
+html body .grammar-template-item:nth-child(5n+4){ --c: #7B3FA0; } html body .grammar-template-item:nth-child(5n){ --c: #C2620A; }
+
+@media (hover: hover){ html body .week-tiles li:hover{ translate: 0 -6px; } html body .deliverables-list li:hover{ translate: 8px 0; } }
+@media (prefers-reduced-motion: no-preference){
+  .week-tiles li, .deliverables-list li{ animation: caIn .5s cubic-bezier(.2,1.3,.4,1) both; }
+  :is(.week-tiles, .deliverables-list) li:nth-child(2){ animation-delay: .08s; } :is(.week-tiles, .deliverables-list) li:nth-child(3){ animation-delay: .16s; }
+  :is(.week-tiles, .deliverables-list) li:nth-child(n+4){ animation-delay: .24s; }
+  .week-dot.today .week-mark{ animation: caPulse 1.8s ease-in-out infinite; }
+  .flight-log li.fl-empty::before{ animation: caFly 5s ease-in-out infinite alternate; }
+  #rm-heading::before{ animation: caRing 3s ease-in-out infinite; }
+}
+@keyframes caIn{ from{ opacity: 0; scale: .85; } }
+@keyframes caPulse{ 50%{ scale: 1.15; } }
+@keyframes caFly{ to{ left: 86%; translate: 0 -6px; } }
+@keyframes caRing{ 0%, 70%, 100%{ rotate: 0deg; } 75%, 85%{ rotate: 14deg; } 80%, 90%{ rotate: -14deg; } }
