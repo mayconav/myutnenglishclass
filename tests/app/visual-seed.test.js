@@ -11,7 +11,6 @@ test("visual/seed.js prepara un alumno con progreso y las pantallas principales 
   w.eval("(" + seed.toString() + ")(\"dark\")");
   assert.strictEqual(w.document.documentElement.getAttribute("data-theme"), "dark");
   assert.ok(w.document.body.classList.contains("is-student"));
-  assert.ok(w.tiUnlocked());
   ["inicio", "niveles", "habilidades", "testingti", "progreso", "bingo", "gramatica"].forEach((s) => {
     w.goto(s);
     assert.ok(!w.document.getElementById("view-" + s).hidden, s + " se muestra");
