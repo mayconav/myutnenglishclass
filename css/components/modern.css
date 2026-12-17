@@ -18,3 +18,22 @@ body::after{
 html.m-theme::view-transition-old(root), html.m-theme::view-transition-new(root){ animation: none; mix-blend-mode: normal; }
 @keyframes mAurora{ to{ transform: translate3d(5%, -4%, 0) scale(1.12); } }
 @media (prefers-reduced-motion: reduce){ body::after{ animation: none; } }
+
+/* ---------- Progress con vida (se repite cada vez que se abre) ---------- */
+html body .summary-card.m-ring{ position: relative; isolation: isolate; }
+.summary-card.m-ring .summary-num{ display: grid; place-items: center; width: 92px; height: 92px; margin: 0 auto 6px; border-radius: 50%; font-size: 24px;
+  background: radial-gradient(closest-side, var(--surface) 78%, transparent 80% 99%, transparent), conic-gradient(#E8B93A calc(var(--pct, 0) * 1%), rgba(127,140,170,.25) 0); color: var(--text-primary); }
+#view-progreso .pp-item{ animation: mStamp .55s cubic-bezier(.2,1.4,.4,1) both; }
+#view-progreso .pp-item:nth-child(2){ animation-delay: .1s; } #view-progreso .pp-item:nth-child(3){ animation-delay: .2s; }
+#view-progreso .pp-item:nth-child(4){ animation-delay: .3s; } #view-progreso .pp-item:nth-child(5){ animation-delay: .4s; }
+#view-progreso .pp-item:nth-child(n+6){ animation-delay: .5s; }
+#view-progreso .flight-log li{ animation: mSlide .45s both; }
+#view-progreso .flight-log li:nth-child(2){ animation-delay: .08s; } #view-progreso .flight-log li:nth-child(n+3){ animation-delay: .16s; }
+#view-progreso .badge.earned{ position: relative; overflow: hidden; }
+#view-progreso .badge.earned::after{ content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 35%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255,215,100,.45), transparent); animation: mShine 3.6s infinite; }
+#view-progreso .rk-fill{ transform-origin: left; animation: mFill 1.1s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes mStamp{ from{ opacity: 0; scale: 1.7; rotate: -14deg; } }
+@keyframes mSlide{ from{ opacity: 0; translate: -26px 0; } }
+@keyframes mShine{ 55%,100%{ left: 130%; } }
+@keyframes mFill{ from{ transform: scaleX(0); } }
+@media (prefers-reduced-motion: reduce){ #view-progreso .pp-item, #view-progreso .flight-log li, #view-progreso .rk-fill, #view-progreso .badge.earned::after{ animation: none; } }

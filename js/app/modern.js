@@ -73,5 +73,32 @@
       });
       vt.finished.finally(function () { document.documentElement.classList.remove("m-theme"); });
     }, true);
+
+    /* 5) Progress: numeros que suben y anillo del programa, cada vez que se abre */
+    var view = document.getElementById("view-progreso");
+    if (view) {
+      var countUp = function () {
+        if (view.hidden) return;
+        ["summary-stamps", "summary-percent", "pp-flights", "pp-days"].forEach(function (id) {
+          var n = document.getElementById(id);
+          if (!n || n.dataset.counting) return;
+          var text = n.textContent, m = /^(\d+)(%?)$/.exec(text.trim());
+          if (!m) return;
+          var end = +m[1], t0 = null, last = "0" + m[2];
+          var card = id === "summary-percent" && n.closest(".summary-card");
+          n.dataset.counting = "1"; n.textContent = last;
+          requestAnimationFrame(function step(t) {
+            if (n.textContent !== last) { delete n.dataset.counting; return; }  // la app actualizo el dato: se respeta
+            if (t0 === null) t0 = t;
+            var k = Math.min((t - t0) / 1100, 1), v = end * (1 - Math.pow(1 - k, 3));
+            n.textContent = last = Math.round(v) + m[2];
+            if (card) { card.classList.add("m-ring"); card.style.setProperty("--pct", v); }
+            if (k < 1) requestAnimationFrame(step); else delete n.dataset.counting;
+          });
+        });
+      };
+      new MutationObserver(function () { requestAnimationFrame(countUp); }).observe(view, { attributes: true, attributeFilter: ["hidden"] });
+      countUp();
+    }
   } catch (e) {}
 })();
