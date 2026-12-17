@@ -104,8 +104,8 @@
     font: 700 20px/1 var(--font-display); box-shadow: none;
   }
   html body main{ padding-top: 14px; }
-  html body .view .group-tabbar[data-group]{ display: flex; width: 100%; margin: 0 0 16px; }
-  html body .view .group-tabbar[data-group] .group-tab{ flex: 1 1 0; display: flex; justify-content: center; align-items: center; gap: 6px; padding: 11px 4px; }
+  html body .group-tabbar[data-group]:not([hidden]):not(#tabbar-juegos){ display: flex; width: 100%; margin: 0 0 16px; }
+  html body .group-tabbar[data-group]:not([hidden]):not(#tabbar-juegos) .group-tab{ flex: 1 1 0; min-width: 0; display: flex; justify-content: center; align-items: center; gap: 6px; padding: 11px 4px; }
   html body .bottom-nav a{ min-height: 56px; transform: none; box-shadow: none; }
   html body .bottom-nav a .icon{ width: 24px; height: 24px; }
   html body{ padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
