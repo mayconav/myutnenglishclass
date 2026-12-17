@@ -1,0 +1,57 @@
+/* Panel del maestro "torre de control" (js/app/teacher-tower.js). Solo decora; no cambia datos. */
+.admin-main .section-head{ position:relative; overflow:hidden; isolation:isolate; max-width:none; text-align:left; margin:18px 0 22px; padding:34px 250px 34px 32px; border-radius:24px; min-height:220px;
+  background:radial-gradient(520px 260px at var(--mx,80%) var(--my,0%), rgba(80,150,255,.28), transparent 70%), linear-gradient(135deg,#071541,#0b2a70 60%,#0c4eb8); box-shadow:0 22px 44px -22px rgba(7,21,65,.7); }
+.admin-main .section-head::before{ content:""; position:absolute; inset:0; z-index:-1; opacity:.7;
+  background-image:radial-gradient(1.5px 1.5px at 20px 30px,#fff,transparent), radial-gradient(1px 1px at 90px 100px,#cfe0ff,transparent), radial-gradient(1px 1px at 150px 60px,#fff,transparent);
+  background-size:180px 140px; animation:tw-drift 30s linear infinite; }
+.admin-main .section-head h2{ color:#fff; }
+.admin-main .section-head .eyebrow{ color:#f2c75c; }
+.admin-main .section-head .lead{ color:#cbd8f5; margin-bottom:0; }
+.tw-radar{ position:absolute; right:32px; top:50%; width:176px; height:176px; margin-top:-88px; border-radius:50%; overflow:hidden; border:1px solid rgba(120,230,180,.45);
+  background:repeating-radial-gradient(circle, transparent 0 28px, rgba(120,230,180,.22) 29px 30px), rgba(3,14,40,.6); }
+.tw-radar::before{ content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(transparent 0 280deg, rgba(70,230,160,.55)); animation:tw-spin 4s linear infinite; }
+.tw-radar i{ position:absolute; width:9px; height:9px; margin:-4px; border-radius:50%; background:#5dffb0; box-shadow:0 0 10px 2px currentColor; color:#5dffb0; animation:tw-blip 4s ease-out infinite; }
+.tw-radar i.off{ background:#ff6b72; color:#ff6b72; }
+.tw-sky{ position:absolute; left:0; right:0; bottom:-9px; height:18px; overflow:hidden; pointer-events:none; }
+.tw-sky b{ position:absolute; left:0; width:100%; animation:tw-fly 14s linear infinite; color:#f2c75c; font:16px/18px sans-serif; }
+
+#admin-tabbar .group-tab{ transition:transform .25s, box-shadow .25s; }
+#admin-tabbar .group-tab:hover{ transform:translateY(-3px); }
+#admin-tabbar .group-tab.active{ animation:tw-pop .45s; }
+
+.admin-stat-card, .admin-main .ins-card{ position:relative; transition:transform .25s, box-shadow .25s; }
+.admin-stat-card:hover, .admin-main .ins-card:hover{ transform:translateY(-5px); box-shadow:0 20px 34px -18px rgba(12,78,184,.55); }
+.admin-stat-card{ overflow:hidden; }
+.admin-stat-card .admin-stat-num{ font-size:38px; }
+.admin-stat-card::after{ content:""; position:absolute; top:0; bottom:0; width:45%; left:-60%; background:linear-gradient(100deg,transparent,rgba(110,165,255,.22),transparent); transform:skewX(-20deg); transition:left .7s; }
+.admin-stat-card:hover::after{ left:130%; }
+
+.admin-table tbody tr{ transition:background .2s, box-shadow .2s; }
+.admin-table tbody tr:hover{ background:rgba(12,78,184,.07); box-shadow:inset 4px 0 0 var(--blue); }
+.admin-table td[data-ini]::before{ content:attr(data-ini); float:left; width:36px; height:36px; margin-right:10px; border-radius:50%; display:grid; place-items:center; color:#fff; font-weight:700; font-size:12px; background:hsl(var(--h) 65% 42%); }
+
+.tw-enter > div:not([hidden]) .section-head > *:not(.tw-radar){ animation:tw-up .6s both; }
+.tw-enter .section-head h2{ animation-delay:.1s!important; }
+.tw-enter .section-head .lead{ animation-delay:.2s!important; }
+.tw-enter .admin-stat-card{ animation:tw-up .55s both; }
+.tw-enter .admin-stat-card:nth-child(2){ animation-delay:.08s; }
+.tw-enter .admin-stat-card:nth-child(3){ animation-delay:.16s; }
+.tw-enter .admin-stat-card:nth-child(4){ animation-delay:.24s; }
+.tw-enter .admin-table tbody tr{ animation:tw-in .5s both; }
+.tw-enter .admin-table tbody tr:nth-child(2){ animation-delay:.09s; }
+.tw-enter .admin-table tbody tr:nth-child(3){ animation-delay:.18s; }
+.tw-enter .admin-table tbody tr:nth-child(n+4){ animation-delay:.27s; }
+.admin-main .ins-bar-fill{ transform-origin:left; animation:tw-grow-x 1s cubic-bezier(.2,.8,.2,1) both; }
+.admin-main .ins-col-bar{ transform-origin:bottom; animation:tw-grow-y .9s cubic-bezier(.2,.8,.2,1.2) both; }
+
+@keyframes tw-spin{ to{ transform:rotate(1turn); } }
+@keyframes tw-blip{ 0%{ opacity:1; transform:scale(1.6); } 100%{ opacity:.35; transform:scale(1); } }
+@keyframes tw-drift{ to{ background-position:-180px 140px; } }
+@keyframes tw-fly{ from{ transform:translateX(-3%); } to{ transform:translateX(103%); } }
+@keyframes tw-up{ from{ opacity:0; transform:translateY(22px); } }
+@keyframes tw-in{ from{ opacity:0; transform:translateX(-30px); } }
+@keyframes tw-pop{ 50%{ transform:scale(1.08); } }
+@keyframes tw-grow-x{ from{ transform:scaleX(0); } }
+@keyframes tw-grow-y{ from{ transform:scaleY(0); } }
+@media (max-width:720px){ .admin-main .section-head{ padding:24px 20px; } .tw-radar{ right:-50px; opacity:.28; } }
+@media (prefers-reduced-motion:reduce){ .admin-shell *, .admin-shell *::before, .admin-shell *::after{ animation:none!important; transition:none!important; } }

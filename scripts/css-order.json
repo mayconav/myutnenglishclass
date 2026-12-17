@@ -89,5 +89,6 @@
   "css/components/auth-journey.css",
   "css/components/modern.css",
   "css/components/alive.css",
-  "css/components/cards-alive.css"
+  "css/components/cards-alive.css",
+  "css/components/teacher-tower.css"
 ]
