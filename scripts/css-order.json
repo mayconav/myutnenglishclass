@@ -84,5 +84,6 @@
   "css/components/progress-deck.css",
   "css/components/grammar-deck.css",
   "css/components/material-deck.css",
-  "css/components/testingti-deck.css"
+  "css/components/testingti-deck.css",
+  "css/themes/mobile-app-pass.css"
 ]

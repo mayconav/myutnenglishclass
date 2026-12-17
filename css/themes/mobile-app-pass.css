@@ -1,0 +1,73 @@
+/* ============ MOBILE APP PASS (celular y APK, hasta 620px) ============
+   Va al FINAL de css-order.json: gana la cascada sin tocar las capas anteriores.
+   1) Sin pie de pagina: la barra inferior ya cumple esa funcion.
+   2) Encabezado compacto: una fila de marca + una fila fina de XP.
+   3) Help vive en el encabezado (ya no flota sobre el contenido).
+   4) Chat de Skye como hoja que se adapta al teclado.
+   La logica (clases kb-open / chat-open, --vvh, boton Help) esta en js/app/mobile-shell.js. */
+
+/* El boton Help del encabezado solo existe en celular */
+.hdr-help{ display: none; }
+
+@media (max-width: 620px){
+
+  /* ---------- 1) Sin pie de pagina ---------- */
+  .site-footer{ display: none !important; }
+
+  /* ---------- 2) Encabezado compacto ---------- */
+  /* La franja con el nombre de la universidad se queda solo en la portada */
+  body:not([data-section="inicio"]) .topbar{ display: none; }
+
+  html body .site-header .header-inner{ padding: 6px 12px 10px; }
+  html body:not([data-section="inicio"]) .site-header .header-inner{ padding: 6px 12px 4px; }
+
+  .site-header .logo{ gap: 8px; min-width: 0; }
+  .site-header .logo-mark{ width: 30px; height: 30px; }
+  .site-header .logo-text .logo-name{ font-size: 14px; white-space: nowrap; }
+  .site-header .logo-text .logo-tag{ display: none; }
+
+  .site-header .header-actions{ gap: 6px; flex-shrink: 0; }
+  .site-header .icon-btn,
+  .site-header .profile-chip{ width: 34px; height: 34px; }
+  .site-header .student-name-chip{ display: none; }
+
+  /* Franja de XP mas fina (los ultimos 4px siguen reservados a la tricolor) */
+  html body .xp-strip-inner{ padding: 2px 12px 7px; gap: 8px; font-size: 11.5px; }
+
+  /* ---------- 3) Help en el encabezado ---------- */
+  .site-header .hdr-help{
+    display: flex; align-items: center; justify-content: center;
+    width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+    background: #E8B93A; color: #061B45; cursor: pointer;
+    box-shadow: 0 2px 8px -2px rgba(6,27,69,.55);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .site-header .hdr-help[hidden]{ display: none; }
+  .site-header .hdr-help:active{ transform: scale(.94); }
+  .site-header .hdr-help svg{ width: 20px; height: 20px; }
+  /* Solo se oculta el flotante cuando el boton del encabezado ya esta montado */
+  body.has-hdr-help .chat-fab{ display: none !important; }
+
+  /* ---------- 4) Chat de Skye como hoja a pantalla casi completa ---------- */
+  html body .chat-box{
+    left: 8px; right: 8px; width: auto; max-height: none;
+    top: calc(env(safe-area-inset-top, 0px) + 8px);
+    bottom: calc(env(safe-area-inset-bottom, 0px) + 8px);
+    height: auto; border-radius: 20px;
+  }
+  body.chat-open{ overflow: hidden; }
+  body.chat-open .bottom-nav{ display: none; }
+
+  /* ---------- Teclado abierto ---------- */
+  body.kb-open{ padding-bottom: 0; }
+  body.kb-open .bottom-nav{ display: none; }
+  /* Con el teclado, el chat usa exactamente la altura visible */
+  body.kb-open .chat-box{
+    top: calc(var(--vvt, 0px) + 8px); bottom: auto;
+    height: calc(var(--vvh, 100dvh) - 16px);
+  }
+  /* y cede espacio a los mensajes: sin avatar grande, sugerencias ni aviso legal */
+  body.kb-open .chat-stage,
+  body.kb-open .chat-chips,
+  body.kb-open .chat-note{ display: none !important; }
+}
