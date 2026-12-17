@@ -415,13 +415,18 @@
 
 <!-- ============ MODAL: PROFILE ============ -->
 <div class="modal-overlay" id="profile-modal" hidden>
-  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
-    <p class="modal-title" id="profile-modal-title">Your Profile</p>
+  <div class="modal-card pf-card" role="dialog" aria-modal="true" aria-labelledby="profile-modal-title">
+    <div class="pf-hero">
+      <span class="pf-plane" data-icon="plane" aria-hidden="true"></span>
+      <p class="modal-title" id="profile-modal-title">Your Profile</p>
+      <span class="pf-ring"><span class="photo-preview" id="photo-preview" aria-hidden="true"></span></span>
+      <p class="pf-name" id="pf-name"></p>
+      <p class="pf-rank" id="pf-rank"></p>
+      <div class="pf-stats"><span><b id="pf-streak">0</b>Day streak</span><span><b id="pf-xp">0</b>Total XP</span></div>
+    </div>
     <label class="modal-label" for="profile-name-input">Name</label>
     <input type="text" id="profile-name-input" class="modal-input" maxlength="60" placeholder="Your name">
-    <p class="modal-label">Profile photo</p>
     <div class="photo-row">
-      <span class="photo-preview" id="photo-preview" aria-hidden="true"></span>
       <div class="photo-actions">
         <input type="file" id="photo-input" accept="image/*" hidden>
         <button type="button" class="btn btn-ghost-light btn-sm" id="photo-choose">Choose photo</button>

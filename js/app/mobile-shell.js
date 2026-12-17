@@ -67,10 +67,7 @@
       b.type = "button"; b.id = "hdr-help"; b.className = "hdr-help";
       b.setAttribute("aria-label", "Help: ask Skye, your English copilot");
       b.title = "Help";
-      b.innerHTML =
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
-        '<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/>' +
-        '<path d="M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.7.4-1.1.8-1.1 1.6"/><path d="M12 16.4h.01"/></svg>';
+      b.innerHTML = '<span aria-hidden="true">?</span>';
       b.hidden = fab.hidden;                        // igual que el flotante: solo con sesion iniciada
       b.addEventListener("click", function () { fab.click(); });
       actions.insertBefore(b, actions.firstChild);

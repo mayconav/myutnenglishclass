@@ -87,3 +87,54 @@
 }
 :root[data-theme="dark"]{ color-scheme: dark; }
 :root[data-theme="light"]{ color-scheme: light; }
+
+/* ---------- Encabezado, pestanas y barra con mas aire ---------- */
+@media (max-width: 620px){
+  html body .site-header .header-inner,
+  html body:not([data-section="inicio"]) .site-header .header-inner{ padding: 10px 14px 8px; }
+  html body .site-header .logo-mark{ width: 36px; height: 36px; }
+  html body .site-header .logo-text .logo-name{ font-size: 15.5px; }
+  html body .site-header .header-actions{ gap: 8px; }
+  html body .site-header .icon-btn,
+  html body .site-header .profile-chip,
+  html body .site-header .hdr-help{ width: 38px; height: 38px; }
+  html body .xp-strip-inner{ padding: 7px 14px 11px; font-size: 13px; gap: 10px; }
+  html body .site-header .hdr-help{
+    background: rgba(255,255,255,.1); border: 1.5px solid #E8B93A; color: #FFD466;
+    font: 700 20px/1 var(--font-display); box-shadow: none;
+  }
+  html body main{ padding-top: 14px; }
+  html body .view .group-tabbar[data-group]{ display: flex; width: 100%; margin: 0 0 16px; }
+  html body .view .group-tabbar[data-group] .group-tab{ flex: 1 1 0; display: flex; justify-content: center; align-items: center; gap: 6px; padding: 11px 4px; }
+  html body .bottom-nav a{ min-height: 56px; transform: none; box-shadow: none; }
+  html body .bottom-nav a .icon{ width: 24px; height: 24px; }
+  html body{ padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  html body.kb-open, html body.chat-open{ padding-bottom: 0; }
+}
+
+/* ---------- Tarjeta de perfil ---------- */
+.pf-card{ max-height: 92dvh; overflow-y: auto; animation: pfIn .4s cubic-bezier(.2,1.2,.4,1); }
+.pf-hero{
+  position: relative; overflow: hidden; text-align: center; color: #fff;
+  margin: -4px -4px 16px; padding: 14px 12px 16px; border-radius: 18px;
+  background: radial-gradient(circle at 85% 12%, rgba(255,190,90,.55), transparent 38%), linear-gradient(160deg, #061B45, #0C4EB8 70%, #6A3D8F);
+}
+.pf-hero .modal-title{ margin: 0 0 10px; color: #FFD466; font-size: 17px; }
+.pf-plane{ position: absolute; top: 18px; left: -30px; opacity: .8; animation: pfFly 6s linear infinite; }
+.pf-plane .icon{ width: 22px; height: 22px; transform: rotate(45deg); }
+.pf-ring{ position: relative; display: inline-grid; place-items: center; width: 108px; height: 108px; border-radius: 50%; }
+.pf-ring::before{ content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(#E8B93A, #fff, #C8102E, #00843D, #E8B93A); animation: pfSpin 5s linear infinite; }
+.pf-ring .photo-preview{ position: relative; width: 98px; height: 98px; border-radius: 50%; overflow: hidden; margin: 0; }
+.pf-ring .photo-preview > *{ width: 100%; height: 100%; object-fit: cover; }
+.pf-name{ margin: 10px 0 2px; font: 700 19px/1.25 var(--font-display); overflow-wrap: anywhere; }
+.pf-rank{ margin: 0 0 12px; font-size: 12px; opacity: .8; }
+.pf-stats{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pf-stats span{ padding: 8px; border-radius: 12px; font-size: 11px; background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); animation: pfUp .5s .15s both; }
+.pf-stats span + span{ animation-delay: .25s; }
+.pf-stats b{ display: block; font-size: 22px; color: #FFD466; }
+.pf-card .photo-actions{ display: flex; flex-direction: row; flex-wrap: wrap; gap: 8px; }
+@keyframes pfIn{ from{ opacity: 0; transform: translateY(30px) scale(.95); } }
+@keyframes pfUp{ from{ opacity: 0; transform: translateY(12px); } }
+@keyframes pfSpin{ to{ transform: rotate(360deg); } }
+@keyframes pfFly{ to{ transform: translate(420px, -12px); } }
+@media (prefers-reduced-motion: reduce){ .pf-card, .pf-stats span, .pf-ring::before, .pf-plane{ animation: none; } }

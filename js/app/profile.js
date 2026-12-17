@@ -70,10 +70,31 @@
     if (!currentPhoto()) renderPhotoPreview();
   });
 
+  function paintProfileHero() {
+    function text(sel) { var n = document.querySelector(sel); return n ? n.textContent : ""; }
+    document.getElementById("pf-name").textContent = document.getElementById("profile-name-input").value || "UTN Student";
+    document.getElementById("pf-rank").textContent = text("#xp-strip .rk-name") + " · " + text("#xp-strip .rk-lv");
+    document.getElementById("pf-streak").textContent = text("#xps-streak") || "0";
+    var out = document.getElementById("pf-xp"), end = parseInt(text("#xp-strip .rk-xp").replace(/\D/g, ""), 10) || 0;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) { out.textContent = end; return; }
+    var t0 = null;
+    out.textContent = "0";
+    requestAnimationFrame(function step(t) {
+      if (t0 === null) t0 = t;
+      var k = Math.min((t - t0) / 800, 1);
+      out.textContent = Math.round(end * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(step);
+    });
+  }
+  document.getElementById("profile-name-input").addEventListener("input", function () {
+    document.getElementById("pf-name").textContent = this.value || "UTN Student";
+  });
+
   function openProfileModal() {
     document.getElementById("profile-name-input").value = state.profile.name;
     pendingPhoto = undefined;
     renderPhotoPreview();
+    paintProfileHero();
     document.getElementById("profile-modal").hidden = false;
   }
   function closeProfileModal() { document.getElementById("profile-modal").hidden = true; }
