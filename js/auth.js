@@ -600,33 +600,74 @@
     return null;
   }
 
+  /* --- Ventanas de ver y editar alumno (estilo del panel del maestro; estilos en admin-pro.css) --- */
+  function initialsOf(name) {
+    var w = String(name || "").trim().split(/\s+/).filter(Boolean);
+    if (!w.length) return "?";
+    return (w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : "")).toUpperCase();
+  }
+  function metricHtml(label, value, extra) {
+    return '<div class="am-metric"><span class="am-metric-label">' + label + '</span><b class="am-metric-val">' + value + "</b>" + (extra || "") + "</div>";
+  }
+  function studentViewHtml(d) {
+    var p = d.progress || {};
+    var level = LEVEL_CODES[p.currentLevelIndex || 0] || "A1";
+    var stamps = p.stamps || [];
+    var cert = stamps.length === 6;
+    var act = activityClass(d);
+    var actText = { ok: "Active", mid: "Slowing down", off: "Inactive" }[act];
+    var chips =
+      '<span class="lvl-chip" data-lv="' + level + '">' + level + "</span>" +
+      '<span class="am-chip">' + escapeHtml(d.grupo || "Unassigned") + "</span>" +
+      (d.disabled ? '<span class="admin-badge disabled">Disabled</span>' : '<span class="am-chip"><i class="la-dot ' + (act === "off" ? "" : act) + '"></i>' + actText + "</span>");
+    return (
+      '<div class="am-chips">' + chips + "</div>" +
+      '<div class="am-grid">' +
+        metricHtml("Stamps", stamps.length + " <small>of 6</small>", '<span class="stamp-pips">' + stampPips(stamps.length) + "</span>") +
+        metricHtml("Lessons completed", (p.completedLessons || []).length) +
+        metricHtml("Skills XP", p.skillsXP || 0) +
+        metricHtml("Streak", (p.skillsStreak || 0) + " <small>days</small>") +
+      "</div>" +
+      '<dl class="am-list">' +
+        "<div><dt>Student ID</dt><dd>" + escapeHtml(d.boleta || "—") + "</dd></div>" +
+        "<div><dt>Last active</dt><dd>" + lastActiveLabel(lastActivityMs(d)) + "</dd></div>" +
+        "<div><dt>Registered</dt><dd>" + fmtDate(d.createdAt) + "</dd></div>" +
+        "<div><dt>Stamps earned</dt><dd>" + escapeHtml(stamps.join(", ") || "none") + "</dd></div>" +
+      "</dl>" +
+      '<div class="am-cert' + (cert ? " on" : "") + '"><span aria-hidden="true">' + (cert ? "🎓" : "✈️") + "</span>" +
+        "<span>" + (cert ? "<b>Certificate available</b> · all 6 stamps collected" : "<b>Certificate not yet</b> · " + (6 - stamps.length) + " stamp" + (6 - stamps.length === 1 ? "" : "s") + " to go") + "</span></div>"
+    );
+  }
+
   /* --- View progress --- */
   var viewModal = $("admin-view-modal");
+  function closeViewModal() { hide(viewModal); }
   function openViewModal(id) {
     var s = findStudent(id);
     if (!s) return;
-    var d = s.data, p = d.progress || {};
+    var d = s.data;
     $("admin-view-title").textContent = d.nombre || "Student";
-    var level = LEVEL_CODES[p.currentLevelIndex || 0] || "A1";
-    var stamps = p.stamps || [];
-    var body =
-      "<p><strong>Email:</strong> " + escapeHtml(d.correo || "") + "</p>" +
-      "<p><strong>Student ID:</strong> " + escapeHtml(d.boleta || "") + "</p>" +
-      "<p><strong>Group:</strong> " + escapeHtml(d.grupo || "Unassigned") + "</p>" +
-      "<p><strong>Current Level:</strong> " + level + "</p>" +
-      "<p><strong>Stamps Earned:</strong> " + stamps.length + " of 6 (" + (stamps.join(", ") || "none") + ")</p>" +
-      "<p><strong>Lessons Completed:</strong> " + ((p.completedLessons || []).length) + "</p>" +
-      "<p><strong>Certificate Available:</strong> " + (stamps.length === 6 ? "Yes" : "No") + "</p>";
-    $("admin-view-body").innerHTML = body;
+    $("admin-view-avatar").textContent = initialsOf(d.nombre);
+    $("admin-view-sub").textContent = d.correo || "";
+    $("admin-view-body").innerHTML = studentViewHtml(d);
     show(viewModal);
+    $("admin-view-close").focus();
   }
-  $("admin-view-close").addEventListener("click", function () { hide(viewModal); });
-  viewModal.addEventListener("click", function (e) { if (e.target === viewModal) hide(viewModal); });
+  $("admin-view-close").addEventListener("click", closeViewModal);
+  $("admin-view-x").addEventListener("click", closeViewModal);
+  viewModal.addEventListener("click", function (e) { if (e.target === viewModal) closeViewModal(); });
 
   /* --- Edit --- */
   var editModal = $("admin-edit-modal");
   var editingId = null;
-
+  function closeEditModal() { hide(editModal); }
+  function syncEditForm() {
+    var name = $("edit-nombre").value.trim();
+    $("edit-avatar").textContent = initialsOf(name);
+    $("admin-edit-save").disabled = !name;
+    $("edit-nombre-err").hidden = !!name;
+    $("edit-nombre").setAttribute("aria-invalid", name ? "false" : "true");
+  }
   function openEditModal(id) {
     var s = findStudent(id);
     if (!s) return;
@@ -635,24 +676,41 @@
     $("edit-boleta").value = s.data.boleta || "";
     $("edit-grupo").value = s.data.grupo || "";
     $("edit-correo-display").textContent = s.data.correo || "";
+    $("edit-grupo-list").innerHTML = collectGroups().map(function (g) { return '<option value="' + escapeHtml(g) + '"></option>'; }).join("");
+    syncEditForm();
+    $("edit-nombre-err").hidden = true;      // el aviso solo aparece si vacian el nombre
     show(editModal);
+    $("edit-nombre").focus();
   }
-  $("admin-edit-cancel").addEventListener("click", function () { hide(editModal); });
-  editModal.addEventListener("click", function (e) { if (e.target === editModal) { hide(editModal); } });
+  $("edit-nombre").addEventListener("input", syncEditForm);
+  $("admin-edit-cancel").addEventListener("click", closeEditModal);
+  $("admin-edit-x").addEventListener("click", closeEditModal);
+  editModal.addEventListener("click", function (e) { if (e.target === editModal) { closeEditModal(); } });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape") return;
+    if (!viewModal.hidden) closeViewModal();
+    else if (!editModal.hidden) closeEditModal();
+  });
   $("admin-edit-save").addEventListener("click", function () {
     if (!editingId) return;
     var name = $("edit-nombre").value.trim();
     var studentId = $("edit-boleta").value.trim();
     var grupo = $("edit-grupo").value.trim();
-    if (!name) { return; }
+    if (!name) { syncEditForm(); $("edit-nombre").focus(); return; }
     var s = findStudent(editingId);
     var updates = { nombre: name, boleta: studentId, grupo: grupo };
     if (s && s.data.progress) {
       updates["progress.profile.name"] = name;
     }
+    var btn = $("admin-edit-save");
+    btn.disabled = true; btn.textContent = "Saving…";
     db.collection("students").doc(editingId).update(updates).then(function () {
-      hide(editModal);
+      btn.textContent = "Save changes"; btn.disabled = false;
+      closeEditModal();
       refreshStudents();
+    }, function () {
+      btn.textContent = "Save changes"; btn.disabled = false;
+      alert("Couldn't save the changes. Check your connection and try again.");
     });
   });
 

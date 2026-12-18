@@ -64,3 +64,25 @@ test("tarjetas de resumen con medidor y pips de sellos", () => {
   assert.strictEqual(sandbox.activityClass({ ms: now - 30 * 86400000 }), "off");
   assert.strictEqual(sandbox.activityClass({ ms: 0 }), "off");
 });
+
+test("ventanas de ver y editar alumno: marcado nuevo y contenido de la ficha", () => {
+  const a = loadApp(); const d = a.w.document;
+  ["admin-view-avatar", "admin-view-sub", "admin-view-x", "admin-view-close", "admin-view-body"].forEach((id) => assert.ok(d.getElementById(id), id));
+  ["edit-avatar", "admin-edit-x", "edit-nombre-err", "edit-grupo-list", "edit-nombre", "edit-boleta", "edit-grupo", "admin-edit-save", "admin-edit-cancel", "edit-correo-display"].forEach((id) => assert.ok(d.getElementById(id), id));
+  assert.strictEqual(d.getElementById("edit-grupo").getAttribute("list"), "edit-grupo-list");
+  assert.ok(d.querySelector("#admin-view-modal .amodal-head") && d.querySelector("#admin-edit-modal .amodal-head"));
+  a.close();
+});
+
+test("studentViewHtml e initialsOf", () => {
+  const sandbox = { LEVEL_CODES: ["A1", "A2", "B1", "B2", "C1", "C2"], escapeHtml: (s) => String(s), activityClass: () => "ok",
+    stampPips: (n) => "pips" + n, lastActiveLabel: () => "Today", lastActivityMs: () => 1, fmtDate: () => "Dec 1, 2026" };
+  vm.createContext(sandbox);
+  vm.runInContext([grab("initialsOf"), grab("metricHtml"), grab("studentViewHtml")].join("\n"), sandbox);
+  assert.strictEqual(sandbox.initialsOf("Erick Maycon Aragón Villagómez"), "EV");
+  assert.strictEqual(sandbox.initialsOf("  "), "?");
+  const full = sandbox.studentViewHtml({ nombre: "A B", grupo: "G1", boleta: "1", progress: { currentLevelIndex: 2, stamps: [1,2,3,4,5,6].map(String), completedLessons: [1], skillsXP: 40, skillsStreak: 3 } });
+  assert.ok(full.includes('data-lv="B1"') && full.includes("Certificate available") && full.includes("pips6"));
+  const part = sandbox.studentViewHtml({ nombre: "A", disabled: true, progress: { stamps: ["x"] } });
+  assert.ok(part.includes("Certificate not yet") && part.includes("5 stamps to go") && part.includes("Disabled") && part.includes("Unassigned"));
+});
