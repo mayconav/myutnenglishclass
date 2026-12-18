@@ -132,3 +132,4 @@
 .eit-pending > span{ font-size: 40px; }
 .eit-pending p{ max-width: 520px; margin: 6px auto 0; color: var(--text-secondary); }
 .eit-read .btn{ align-self:flex-start; }
+.eit-locked .btn{ margin-top: 16px; }

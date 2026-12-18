@@ -56,13 +56,49 @@ test("Writing: el boton de terminar espera 5 oraciones", () => {
   a.close();
 });
 
-test("Unidades 2 a 6 muestran tema y gramatica, sin lecciones inventadas", () => {
+const sentences = (t) => t.split(/[.!?]+/).filter((x) => x.trim()).length;
+
+test("las 6 lecciones estan completas: 6 palabras, dialogo largo, 3 preguntas por habilidad y escritura de 5+ oraciones", () => {
+  const a = loadApp(); const w = a.w;
+  assert.strictEqual(w.EIT_LESSONS.length, 6);
+  w.EIT_LESSONS.forEach((raw, n) => {
+    const L = w.eitLesson(n), tag = "unidad " + (n + 1);
+    assert.strictEqual(L.words.length, 6, tag);
+    L.words.forEach((x) => { assert.strictEqual(x.length, 6, tag + " " + x[0]); assert.ok(/^\/.+\/$/.test(x[4]), tag + " pronunciacion " + x[0]); assert.ok(x[5].toLowerCase().includes(x[0].toLowerCase()), tag + " ejemplo de " + x[0]); });
+    assert.strictEqual(new Set(L.words.map((x) => x[3])).size, 6, tag + " imagenes distintas");
+    assert.strictEqual(new Set(L.match.map((i) => L.words[i][3])).size, L.match.length, tag + " match");
+    if (n > 0) assert.ok(L.dialog.join(" ").split(/\s+/).length >= 95, tag + " dialogo de 40 a 60 s");
+    ["vocabulary", "reading", "listening"].forEach((k) => {
+      assert.strictEqual(L.quiz[k].length, 3, tag + " " + k);
+      L.quiz[k].forEach((q) => { assert.ok(q[1][q[2]], tag + " indice correcto: " + q[0]); assert.strictEqual(new Set(q[1]).size, q[1].length, tag + " opciones repetidas: " + q[0]); });
+    });
+    assert.strictEqual(L.gaps.length, 3, tag);
+    L.gaps.forEach((g) => { assert.ok(g[0].includes("___"), tag); assert.ok((L.dialog.join(" ") + " ").toLowerCase().includes(g[1].toLowerCase()), tag + " hueco " + g[1]); });
+    assert.strictEqual(L.speakQ.length, 3, tag);
+    assert.ok(sentences(L.example) >= 5 && sentences(L.example) <= 8, tag + " ejemplo de escritura");
+    assert.ok(sentences(L.model) >= 4, tag + " modelo de speaking");
+  });
+  a.close();
+});
+
+test("cada unidad se abre al terminar las 5 tareas de la anterior y todas se dibujan sin errores", () => {
   const a = loadApp(); const w = a.w; const d = open(w);
-  for (let i = 1; i < 6; i++) {
+  for (let i = 0; i < 6; i++) {
     d.querySelectorAll("#eit-units .lesson-tab")[i].click();
-    assert.ok(d.querySelector(".eit-pending"), "unidad " + (i + 1));
-    assert.strictEqual(d.getElementById("eit-skills"), null);
-    assert.ok(d.querySelectorAll(".eit-hero .eit-chip").length >= 4);
+    if (i === 0) assert.ok(!d.querySelector(".eit-locked"));
+    else assert.ok(d.querySelector(".eit-locked"), "unidad " + (i + 1) + " bloqueada");
+  }
+  /* terminar la unidad 2 no abre la 3 si la 1 sigue pendiente */
+  w.localStorage.setItem("utn_eit_u2", JSON.stringify({ vocabulary: 1, reading: 1, listening: 1, speaking: 1, writing: 1 }));
+  d.querySelectorAll("#eit-units .lesson-tab")[2].click();
+  assert.ok(d.querySelector(".eit-locked"));
+  for (let i = 0; i < 5; i++) w.localStorage.setItem("utn_eit_u" + (i + 1), JSON.stringify({ vocabulary: 1, reading: 1, listening: 1, speaking: 1, writing: 1 }));
+  for (let i = 0; i < 6; i++) {
+    d.querySelectorAll("#eit-units .lesson-tab")[i].click();
+    assert.ok(!d.querySelector(".eit-locked"), "unidad " + (i + 1) + " abierta");
+    assert.ok(d.querySelector(".eit-word-card"), "unidad " + (i + 1) + " con lecciones");
+    ["Reading", "Listening", "Speaking", "Writing"].forEach((_, k) => { d.querySelectorAll("#eit-skills .lesson-tab")[k + 1].click(); assert.ok(d.querySelector(".eit-main").textContent.length > 60); });
+    d.querySelectorAll("#eit-skills .lesson-tab")[0].click();
   }
   assert.deepStrictEqual(a.errors, []);
   a.close();
