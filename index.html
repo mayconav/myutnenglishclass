@@ -96,7 +96,13 @@
           <span class="logo-tag">Teacher's Panel</span>
         </span>
       </span>
+      <div class="group-tabbar" id="admin-tabbar" aria-label="Teacher sections">
+        <button type="button" class="group-tab active" id="admin-tab-students"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg> Students</button>
+        <button type="button" class="group-tab" id="admin-tab-bingo"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Bingo</button>
+        <button type="button" class="group-tab" id="admin-tab-insights"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 9v9"/><path d="M17 5v13"/></svg> Insights</button>
+      </div>
       <div class="admin-header-actions">
+        <span class="ah-live" id="admin-live" title="Nezahualcóyotl time"><i aria-hidden="true"></i><span>NEZA</span> <b id="admin-clock">--:--</b></span>
         <span class="student-name-chip" id="admin-name"></span>
         <button class="icon-btn theme-toggle-btn" id="admin-theme-toggle" aria-label="Toggle theme" title="Toggle theme">
           <span class="theme-toggle-icon" id="admin-theme-toggle-icon"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/></svg></span>
@@ -106,12 +112,6 @@
     </div>
   </header>
   <main class="admin-main">
-    <div class="group-tabbar" id="admin-tabbar">
-      <button type="button" class="group-tab active" id="admin-tab-students"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg> Students</button>
-      <button type="button" class="group-tab" id="admin-tab-bingo"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg> Bingo</button>
-      <button type="button" class="group-tab" id="admin-tab-insights"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 9v9"/><path d="M17 5v13"/></svg> Insights</button>
-    </div>
-
     <!-- ============ TAB: STUDENTS ============ -->
     <div id="admin-view-students">
       <div class="section-head">
@@ -177,6 +177,16 @@
         <button type="button" class="btn btn-primary" id="bingo-host-open-btn">Open Bingo Room</button>
       </div>
 
+      <aside class="bingo-how" aria-label="How a round works">
+        <p class="bingo-how-kicker">Before you start</p>
+        <h3>How a round works</h3>
+        <ol>
+          <li><b>Pick the group</b> in front of you and the kind of verbs to practice. Only that group can join.</li>
+          <li><b>Students join the room</b> from their phones and choose a nickname first.</li>
+          <li><b>Run the game from here:</b> the live controls open as soon as the room is created.</li>
+        </ol>
+      </aside>
+
       <!-- Card: live controls (shown once a room is open) -->
       <div class="bingo-host-card bingo-host-live" id="bingo-host-live-card" hidden>
         <div class="bingo-host-live-head">
@@ -237,6 +247,25 @@
       <div id="insights-body"><p class="ins-empty">Loading…</p></div>
     </div>
   </main>
+  <footer class="admin-footer" id="admin-footer">
+    <div class="af-inner">
+      <div class="af-brand">
+        <img src="img/logo-128.webp" width="46" height="46" alt="" loading="lazy">
+        <div><b>Universidad Tecnológica de Nezahualcóyotl</b><span>Teacher's Panel · MyUTNEnglishClass</span></div>
+      </div>
+      <nav class="af-actions" aria-label="Quick actions">
+        <button type="button" data-af="students">Students</button>
+        <button type="button" data-af="bingo">Live Bingo</button>
+        <button type="button" data-af="insights">Insights</button>
+        <button type="button" data-af="export">Export CSV</button>
+      </nav>
+      <div class="af-status">
+        <span class="af-sync"><i aria-hidden="true"></i><span id="af-sync">Waiting for data…</span></span>
+        <button type="button" data-af="top">Back to top <span aria-hidden="true">↑</span></button>
+      </div>
+    </div>
+    <div class="af-bottom"><span>© 2026 MyUTNEnglishClass · UTN</span><span class="footer-stripe" aria-hidden="true"></span></div>
+  </footer>
 </div>
 
 <!-- ============ MODAL: VIEW PROGRESS (admin) ============ -->

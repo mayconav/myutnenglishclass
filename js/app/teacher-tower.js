@@ -75,7 +75,25 @@
   sky.innerHTML = "<b>&#9992;&#65038;</b>";
   shell.querySelector(".admin-header").appendChild(sky);
 
-  new MutationObserver(function () { avatars(); radar(); }).observe(body, { childList: true });
+
+  /* Reloj de Neza en el encabezado, acciones rapidas del pie y hora de la ultima actualizacion de la lista */
+  var clockEl = document.getElementById("admin-clock"), syncEl = document.getElementById("af-sync");
+  var fmt = null;
+  try { fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "America/Mexico_City" }); } catch (e) {}
+  function tick() { if (clockEl && fmt) clockEl.textContent = fmt.format(new Date()); }
+  tick(); setInterval(tick, 20000);
+  function stamp() { if (syncEl && fmt) syncEl.textContent = "Student list updated " + fmt.format(new Date()); }
+  var foot = document.getElementById("admin-footer");
+  if (foot) foot.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-af]"); if (!b) return;
+    var k = b.getAttribute("data-af"), target;
+    if (k === "export") { target = document.getElementById("admin-export-csv"); if (target) target.click(); return; }
+    if (k === "top") { window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); return; }
+    target = document.getElementById("admin-tab-" + k);
+    if (target) { target.click(); window.scrollTo({ top: 0, behavior: still ? "auto" : "smooth" }); }
+  });
+
+  new MutationObserver(function () { avatars(); radar(); stamp(); }).observe(body, { childList: true });
   new MutationObserver(count).observe(stats, { childList: true });
   new MutationObserver(function () { if (!shell.hidden) enter(); }).observe(shell, { attributes: true, attributeFilter: ["hidden"] });
   document.getElementById("admin-tabbar").addEventListener("click", enter);

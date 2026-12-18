@@ -409,6 +409,17 @@
     return !ms || (Date.now() - ms) > INACTIVE_DAYS * DAY_MS;
   }
 
+  function stampPips(n) {
+    var h = "";
+    for (var i = 0; i < 6; i++) h += i < n ? '<i class="on"></i>' : "<i></i>";
+    return h;
+  }
+  function activityClass(d) {
+    var ms = lastActivityMs(d);
+    if (!ms || (Date.now() - ms) > INACTIVE_DAYS * DAY_MS) return "off";
+    return (Date.now() - ms) > 2 * DAY_MS ? "mid" : "ok";
+  }
+
   function studentRowHtml(id, d) {
     var progress = d.progress || {};
     var level = LEVEL_CODES[progress.currentLevelIndex || 0] || "A1";
@@ -419,9 +430,9 @@
       '<td data-label="Email">' + escapeHtml(d.correo || "") + "</td>" +
       '<td data-label="Student ID">' + escapeHtml(d.boleta || "") + "</td>" +
       '<td data-label="Group"><select class="group-select" data-id="' + id + '" aria-label="Group for ' + escapeHtml(d.nombre || "the student") + '">' + groupOptionsHtml(d.grupo || "") + "</select></td>" +
-      '<td data-label="Level">' + level + "</td>" +
-      '<td data-label="Stamps">' + stamps + '/6<small class="admin-sub">' + ((progress.completedLessons || []).length) + " lessons</small></td>" +
-      '<td data-label="Last active" title="Registered ' + escapeHtml(fmtDate(d.createdAt)) + '">' + lastActiveLabel(lastActivityMs(d)) +
+      '<td data-label="Level"><span class="lvl-chip" data-lv="' + level + '">' + level + "</span></td>" +
+      '<td data-label="Stamps"><span class="stamp-count">' + stamps + '/6</span><span class="stamp-pips" aria-hidden="true">' + stampPips(stamps) + '</span><small class="admin-sub">' + ((progress.completedLessons || []).length) + " lessons</small></td>" +
+      '<td data-label="Last active" title="Registered ' + escapeHtml(fmtDate(d.createdAt)) + '"><span class="la-dot ' + activityClass(d) + '" aria-hidden="true"></span>' + lastActiveLabel(lastActivityMs(d)) +
         (!d.disabled && isInactive(d) ? ' <span class="admin-badge disabled">Inactive</span>' : "") + "</td>" +
       '<td class="admin-actions">' +
       '<button class="btn-mini" data-action="view">View</button>' +
@@ -472,11 +483,16 @@
     var activos = list.filter(function (s) { return !s.data.disabled; }).length;
     var inactivos = list.filter(function (s) { return !s.data.disabled && isInactive(s.data); }).length;
     var grupos = collectGroups().length;
+    function card(icon, n, label, ratio) {
+      return '<div class="admin-stat-card"><span class="asc-ico" aria-hidden="true">' + icon + '</span><span class="admin-stat-num">' + n + '</span><span class="admin-stat-label">' + label + '</span>' +
+        '<i class="asc-meter" aria-hidden="true"><b style="--r:' + ratio.toFixed(2) + '"></b></i></div>';
+    }
+    var base = total || 1;
     wrap.innerHTML =
-      '<div class="admin-stat-card"><span class="admin-stat-num">' + total + '</span><span class="admin-stat-label">Students</span></div>' +
-      '<div class="admin-stat-card"><span class="admin-stat-num">' + activos + '</span><span class="admin-stat-label">Active</span></div>' +
-      '<div class="admin-stat-card"><span class="admin-stat-num">' + inactivos + '</span><span class="admin-stat-label">Inactive (7+ days)</span></div>' +
-      '<div class="admin-stat-card"><span class="admin-stat-num">' + grupos + '</span><span class="admin-stat-label">Groups Assigned</span></div>';
+      card('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>', total, "Students", total ? 1 : 0) +
+      card('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>', activos, "Active", activos / base) +
+      card('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>', inactivos, "Inactive (7+ days)", inactivos / base) +
+      card('<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>', grupos, "Groups Assigned", grupos ? 1 : 0);
   }
 
   function escapeHtml(s) {
