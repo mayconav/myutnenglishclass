@@ -328,7 +328,8 @@
             (UTNIcons.photo(p.photo)
               ? '<span class="bingo-avatar-badge has-photo">' + UTNIcons.photo(p.photo) + '</span>'
               : '<span class="bingo-avatar-badge" style="background:' + (p.avatarColor || "#0C4EB8") + '">' + UTNIcons.initials(p.nombre, p.avatarColor || "#0C4EB8") + '</span>') +
-            '<span class="bingo-roster-name">' + escapeHtmlBt(p.nombre || "Student") + '</span>' +
+            '<span class="bingo-roster-main"><span class="bingo-roster-name">' + escapeHtmlBt(p.nombre || "Student") + '</span>' +
+            '<i class="bingo-prog" aria-hidden="true"><b style="--r:' + Math.min(1, count / (total || 1)).toFixed(2) + '"></b></i></span>' +
             '<span class="bingo-chip-count">' + count + '/' + total + '</span>' +
             (p.wonAt ? '<span class="bingo-crown">' + UTNIcons.svg("trophy") + '</span>' : "") +
             '</div>'

@@ -97,3 +97,28 @@ test("studentViewHtml, foto de perfil y fila de la tabla", () => {
   assert.ok(row.includes('class="st-ok"') && row.includes("ID 123456789") && row.includes("2 lessons · 50 XP") && row.includes('data-action="view"') && row.includes('data-action="edit"') && row.includes('data-action="toggle"'));
   assert.strictEqual((row.match(/<td/g) || []).length, 6, "6 columnas");
 });
+
+test("Bingo del maestro: tarjeta nueva y selector de verbos con botones", () => {
+  const a = loadApp(); const w = a.w; const d = w.document;
+  w.setInterval = () => 0;
+  const card = d.getElementById("bingo-host-open-card");
+  assert.ok(card.querySelector(".bho-head .bho-balls") && card.querySelector(".bho-body"));
+  assert.strictEqual(card.querySelectorAll(".bho-balls i").length, 5);
+  ["bingo-host-group-select", "bingo-host-refresh-groups-btn", "bingo-host-mode-select", "bingo-host-open-btn"].forEach((id) => assert.ok(d.getElementById(id), id));
+  const sel = d.getElementById("bingo-host-mode-select");
+  assert.ok(sel.hidden, "el select queda oculto pero sigue siendo la fuente del valor");
+  const tower = d.createElement("script");
+  tower.textContent = fs.readFileSync(path.join(ROOT, "js/app/teacher-tower.js"), "utf8");
+  d.body.appendChild(tower);
+  const btns = [...card.querySelectorAll(".bho-seg button")];
+  assert.deepStrictEqual(btns.map((b) => b.dataset.mode), ["mixed", "irregular", "regular"]);
+  assert.strictEqual(btns[0].getAttribute("aria-checked"), "true");
+  btns[2].click();
+  assert.strictEqual(sel.value, "regular");
+  assert.strictEqual(btns[2].getAttribute("aria-checked"), "true");
+  assert.strictEqual(btns[0].getAttribute("aria-checked"), "false");
+  btns[1].click();
+  assert.strictEqual(sel.value, "irregular");
+  assert.deepStrictEqual(a.errors, []);
+  a.close();
+});

@@ -99,3 +99,35 @@
   document.getElementById("admin-tabbar").addEventListener("click", enter);
   avatars(); radar(); count();
 })();
+
+/* Bingo del maestro: el selector de verbos se maneja con botones; el <select> oculto sigue siendo el que lee bingo-teacher.js. */
+(function () {
+  var sel = document.getElementById("bingo-host-mode-select");
+  var seg = document.querySelector("#bingo-host-open-card .bho-seg");
+  if (!sel || !seg) return;
+  var btns = [].slice.call(seg.querySelectorAll("button[data-mode]"));
+  function paint() {
+    btns.forEach(function (b) {
+      var on = b.getAttribute("data-mode") === sel.value;
+      b.setAttribute("aria-checked", on ? "true" : "false");
+      b.classList.toggle("on", on);
+      b.tabIndex = on ? 0 : -1;
+    });
+  }
+  seg.addEventListener("click", function (e) {
+    var b = e.target.closest("button[data-mode]");
+    if (!b) return;
+    sel.value = b.getAttribute("data-mode");
+    sel.dispatchEvent(new Event("change", { bubbles: true }));
+    paint();
+  });
+  seg.addEventListener("keydown", function (e) {
+    var i = btns.indexOf(document.activeElement), d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+    if (i < 0 || !d) return;
+    e.preventDefault();
+    var n = btns[(i + d + btns.length) % btns.length];
+    n.focus(); n.click();
+  });
+  sel.addEventListener("change", paint);
+  paint();
+})();

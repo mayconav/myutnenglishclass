@@ -276,3 +276,83 @@ body:has(#admin-shell:not([hidden])) .site-footer{ display:none; }
 .admin-count:empty{ display:none; }
 @media (max-width: 900px){ .admin-toolbar{ grid-template-columns: repeat(2, minmax(0,1fr)); } .adm-search{ grid-column: 1 / -1; } }
 @media (max-width: 520px){ .admin-toolbar{ grid-template-columns: minmax(0,1fr); } }
+
+/* ---------- Bingo del maestro: sala de embarque ---------- */
+#admin-view-bingo select[hidden]{ display:none !important; }
+/* Tarjeta para abrir sala */
+#bingo-host-open-card.bingo-host-card{ padding:0; overflow:hidden; border-radius: 26px; }
+.bho-head{ position:relative; isolation:isolate; display:flex; align-items:center; gap:16px; padding: 22px 26px; color:#fff;
+  background: linear-gradient(150deg,#071541,#0b2a70 62%,#0c4eb8); }
+.bho-head::before{ content:""; position:absolute; inset:0; z-index:-1; opacity:.5;
+  background-image: radial-gradient(1.5px 1.5px at 22px 30px,#fff,transparent), radial-gradient(1px 1px at 96px 70px,#cfe0ff,transparent);
+  background-size: 160px 100px; }
+.bho-head::after{ content:""; position:absolute; left:0; right:0; bottom:0; border-bottom: 2px dashed rgba(242,199,92,.55); }
+.bho-balls{ display:flex; flex:none; }
+.bho-balls i{ width:38px; height:38px; margin-left:-9px; display:grid; place-items:center; border-radius:50%; font: 800 16px var(--font-display); font-style:normal; color:#fff;
+  background: radial-gradient(circle at 32% 28%, rgba(255,255,255,.75) 0 12%, transparent 13%), var(--b, #0c4eb8); box-shadow: 0 6px 12px -4px rgba(0,0,0,.5), inset 0 -5px 8px rgba(0,0,0,.25); border: 2px solid rgba(255,255,255,.85); }
+.bho-balls i:first-child{ margin-left:0; }
+.bho-balls i:nth-child(1){ --b:#E5484D; } .bho-balls i:nth-child(2){ --b:#F2A93B; } .bho-balls i:nth-child(3){ --b:#0C9C61; } .bho-balls i:nth-child(4){ --b:#0A8F9C; } .bho-balls i:nth-child(5){ --b:#5B3FD1; }
+.bho-kicker{ margin:0; font-size:11.5px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#F2C230; }
+.bho-title{ margin: 3px 0 0; color:#fff; font-size: 22px; line-height:1.15; }
+.bho-body{ padding: 22px 26px 26px; display:grid; gap: 18px; }
+.bho-field .modal-label{ display:block; margin: 0 0 8px; font-size: 11.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+.bho-control{ display:flex; align-items:center; gap:10px; }
+.bho-control .bingo-select{ flex:1; min-width:0; height:46px; border-radius:14px; font-weight:600; }
+.bho-control .icon-btn{ flex:none; width:46px; height:46px; border-radius:14px; display:grid; place-items:center; color: var(--blue); background: var(--blue-tint, #E8F0FF); border:1px solid var(--border); transition: transform .3s, background .2s; }
+.bho-control .icon-btn:hover{ background: var(--blue); color:#fff; transform: rotate(180deg); }
+.bho-seg{ display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:8px; padding:5px; border-radius:18px; background: var(--bg); border:1px solid var(--border); }
+.bho-seg button{ display:flex; flex-direction:column; align-items:center; gap:2px; padding: 10px 6px; border:0; border-radius:14px; cursor:pointer; font-family: var(--font-display); background:transparent; color: var(--text-secondary); transition: background .2s, color .2s, box-shadow .2s, transform .2s; }
+.bho-seg button b{ font-size:14px; }
+.bho-seg button small{ font-size:11px; opacity:.8; text-align:center; }
+.bho-seg button:hover:not(.on){ background: rgba(12,78,184,.08); color: var(--blue); }
+.bho-seg button.on{ color:#fff; background: linear-gradient(135deg,#0c4eb8,#082a6b); box-shadow: 0 10px 18px -10px rgba(12,78,184,.9); }
+.bho-seg button:focus-visible{ outline:3px solid #F2C230; outline-offset:2px; }
+.bho-go{ position:relative; overflow:hidden; width:100%; height:54px; display:inline-flex; align-items:center; justify-content:center; gap:10px; border-radius:16px; font-size:16px; letter-spacing:.02em; }
+.bho-go::before{ content:""; width:20px; height:20px; flex:none; background: no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.2.2c-.3.4-.2 1 .2 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.9.5 1.3.2l.2-.1c.3-.3.5-.7.4-1.2z'/%3E%3C/svg%3E"); }
+.bho-go::after{ content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; transform: skewX(-20deg); background: linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent); }
+@media (max-width: 480px){ .bho-head{ padding: 18px; } .bho-body{ padding: 18px; } .bho-balls i{ width:32px; height:32px; font-size:14px; } .bho-seg button small{ display:none; } }
+
+/* Sala en vivo */
+#bingo-host-live-card.bingo-host-card{ padding:0; overflow:hidden; border-radius: 26px; max-width:none; }
+#bingo-host-live-card > :not(.bingo-host-live-head){ margin-left: 24px; margin-right: 24px; }
+#bingo-host-live-card .bingo-host-live-head{ position:relative; isolation:isolate; margin: 0 0 18px; padding: 16px 24px; color:#fff; background: linear-gradient(150deg,#071541,#0b2a70 62%,#0c4eb8); }
+#bingo-host-live-card .bingo-host-live-head::after{ content:""; position:absolute; left:0; right:0; bottom:0; border-bottom:2px dashed rgba(242,199,92,.55); }
+#bingo-host-live-card .bingo-host-group-label{ color:#CFE0FF; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+#bingo-host-live-card .bingo-host-group-label strong{ color:#fff; font-size:20px; margin-left:4px; letter-spacing:0; text-transform:none; }
+#bingo-host-live-card .bingo-host-status-badge{ color:#fff; background: rgba(255,255,255,.14); border-color: rgba(255,255,255,.3); }
+#bingo-host-live-card .bingo-host-status-badge.status-playing{ color:#6FE3B0; background: rgba(12,156,97,.22); border-color: rgba(111,227,176,.5); }
+#bingo-host-live-card .bingo-host-status-badge.status-paused{ color:#FFD28A; background: rgba(242,169,59,.2); border-color: rgba(255,210,138,.5); }
+#bingo-host-live-card #bingo-host-close-btn{ color:#fff; border-color: rgba(255,255,255,.4); background: rgba(255,255,255,.08); }
+#bingo-host-live-card #bingo-host-close-btn:hover{ background:#E5484D; border-color:#E5484D; }
+#bingo-host-live-card .bingo-caller-panel{ position:relative; padding: 22px 26px; border:0; border-radius: 22px; background: linear-gradient(150deg,#071541,#0b2a70 62%,#0c4eb8); box-shadow: 0 22px 40px -24px rgba(7,21,65,.9); }
+#bingo-host-live-card .bingo-caller-panel::before{ opacity:.35; background: radial-gradient(45% 60% at 15% 25%, rgba(255,255,255,.55), transparent 70%); }
+#bingo-host-live-card .bingo-caller-label{ color:#F2C230; letter-spacing:.16em; }
+#bingo-host-live-card .bingo-caller-word{ font-size: 44px; line-height:1.1; background: linear-gradient(100deg,#fff 0%,#FFE9A6 50%,#fff 100%); background-size:220% 100%; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+#bingo-host-live-card #bingo-host-playpause-btn{ width:52px; height:52px; border-radius:50%; display:grid; place-items:center; color:#3a2d00; border:0; background: linear-gradient(135deg,#F2C230,#FFD966); box-shadow: 0 10px 20px -10px rgba(224,168,0,.9); }
+#bingo-host-live-card .bingo-caller-controls .btn-ghost-light{ color:#fff; border-color: rgba(255,255,255,.45); background: rgba(255,255,255,.1); }
+#bingo-host-live-card .bingo-caller-controls .btn-ghost-light:hover{ background: rgba(255,255,255,.22); }
+#bingo-host-live-card .bingo-settings{ justify-content:space-between; margin: 16px 24px; padding: 12px 16px; border-radius:16px; background: var(--bg); border:1px solid var(--border); }
+#bingo-host-live-card .bingo-called-history{ display:flex; flex-wrap:wrap; gap:8px; }
+#bingo-host-live-card .bingo-chip{ min-width:44px; text-align:center; padding: 7px 14px; border-radius:999px; font-weight:700; }
+#bingo-host-live-card .bingo-chip.current{ color:#3a2d00; border-color:#F2C230; background: linear-gradient(135deg,#F2C230,#FFD966); }
+#bingo-host-live-card > .bingo-settings-label{ margin-top: 18px; margin-bottom: 8px; font-size:11.5px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; }
+#bingo-host-live-card .bingo-host-roster{ display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap:10px; margin-bottom: 24px; }
+.bingo-roster-row{ gap: 12px; padding: 10px 14px; border-radius: 16px; }
+.bingo-roster-row .bingo-avatar-badge{ flex:none; width:38px; height:38px; }
+.bingo-roster-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:6px; }
+.bingo-roster-main .bingo-roster-name{ font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.bingo-prog{ display:block; height:5px; border-radius:5px; background: var(--border); overflow:hidden; }
+.bingo-prog b{ display:block; height:100%; border-radius:5px; background: linear-gradient(90deg,#0c4eb8,#3b74d6); transform-origin:left center; transform: scaleX(var(--r,0)); transition: transform .5s cubic-bezier(.2,.8,.2,1); }
+.bingo-roster-row.won .bingo-prog b{ background: linear-gradient(90deg,#F2C230,#FFD966); }
+.bingo-roster-empty{ grid-column: 1 / -1; margin:0; padding: 22px; text-align:center; border-radius:16px; border:1px dashed var(--border); color: var(--text-secondary); }
+.bingo-host-rooms{ margin: 0 0 16px; }
+@media (max-width: 520px){ #bingo-host-live-card .bingo-caller-word{ font-size: 34px; } #bingo-host-live-card > :not(.bingo-host-live-head){ margin-left:16px; margin-right:16px; } #bingo-host-live-card .bingo-settings{ margin-left:16px; margin-right:16px; } }
+@media (prefers-reduced-motion: no-preference){
+  @keyframes bhoFloat{ 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-5px); } }
+  .bho-balls i{ animation: bhoFloat 2.6s ease-in-out infinite; }
+  .bho-balls i:nth-child(2){ animation-delay:.15s; } .bho-balls i:nth-child(3){ animation-delay:.3s; } .bho-balls i:nth-child(4){ animation-delay:.45s; } .bho-balls i:nth-child(5){ animation-delay:.6s; }
+  .bho-go:hover::after{ left:130%; transition:left .7s; }
+  .bho-go{ transition: transform .2s, box-shadow .2s; } .bho-go:hover{ transform: translateY(-2px); }
+  @keyframes bhoRing{ 0%{ box-shadow: 0 0 0 0 rgba(242,194,48,.55), 0 22px 40px -24px rgba(7,21,65,.9); } 100%{ box-shadow: 0 0 0 16px rgba(242,194,48,0), 0 22px 40px -24px rgba(7,21,65,.9); } }
+  #bingo-host-live-card[data-status="playing"] .bingo-caller-panel{ animation: bhoRing 1.8s ease-out infinite; }
+}

@@ -165,20 +165,36 @@
 
       <!-- Card: open a new room -->
       <div class="bingo-host-card" id="bingo-host-open-card">
-        <div class="bingo-host-open-row">
-          <label class="modal-label" for="bingo-host-group-select">Group</label>
-          <select id="bingo-host-group-select" class="modal-input bingo-select"></select>
-          <button type="button" class="icon-btn" id="bingo-host-refresh-groups-btn" title="Refresh group list" aria-label="Refresh group list"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg></button>
+        <div class="bho-head">
+          <div class="bho-balls" aria-hidden="true"><i>B</i><i>I</i><i>N</i><i>G</i><i>O</i></div>
+          <div>
+            <p class="bho-kicker">Gate 01 · Live game</p>
+            <h3 class="bho-title">Open a bingo room</h3>
+          </div>
         </div>
-        <div class="bingo-host-open-row">
-          <label class="modal-label" for="bingo-host-mode-select">Verbs</label>
-          <select id="bingo-host-mode-select" class="modal-input bingo-select">
-            <option value="mixed">Regular + irregular (mixed)</option>
-            <option value="irregular">Irregular verbs only</option>
-            <option value="regular">Regular verbs only</option>
-          </select>
+        <div class="bho-body">
+          <div class="bho-field">
+            <label class="modal-label" for="bingo-host-group-select">Group</label>
+            <div class="bho-control">
+              <select id="bingo-host-group-select" class="modal-input bingo-select"></select>
+              <button type="button" class="icon-btn" id="bingo-host-refresh-groups-btn" title="Refresh group list" aria-label="Refresh group list"><svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M8 16H3v5"/></svg></button>
+            </div>
+          </div>
+          <div class="bho-field">
+            <span class="modal-label" id="bho-verbs-label">Verbs</span>
+            <div class="bho-seg" role="radiogroup" aria-labelledby="bho-verbs-label">
+              <button type="button" role="radio" aria-checked="true" data-mode="mixed"><b>Mixed</b><small>Regular + irregular</small></button>
+              <button type="button" role="radio" aria-checked="false" data-mode="irregular"><b>Irregular</b><small>Irregular only</small></button>
+              <button type="button" role="radio" aria-checked="false" data-mode="regular"><b>Regular</b><small>Regular only</small></button>
+            </div>
+            <select id="bingo-host-mode-select" class="modal-input bingo-select" hidden aria-hidden="true" tabindex="-1">
+              <option value="mixed">Regular + irregular (mixed)</option>
+              <option value="irregular">Irregular verbs only</option>
+              <option value="regular">Regular verbs only</option>
+            </select>
+          </div>
+          <button type="button" class="btn btn-primary bho-go" id="bingo-host-open-btn">Open Bingo Room</button>
         </div>
-        <button type="button" class="btn btn-primary" id="bingo-host-open-btn">Open Bingo Room</button>
       </div>
 
       <aside class="bingo-how" aria-label="How a round works">
