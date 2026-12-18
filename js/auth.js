@@ -420,24 +420,35 @@
     return (Date.now() - ms) > 2 * DAY_MS ? "mid" : "ok";
   }
 
+  var ROW_ICONS = {
+    view: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+    edit: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+    off: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M5.6 5.6l12.8 12.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    on: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 12.5l3 3 5-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  function rowBtn(action, label, icon, extra) {
+    return '<button type="button" class="btn-mini ico-btn' + (extra || "") + '" data-action="' + action + '" title="' + label + '" aria-label="' + label + '">' + icon + "<span>" + label + "</span></button>";
+  }
   function studentRowHtml(id, d) {
     var progress = d.progress || {};
     var level = LEVEL_CODES[progress.currentLevelIndex || 0] || "A1";
     var stamps = (progress.stamps || []).length;
+    var act = activityClass(d);
+    var who = escapeHtml(d.nombre || "the student");
     return (
-      '<tr data-id="' + id + '">' +
-      '<td data-label="Name">' + (d.disabled ? '<span class="admin-badge disabled">Disabled</span> ' : '') + escapeHtml(d.nombre || "") + "</td>" +
-      '<td data-label="Email">' + escapeHtml(d.correo || "") + "</td>" +
-      '<td data-label="Student ID">' + escapeHtml(d.boleta || "") + "</td>" +
-      '<td data-label="Group"><select class="group-select" data-id="' + id + '" aria-label="Group for ' + escapeHtml(d.nombre || "the student") + '">' + groupOptionsHtml(d.grupo || "") + "</select></td>" +
+      '<tr data-id="' + id + '" class="st-' + act + (d.disabled ? " is-disabled" : "") + '">' +
+      '<td data-label="Student"><div class="st-cell"><span class="st-avatar" aria-hidden="true">' + studentAvatarHtml(d) + "</span>" +
+        '<div class="st-who"><b class="st-name">' + (d.disabled ? '<span class="admin-badge disabled">Disabled</span> ' : "") + escapeHtml(d.nombre || "") + "</b>" +
+        '<span class="st-mail">' + escapeHtml(d.correo || "") + "</span>" +
+        (d.boleta ? '<span class="st-id">ID ' + escapeHtml(d.boleta) + "</span>" : "") + "</div></div></td>" +
+      '<td data-label="Group"><select class="group-select" data-id="' + id + '" aria-label="Group for ' + who + '">' + groupOptionsHtml(d.grupo || "") + "</select></td>" +
       '<td data-label="Level"><span class="lvl-chip" data-lv="' + level + '">' + level + "</span></td>" +
-      '<td data-label="Stamps"><span class="stamp-count">' + stamps + '/6</span><span class="stamp-pips" aria-hidden="true">' + stampPips(stamps) + '</span><small class="admin-sub">' + ((progress.completedLessons || []).length) + " lessons</small></td>" +
-      '<td data-label="Last active" title="Registered ' + escapeHtml(fmtDate(d.createdAt)) + '"><span class="la-dot ' + activityClass(d) + '" aria-hidden="true"></span>' + lastActiveLabel(lastActivityMs(d)) +
-        (!d.disabled && isInactive(d) ? ' <span class="admin-badge disabled">Inactive</span>' : "") + "</td>" +
+      '<td data-label="Progress"><span class="stamp-count">' + stamps + '/6</span><span class="stamp-pips" aria-hidden="true">' + stampPips(stamps) + '</span><small class="admin-sub">' +
+        ((progress.completedLessons || []).length) + " lessons · " + (progress.skillsXP || 0) + " XP</small></td>" +
+      '<td data-label="Last active" title="Registered ' + escapeHtml(fmtDate(d.createdAt)) + '"><span class="la-dot ' + act + '" aria-hidden="true"></span>' + lastActiveLabel(lastActivityMs(d)) + "</td>" +
       '<td class="admin-actions">' +
-      '<button class="btn-mini" data-action="view">View</button>' +
-      '<button class="btn-mini" data-action="edit">Edit</button>' +
-      '<button class="btn-mini" data-action="toggle">' + (d.disabled ? "Enable" : "Disable") + "</button>" +
+        rowBtn("view", "View", ROW_ICONS.view) + rowBtn("edit", "Group", ROW_ICONS.edit) +
+        rowBtn("toggle", d.disabled ? "Enable" : "Disable", d.disabled ? ROW_ICONS.on : ROW_ICONS.off, d.disabled ? "" : " btn-mini-danger") +
       "</td></tr>"
     );
   }
@@ -504,7 +515,7 @@
   function renderStudentTable(list) {
     var tbody = $("admin-table-body");
     if (!list.length) {
-      tbody.innerHTML = '<tr><td colspan="8" class="admin-empty">No students registered yet.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="admin-empty">No students registered yet.</td></tr>';
       return;
     }
     tbody.innerHTML = list.map(function (s) { return studentRowHtml(s.id, s.data); }).join("");
@@ -512,7 +523,7 @@
 
   function refreshStudents() {
     var tbody = $("admin-table-body");
-    tbody.innerHTML = '<tr><td colspan="8" class="admin-empty">Loading…</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" class="admin-empty">Loading…</td></tr>';
     db.collection("students").orderBy("nombre").get().then(function (snap) {
       allStudents = [];
       snap.forEach(function (doc) { allStudents.push({ id: doc.id, data: doc.data() }); });
@@ -521,7 +532,7 @@
       applyFilter();
       if (window.__UTN_INSIGHTS__) window.__UTN_INSIGHTS__.setStudents(allStudents, { lastActivityMs: lastActivityMs });
     }).catch(function () {
-      tbody.innerHTML = '<tr><td colspan="8" class="admin-empty">Could not load the list. Check your Firestore rules.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="6" class="admin-empty">Could not load the list. Check your Firestore rules.</td></tr>';
     });
   }
 
@@ -601,10 +612,14 @@
   }
 
   /* --- Ventanas de ver y editar alumno (estilo del panel del maestro; estilos en admin-pro.css) --- */
-  function initialsOf(name) {
-    var w = String(name || "").trim().split(/\s+/).filter(Boolean);
-    if (!w.length) return "?";
-    return (w[0].charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : "")).toUpperCase();
+  /* Foto de perfil del alumno (progress.profile.photo) o, si no la tiene, sus iniciales. */
+  function studentAvatarHtml(d) {
+    var pr = (d.progress && d.progress.profile) || {};
+    if (window.UTNIcons) {
+      var ph = UTNIcons.photo(pr.photo);
+      return ph || UTNIcons.initials(d.nombre);
+    }
+    return escapeHtml(String(d.nombre || "?").charAt(0).toUpperCase());
   }
   function metricHtml(label, value, extra) {
     return '<div class="am-metric"><span class="am-metric-label">' + label + '</span><b class="am-metric-val">' + value + "</b>" + (extra || "") + "</div>";
@@ -647,7 +662,7 @@
     if (!s) return;
     var d = s.data;
     $("admin-view-title").textContent = d.nombre || "Student";
-    $("admin-view-avatar").textContent = initialsOf(d.nombre);
+    $("admin-view-avatar").innerHTML = studentAvatarHtml(d);
     $("admin-view-sub").textContent = d.correo || "";
     $("admin-view-body").innerHTML = studentViewHtml(d);
     show(viewModal);
@@ -661,28 +676,20 @@
   var editModal = $("admin-edit-modal");
   var editingId = null;
   function closeEditModal() { hide(editModal); }
-  function syncEditForm() {
-    var name = $("edit-nombre").value.trim();
-    $("edit-avatar").textContent = initialsOf(name);
-    $("admin-edit-save").disabled = !name;
-    $("edit-nombre-err").hidden = !!name;
-    $("edit-nombre").setAttribute("aria-invalid", name ? "false" : "true");
-  }
   function openEditModal(id) {
     var s = findStudent(id);
     if (!s) return;
     editingId = id;
+    $("admin-edit-title").textContent = s.data.nombre || "Student";
+    $("edit-avatar").innerHTML = studentAvatarHtml(s.data);
     $("edit-nombre").value = s.data.nombre || "";
     $("edit-boleta").value = s.data.boleta || "";
     $("edit-grupo").value = s.data.grupo || "";
     $("edit-correo-display").textContent = s.data.correo || "";
     $("edit-grupo-list").innerHTML = collectGroups().map(function (g) { return '<option value="' + escapeHtml(g) + '"></option>'; }).join("");
-    syncEditForm();
-    $("edit-nombre-err").hidden = true;      // el aviso solo aparece si vacian el nombre
     show(editModal);
-    $("edit-nombre").focus();
+    $("edit-grupo").focus();
   }
-  $("edit-nombre").addEventListener("input", syncEditForm);
   $("admin-edit-cancel").addEventListener("click", closeEditModal);
   $("admin-edit-x").addEventListener("click", closeEditModal);
   editModal.addEventListener("click", function (e) { if (e.target === editModal) { closeEditModal(); } });
@@ -691,26 +698,18 @@
     if (!viewModal.hidden) closeViewModal();
     else if (!editModal.hidden) closeEditModal();
   });
+  /* El nombre, la matricula y el correo son datos del registro: desde aqui solo se cambia el grupo. */
   $("admin-edit-save").addEventListener("click", function () {
     if (!editingId) return;
-    var name = $("edit-nombre").value.trim();
-    var studentId = $("edit-boleta").value.trim();
-    var grupo = $("edit-grupo").value.trim();
-    if (!name) { syncEditForm(); $("edit-nombre").focus(); return; }
-    var s = findStudent(editingId);
-    var updates = { nombre: name, boleta: studentId, grupo: grupo };
-    if (s && s.data.progress) {
-      updates["progress.profile.name"] = name;
-    }
     var btn = $("admin-edit-save");
     btn.disabled = true; btn.textContent = "Saving…";
-    db.collection("students").doc(editingId).update(updates).then(function () {
-      btn.textContent = "Save changes"; btn.disabled = false;
+    db.collection("students").doc(editingId).update({ grupo: $("edit-grupo").value.trim() }).then(function () {
+      btn.textContent = "Save group"; btn.disabled = false;
       closeEditModal();
       refreshStudents();
     }, function () {
-      btn.textContent = "Save changes"; btn.disabled = false;
-      alert("Couldn't save the changes. Check your connection and try again.");
+      btn.textContent = "Save group"; btn.disabled = false;
+      alert("Couldn't save the group. Check your connection and try again.");
     });
   });
 

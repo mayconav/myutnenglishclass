@@ -139,11 +139,11 @@
         <table class="admin-table">
           <thead>
             <tr>
-              <th>Name</th><th>Email</th><th>Student ID</th><th>Group</th><th>Level</th><th>Stamps</th><th>Last active</th><th>Actions</th>
+              <th>Student</th><th>Group</th><th>Level</th><th>Progress</th><th>Last active</th><th>Actions</th>
             </tr>
           </thead>
           <tbody id="admin-table-body">
-            <tr><td colspan="8" class="admin-empty">Loading…</td></tr>
+            <tr><td colspan="6" class="admin-empty">Loading…</td></tr>
           </tbody>
         </table>
       </div>
@@ -272,7 +272,7 @@
 <div class="modal-overlay" id="admin-view-modal" hidden>
   <div class="modal-card amodal" role="dialog" aria-modal="true" aria-labelledby="admin-view-title">
     <div class="amodal-head">
-      <span class="amodal-avatar" id="admin-view-avatar" aria-hidden="true">?</span>
+      <span class="amodal-avatar" id="admin-view-avatar" aria-hidden="true"></span>
       <div class="amodal-id">
         <p class="amodal-kicker">Student progress</p>
         <p class="modal-title" id="admin-view-title">Student</p>
@@ -291,24 +291,25 @@
 <div class="modal-overlay" id="admin-edit-modal" hidden>
   <div class="modal-card amodal" role="dialog" aria-modal="true" aria-labelledby="admin-edit-title">
     <div class="amodal-head">
-      <span class="amodal-avatar" id="edit-avatar" aria-hidden="true">?</span>
+      <span class="amodal-avatar" id="edit-avatar" aria-hidden="true"></span>
       <div class="amodal-id">
         <p class="amodal-kicker">Student record</p>
-        <p class="modal-title" id="admin-edit-title">Edit Student</p>
+        <p class="modal-title" id="admin-edit-title">Student</p>
         <p class="amodal-sub edit-correo-display" id="edit-correo-display"></p>
       </div>
       <button type="button" class="amodal-x" id="admin-edit-x" aria-label="Close">&times;</button>
     </div>
-    <p class="amodal-note"><span aria-hidden="true">🔒</span> Email can't be changed; it is the student's sign-in.</p>
-    <div class="amodal-field">
-      <label class="modal-label" for="edit-nombre">Name</label>
-      <input type="text" id="edit-nombre" class="modal-input" autocomplete="off" aria-describedby="edit-nombre-err">
-      <p class="amodal-err" id="edit-nombre-err" role="alert" hidden>Name can't be empty.</p>
-    </div>
-    <div class="amodal-row">
-      <div class="amodal-field">
-        <label class="modal-label" for="edit-boleta">Student ID</label>
-        <input type="text" id="edit-boleta" class="modal-input" inputmode="numeric" autocomplete="off">
+    <div class="amodal-scroll">
+      <p class="amodal-note"><span aria-hidden="true">🔒</span> Name, student ID and email come from the student's registration and can't be changed here. You can assign the group.</p>
+      <div class="amodal-row">
+        <div class="amodal-field">
+          <label class="modal-label" for="edit-nombre">Name</label>
+          <input type="text" id="edit-nombre" class="modal-input is-locked" readonly tabindex="-1">
+        </div>
+        <div class="amodal-field">
+          <label class="modal-label" for="edit-boleta">Student ID</label>
+          <input type="text" id="edit-boleta" class="modal-input is-locked" readonly tabindex="-1">
+        </div>
       </div>
       <div class="amodal-field">
         <label class="modal-label" for="edit-grupo">Group (morning shift)</label>
@@ -318,7 +319,7 @@
     </div>
     <div class="modal-actions">
       <button class="btn btn-ghost-light" id="admin-edit-cancel">Cancel</button>
-      <button class="btn btn-primary" id="admin-edit-save">Save changes</button>
+      <button class="btn btn-primary" id="admin-edit-save">Save group</button>
     </div>
   </div>
 </div>

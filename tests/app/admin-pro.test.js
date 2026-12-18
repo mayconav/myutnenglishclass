@@ -68,21 +68,32 @@ test("tarjetas de resumen con medidor y pips de sellos", () => {
 test("ventanas de ver y editar alumno: marcado nuevo y contenido de la ficha", () => {
   const a = loadApp(); const d = a.w.document;
   ["admin-view-avatar", "admin-view-sub", "admin-view-x", "admin-view-close", "admin-view-body"].forEach((id) => assert.ok(d.getElementById(id), id));
-  ["edit-avatar", "admin-edit-x", "edit-nombre-err", "edit-grupo-list", "edit-nombre", "edit-boleta", "edit-grupo", "admin-edit-save", "admin-edit-cancel", "edit-correo-display"].forEach((id) => assert.ok(d.getElementById(id), id));
+  ["edit-avatar", "admin-edit-x", "edit-grupo-list", "edit-nombre", "edit-boleta", "edit-grupo", "admin-edit-save", "admin-edit-cancel", "edit-correo-display"].forEach((id) => assert.ok(d.getElementById(id), id));
   assert.strictEqual(d.getElementById("edit-grupo").getAttribute("list"), "edit-grupo-list");
+  assert.ok(d.getElementById("edit-nombre").readOnly && d.getElementById("edit-boleta").readOnly, "nombre y matricula son de solo lectura");
+  assert.ok(!d.getElementById("edit-grupo").readOnly, "el grupo si se edita");
+  assert.strictEqual(d.querySelectorAll("#admin-shell .admin-table thead th").length, 6);
   assert.ok(d.querySelector("#admin-view-modal .amodal-head") && d.querySelector("#admin-edit-modal .amodal-head"));
   a.close();
 });
 
-test("studentViewHtml e initialsOf", () => {
+test("studentViewHtml, foto de perfil y fila de la tabla", () => {
+  const photo = "data:image/jpeg;base64,AAAA";
   const sandbox = { LEVEL_CODES: ["A1", "A2", "B1", "B2", "C1", "C2"], escapeHtml: (s) => String(s), activityClass: () => "ok",
-    stampPips: (n) => "pips" + n, lastActiveLabel: () => "Today", lastActivityMs: () => 1, fmtDate: () => "Dec 1, 2026" };
+    stampPips: (n) => "pips" + n, lastActiveLabel: () => "Today", lastActivityMs: () => 1, fmtDate: () => "Dec 1, 2026",
+    groupOptionsHtml: () => "<option>G</option>", isInactive: () => false,
+    window: { UTNIcons: { photo: (v) => (v === photo ? "<img class=\"avatar-photo\">" : ""), initials: (n) => "<svg>" + n + "</svg>" } } };
+  sandbox.UTNIcons = sandbox.window.UTNIcons;
   vm.createContext(sandbox);
-  vm.runInContext([grab("initialsOf"), grab("metricHtml"), grab("studentViewHtml")].join("\n"), sandbox);
-  assert.strictEqual(sandbox.initialsOf("Erick Maycon Aragón Villagómez"), "EV");
-  assert.strictEqual(sandbox.initialsOf("  "), "?");
-  const full = sandbox.studentViewHtml({ nombre: "A B", grupo: "G1", boleta: "1", progress: { currentLevelIndex: 2, stamps: [1,2,3,4,5,6].map(String), completedLessons: [1], skillsXP: 40, skillsStreak: 3 } });
+  vm.runInContext(["studentAvatarHtml", "metricHtml", "studentViewHtml", "rowBtn", "studentRowHtml"].map((n) => grab(n)).join("\n"), sandbox);
+  vm.runInContext("var ROW_ICONS = { view: '', edit: '', off: '', on: '' };", sandbox);
+  assert.ok(sandbox.studentAvatarHtml({ nombre: "A", progress: { profile: { photo } } }).includes("avatar-photo"), "usa la foto");
+  assert.strictEqual(sandbox.studentAvatarHtml({ nombre: "Ana" }), "<svg>Ana</svg>", "sin foto: iniciales");
+  const full = sandbox.studentViewHtml({ nombre: "A B", grupo: "G1", boleta: "1", progress: { currentLevelIndex: 2, stamps: ["1","2","3","4","5","6"], completedLessons: [1], skillsXP: 40, skillsStreak: 3 } });
   assert.ok(full.includes('data-lv="B1"') && full.includes("Certificate available") && full.includes("pips6"));
   const part = sandbox.studentViewHtml({ nombre: "A", disabled: true, progress: { stamps: ["x"] } });
   assert.ok(part.includes("Certificate not yet") && part.includes("5 stamps to go") && part.includes("Disabled") && part.includes("Unassigned"));
+  const row = sandbox.studentRowHtml("u1", { nombre: "Ana", correo: "a@x.mx", boleta: "123456789", grupo: "G", progress: { stamps: ["A1"], completedLessons: [1, 2], skillsXP: 50 } });
+  assert.ok(row.includes('class="st-ok"') && row.includes("ID 123456789") && row.includes("2 lessons · 50 XP") && row.includes('data-action="view"') && row.includes('data-action="edit"') && row.includes('data-action="toggle"'));
+  assert.strictEqual((row.match(/<td/g) || []).length, 6, "6 columnas");
 });
