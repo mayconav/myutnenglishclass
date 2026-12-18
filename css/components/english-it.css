@@ -1,5 +1,4 @@
 /* ============ ENGLISH FOR IT ============ */
-#eit-units,#eit-skills{ flex-wrap:wrap; }
 #eit-skills{ margin: 18px 0 14px; }
 #eit-body{ display:block; margin-top: 14px; }
 
@@ -18,11 +17,7 @@
 .eit-chip{ padding:5px 12px; border-radius:999px; font-size:13px; font-weight:600; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.25); color:#fff; }
 .eit-chips-gold .eit-chip{ background:rgba(242,194,48,.18); border-color:rgba(242,194,48,.6); color:#FFE08A; }
 .eit-prog{ flex: 0 0 170px; display:flex; flex-direction:column; justify-content:center; text-align:center; padding: 12px 16px; border-radius:16px; background:rgba(255,255,255,.1); }
-.eit-prog-num{ margin:0; font-size:15px; opacity:.9; }
-.eit-prog-num b{ font-family: var(--font-display); font-size:40px; color:#F2C230; }
 .eit-prog-txt{ margin:0 0 10px; font-size:12px; opacity:.8; }
-.eit-bar{ height:8px; border-radius:999px; background:rgba(255,255,255,.22); overflow:hidden; }
-.eit-bar i{ display:block; height:100%; border-radius:999px; background:#F2C230; transition:width .4s ease; }
 
 /* Estructura fija: contenido arriba (1 o 2 tarjetas del mismo alto) y preguntas en su propia fila */
 .eit-main{ display:grid; grid-template-columns: minmax(0,1fr); gap:18px; align-items:stretch; }
@@ -87,17 +82,6 @@
 .eit-tile{ display:flex; flex-direction:column; align-items:center; gap:8px; padding:16px 12px; border:1px solid var(--border); border-radius:16px; background: var(--bg); }
 .eit-tile-pic{ font-size: 46px; line-height:1; }
 .eit-tile input{ width:100%; box-sizing:border-box; text-align:center; }
-.eit-flips{ display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:12px; }
-.eit-flip{ display:block; min-height: 120px; padding: 14px 10px; border-radius:16px; border:1px solid var(--border); background: var(--bg); color: var(--text-primary); cursor:pointer; font: inherit; text-align:center; }
-.eit-flip span{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; min-height: 90px; font-size: 14px; }
-.eit-flip-front{ font-size: 34px !important; }
-.eit-flip-front b{ font-size: 17px; font-family: var(--font-display); }
-.eit-flip-back{ display:none !important; }
-.eit-flip-back b{ font-size: 18px; color: var(--blue); }
-.eit-flip.flipped{ background:#FFF6D6; border-color:#F2C230; color:#3a2d00; }
-.eit-flip.flipped .eit-flip-front{ display:none !important; }
-.eit-flip.flipped .eit-flip-back{ display:flex !important; }
-.eit-flip.flipped .eit-flip-back b{ color:#082B63; }
 
 /* Escucha: transcripcion tipo chat */
 .eit-chat{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
@@ -133,3 +117,162 @@
 .eit-pending p{ max-width: 520px; margin: 6px auto 0; color: var(--text-secondary); }
 .eit-read .btn{ align-self:flex-start; }
 .eit-locked .btn{ margin-top: 16px; }
+
+/* ================= INMERSION Y MOVIMIENTO ================= */
+
+/* ---- Ruta de unidades ---- */
+.eit-route{ margin: 4px 0 18px; overflow-x:auto; padding: 2px 4px 8px; scrollbar-width:none; }
+.eit-route::-webkit-scrollbar{ display:none; }
+.eit-route-inner{ --f:0; position:relative; display:flex; min-width:640px; padding: 34px 0 2px; }
+.eit-track{ position:absolute; left:8.333%; right:8.333%; top:56px; height:4px; transform:translateY(-50%); border-radius:4px;
+  background: repeating-linear-gradient(90deg, rgba(120,138,180,.55) 0 8px, transparent 8px 15px); }
+.eit-fill{ position:absolute; inset:0; border-radius:4px; background: linear-gradient(90deg,#F2C230,#FFE08A);
+  transform-origin:left center; transform: scaleX(var(--f)); box-shadow: 0 0 12px rgba(242,194,48,.75); }
+.eit-plane{ position:absolute; left:8.333%; right:8.333%; top:12px; height:0; z-index:3; pointer-events:none; }
+.eit-plane > span{ display:block; width:100%; transform: translateX(calc(var(--f) * 100%)); }
+.eit-plane svg{ display:block; width:30px; height:30px; margin: -15px 0 0 -15px; color:#0C4EB8; filter: drop-shadow(0 5px 6px rgba(8,43,99,.35)); }
+.eit-stop{ position:relative; z-index:2; flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px;
+  background:none; border:0; padding:0 4px; cursor:pointer; font:inherit; color: var(--text-primary); }
+.eit-dot{ width:44px; height:44px; border-radius:50%; display:grid; place-items:center; font-weight:800; font-size:16px;
+  background: var(--surface); color: var(--blue); border:3px solid #C9D2E3; box-shadow: 0 4px 10px rgba(16,24,40,.12); }
+.eit-stop b{ font-size:13px; margin-top:7px; }
+.eit-stop small{ font-size:11px; color: var(--text-secondary); max-width:112px; line-height:1.25; text-align:center; }
+.eit-stop.current .eit-dot{ border-color: var(--blue); transform: scale(1.12); box-shadow: 0 0 0 6px rgba(12,78,184,.18), 0 6px 14px rgba(12,78,184,.3); }
+.eit-stop.done .eit-dot{ background: linear-gradient(135deg,#F2C230,#FFD966); border-color:#F2C230; color:#3a2d00; }
+.eit-stop.locked{ opacity:.72; }
+.eit-stop.locked .eit-dot{ background: rgba(150,160,190,.22); color:#7b86a0; border-style:dashed; font-size:15px; }
+.eit-stop:focus-visible .eit-dot{ outline:3px solid #F2C230; outline-offset:3px; }
+
+/* ---- Hero ---- */
+.eit-hero{ position:relative; overflow:hidden; isolation:isolate; }
+.eit-hero::before{ content:""; position:absolute; inset:-30px; z-index:-1;
+  background-image: radial-gradient(rgba(255,255,255,.3) 1.4px, transparent 1.7px); background-size: 18px 18px; opacity:.55;
+  -webkit-mask-image: radial-gradient(ellipse at 72% 38%, #000 0%, transparent 72%); mask-image: radial-gradient(ellipse at 72% 38%, #000 0%, transparent 72%); }
+.eit-hero::after{ content:""; position:absolute; width:360px; height:360px; right:-110px; top:-150px; z-index:-1; border-radius:50%;
+  background: radial-gradient(circle, rgba(242,194,48,.34), transparent 66%); }
+.eit-hero-text, .eit-prog{ position:relative; z-index:1; }
+.eit-fly{ position:absolute; left:0; right:0; bottom:12px; height:0; pointer-events:none; z-index:0; }
+.eit-fly::before{ content:""; position:absolute; left:0; right:0; top:0; border-top:2px dashed rgba(255,255,255,.18); }
+.eit-fly > span{ display:block; width:100%; }
+.eit-fly svg{ display:block; width:24px; height:24px; margin-top:-12px; color: rgba(255,255,255,.8); }
+.eit-ring-wrap{ position:relative; width:96px; height:96px; margin: 0 auto 6px; }
+.eit-ring{ width:96px; height:96px; transform: rotate(-90deg); }
+.eit-ring circle{ fill:none; stroke-width:7; }
+.eit-ring-bg{ stroke: rgba(255,255,255,.2); }
+.eit-ring-fg{ stroke:#F2C230; stroke-linecap:round; stroke-dasharray:213.63; stroke-dashoffset: var(--o); filter: drop-shadow(0 0 6px rgba(242,194,48,.75)); }
+.eit-ring-num{ position:absolute; inset:0; margin:0; display:grid; place-content:center; text-align:center; line-height:1; }
+.eit-ring-num b{ font-family: var(--font-display); font-size:32px; color:#F2C230; }
+.eit-ring-num small{ font-size:11px; opacity:.8; margin-top:2px; }
+.eit-prog-txt{ margin:0; font-size:12px; opacity:.85; }
+
+/* ---- Tarjeta de palabra, ondas y flashcards ---- */
+.eit-wc-left{ position:relative; }
+.eit-wc-left::before{ content:""; position:absolute; left:50%; top:46%; width:170px; height:170px; margin:-85px 0 0 -85px; border-radius:50%;
+  background: radial-gradient(circle, rgba(242,194,48,.28), transparent 68%); z-index:0; }
+.eit-pic, .eit-word, .eit-ipa{ position:relative; z-index:1; }
+.eit-wave{ display:none; align-items:center; gap:2px; height:14px; margin-left:8px; vertical-align:middle; }
+.speaking .eit-wave{ display:inline-flex; }
+.eit-wave i{ width:3px; height:100%; border-radius:2px; background: currentColor; transform: scaleY(.5); }
+.eit-flips{ display:grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap:14px; }
+.eit-flip{ display:block; padding:0; border:0; background:none; cursor:pointer; font:inherit; perspective: 900px; }
+.eit-flip-in{ position:relative; display:block; width:100%; height:142px; transform-style: preserve-3d; transition: transform .65s cubic-bezier(.4,.2,.2,1); }
+.eit-flip.flipped .eit-flip-in{ transform: rotateY(180deg); }
+.eit-face{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; padding:10px; border-radius:16px;
+  -webkit-backface-visibility:hidden; backface-visibility:hidden; text-align:center; }
+.eit-front{ background: var(--bg); color: var(--text-primary); border:1px solid var(--border); box-shadow: 0 4px 12px rgba(16,24,40,.08); }
+.eit-front i{ font-style:normal; font-size:38px; line-height:1.1; }
+.eit-front b{ font-size:17px; font-family: var(--font-display); }
+.eit-front small{ font-size:11px; color: var(--text-secondary); }
+.eit-front::after{ content:""; position:absolute; left:14px; right:14px; bottom:8px; border-top:2px dashed var(--border); }
+.eit-back{ transform: rotateY(180deg); color:#fff; background: linear-gradient(145deg,#082B63,#0C4EB8); box-shadow: 0 8px 18px rgba(8,43,99,.3); }
+.eit-back b{ font-size:20px; color:#FFE08A; }
+.eit-back em{ font-style:normal; font-size:12px; opacity:.92; }
+.eit-flip:focus-visible .eit-front{ outline:3px solid #F2C230; outline-offset:2px; }
+
+/* ---- Respuestas, escritura y reporte ---- */
+.eit-card .btn, .eit-quiz .quiz-option{ position:relative; }
+.eit-sparks{ position:absolute; left:50%; top:50%; width:0; height:0; pointer-events:none; z-index:6; }
+.eit-sparks i{ position:absolute; width:7px; height:7px; margin:-3px 0 0 -3px; border-radius:50%; background: var(--c); }
+.eit-meter{ height:6px; border-radius:6px; background: var(--border); overflow:hidden; margin: 10px 0 0; }
+.eit-meter i{ display:block; height:100%; background: linear-gradient(90deg,#0C4EB8,#F2C230); transform-origin:left center; transform: scaleX(0); transition: transform .4s ease; }
+#eit-skills .lesson-tab.active{ box-shadow: 0 6px 16px rgba(12,78,184,.35); }
+.eit-report li.is-done{ box-shadow: 0 0 0 1px var(--green) inset, 0 6px 14px rgba(12,156,97,.18); }
+
+/* ---- Movimiento (solo si la persona no pidio reducirlo) ---- */
+@media (prefers-reduced-motion: no-preference){
+  @keyframes eitIn{ from{ opacity:0; transform: translateY(18px) scale(.985); } to{ opacity:1; transform:none; } }
+  @keyframes eitCardSwap{ from{ opacity:0; transform: translateX(42px) rotateY(-14deg) scale(.97); } to{ opacity:1; transform:none; } }
+  @keyframes eitDrift{ to{ transform: translate3d(-18px,-18px,0); } }
+  @keyframes eitFlyAcross{ from{ transform: translateX(-8%); } to{ transform: translateX(106%); } }
+  @keyframes eitBob{ 0%,100%{ transform: translateY(0) rotate(0deg); } 50%{ transform: translateY(-5px) rotate(-5deg); } }
+  @keyframes eitFloat{ 0%,100%{ transform: translateY(0) rotate(-2deg); } 50%{ transform: translateY(-10px) rotate(3deg); } }
+  @keyframes eitGlow{ 0%,100%{ opacity:.55; transform: scale(.94); } 50%{ opacity:1; transform: scale(1.08); } }
+  @keyframes eitRing{ from{ stroke-dashoffset:213.63; } }
+  @keyframes eitWave{ 0%,100%{ transform: scaleY(.3); } 50%{ transform: scaleY(1); } }
+  @keyframes eitUnlock{ 0%{ transform:scale(.6); box-shadow:0 0 0 0 rgba(242,194,48,.9); } 40%{ transform:scale(1.4); } 75%{ box-shadow:0 0 0 20px rgba(242,194,48,0); } 100%{ transform:scale(1); } }
+  @keyframes eitPop{ 0%{ transform:scale(1); } 40%{ transform:scale(1.07); box-shadow:0 0 0 7px rgba(12,156,97,.28); } 100%{ transform:scale(1); } }
+  @keyframes eitShake{ 0%,100%{ transform:translateX(0); } 20%{ transform:translateX(-7px); } 40%{ transform:translateX(6px); } 60%{ transform:translateX(-4px); } 80%{ transform:translateX(3px); } }
+  @keyframes eitSpark{ from{ transform: translate(0,0) scale(1); opacity:1; } to{ transform: translate(var(--dx), var(--dy)) scale(.2); opacity:0; } }
+  @keyframes eitWiggle{ 0%,100%{ transform:rotate(0); } 10%,30%{ transform:rotate(-10deg); } 20%,40%{ transform:rotate(10deg); } 50%{ transform:rotate(0); } }
+
+  /* Ruta: el avion planea y avanza, la linea dorada se llena */
+  .eit-fill, .eit-plane > span{ transition: transform 1s cubic-bezier(.65,0,.25,1); }
+  .eit-plane svg{ animation: eitBob 3s ease-in-out infinite; }
+  .eit-stop{ transition: transform .25s ease; }
+  .eit-stop:hover{ transform: translateY(-3px); }
+  .eit-stop:active{ transform: scale(.96); }
+  .eit-dot{ transition: transform .35s cubic-bezier(.3,1.5,.5,1), background .3s, border-color .3s, box-shadow .3s; }
+  .eit-stop.unlock .eit-dot{ animation: eitUnlock 1.3s ease both; }
+
+  /* Hero cinematico: mapa de puntos que deriva, avion que cruza, brillo que respira */
+  .eit-hero::before{ animation: eitDrift 36s linear infinite; }
+  .eit-hero::after{ animation: eitGlow 6s ease-in-out infinite; }
+  .eit-fly > span{ animation: eitFlyAcross 18s linear infinite; }
+  .eit-ring-fg{ animation: eitRing 1.3s .25s cubic-bezier(.22,1,.36,1) both; }
+
+  /* Entrada en cascada al cambiar de unidad o de habilidad */
+  #eit-body[data-motion="page"] .eit-hero,
+  #eit-body[data-motion="page"] #eit-skills,
+  #eit-body[data-motion="page"] .eit-main > *,
+  #eit-body[data-motion="page"] .eit-quiz,
+  #eit-body[data-motion="page"] .eit-qgrid .quiz-q,
+  #eit-body[data-motion="page"] .eit-practice > *,
+  #eit-body[data-motion="page"] .eit-report,
+  #eit-body[data-motion="page"] .eit-report li,
+  #eit-body[data-motion="page"] .eit-pending{ animation: eitIn .6s cubic-bezier(.22,1,.36,1) backwards; animation-delay: calc(var(--i, 0) * 80ms + var(--base, 0ms)); }
+  #eit-body[data-motion="page"] #eit-skills{ --base:70ms; }
+  #eit-body[data-motion="page"] .eit-main > *{ --base:140ms; }
+  #eit-body[data-motion="page"] .eit-quiz{ --base:260ms; }
+  #eit-body[data-motion="page"] .eit-qgrid .quiz-q{ --base:340ms; }
+  #eit-body[data-motion="page"] .eit-practice > *{ --base:300ms; }
+  #eit-body[data-motion="page"] .eit-report{ --base:380ms; }
+  #eit-body[data-motion="page"] .eit-report li{ --base:520ms; }
+  #eit-body[data-motion="page"] .eit-pending{ --base:140ms; }
+  .eit-main > :nth-child(2), .eit-qgrid .quiz-q:nth-child(2), .eit-practice > :nth-child(2){ --i:1; }
+  .eit-qgrid .quiz-q:nth-child(3), .eit-practice > :nth-child(3){ --i:2; }
+  .eit-practice > :nth-child(4){ --i:3; }
+  #eit-body[data-motion="word"] .eit-word-card{ animation: eitCardSwap .5s cubic-bezier(.22,1,.36,1) backwards; transform-origin:left center; }
+
+  /* Tarjeta de palabra viva y ondas de audio */
+  .eit-pic{ animation: eitFloat 4s ease-in-out infinite; }
+  .eit-wc-left::before{ animation: eitGlow 4s ease-in-out infinite; }
+  .speaking .eit-wave i{ animation: eitWave .9s ease-in-out infinite; }
+  .speaking .eit-wave i:nth-child(2){ animation-delay:.15s; }
+  .speaking .eit-wave i:nth-child(3){ animation-delay:.3s; }
+  .speaking .eit-wave i:nth-child(4){ animation-delay:.45s; }
+
+  /* Reacciones */
+  .eit-pop{ animation: eitPop .5s cubic-bezier(.3,1.6,.5,1); }
+  .eit-shake{ animation: eitShake .45s; }
+  .eit-sparks i{ animation: eitSpark .7s ease-out forwards; }
+  .eit-card{ transition: transform .25s ease, box-shadow .25s ease; }
+  .eit-card:hover{ transform: translateY(-3px); box-shadow: 0 12px 26px rgba(16,24,40,.12); }
+  #eit-skills .lesson-tab{ transition: transform .2s ease, box-shadow .3s, background .3s, color .3s; }
+  #eit-skills .lesson-tab:hover{ transform: translateY(-2px); }
+  .eit-locked > span{ display:inline-block; animation: eitWiggle 2.6s ease-in-out infinite; }
+  .eit-donemsg{ animation: eitPop .6s cubic-bezier(.3,1.6,.5,1); }
+}
+@media (prefers-reduced-motion: reduce){
+  .eit-flip-in{ transition:none; }
+  .eit-card:hover, .eit-stop:hover{ transform:none; }
+}
