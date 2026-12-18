@@ -118,6 +118,9 @@
     return html;
   }
   function optionsFor(kind) { return kind === "quiz" ? quizOptions() : kind === "verbs" ? verbOptions() : lessonOptions(); }
+  function hwHead(title, hint) {
+    return '<header class="ins-card-head"><span class="ins-card-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span><div class="ins-card-text"><h3 class="ins-card-title">' + title + '</h3>' + (hint ? '<p class="ins-card-hint">' + hint + '</p>' : '') + '</div></header>';
+  }
   var KIND_LABEL = { lesson: "Lesson", quiz: "Quiz", verbs: "Verbs" };
 
   function formHtml(group) {
@@ -232,13 +235,13 @@
     if (!host) return;
     cur.students = arr(students);
     if (!group || group === "__none__") {
-      host.innerHTML = '<section class="ins-card"><h3 class="ins-card-title">Homework</h3>' +
+      host.innerHTML = '<section class="ins-card ins-c-hw">' + hwHead("Homework", "Assign work to a group and see who handed it in.") +
         '<p class="ins-empty">Pick a group in the filter above to assign homework and see who has handed it in.</p></section>';
       cur.group = ""; cur.token++;
       return;
     }
     if (group.indexOf("/") !== -1) {
-      host.innerHTML = '<section class="ins-card"><h3 class="ins-card-title">Homework</h3><p class="ins-empty">This group name contains "/", which homework can\'t use. Rename the group in the Students tab.</p></section>';
+      host.innerHTML = '<section class="ins-card ins-c-hw">' + hwHead("Homework") + '<p class="ins-empty">This group name contains "/", which homework can\'t use. Rename the group in the Students tab.</p></section>';
       return;
     }
     if (!root.db) return;
@@ -249,8 +252,7 @@
       return;
     }
     cur.group = group; cur.items = [];
-    host.innerHTML = '<section class="ins-card"><h3 class="ins-card-title">Homework for ' + esc(group) + '</h3>' +
-      '<p class="ins-card-hint">Students see it on their home screen. "Done" is read from their saved progress (lesson completed, quiz attempted or verbs practiced) and only counts from the day you assign it.</p>' +
+    host.innerHTML = '<section class="ins-card ins-c-hw">' + hwHead("Homework for " + esc(group), "Students see it on their home screen. \"Done\" is read from their saved progress (lesson completed, quiz attempted or verbs practiced) and only counts from the day you assign it.") +
       formHtml(group) + '<div id="hw-list" class="hw-list"></div></section>';
     bind(host);
     loadList();

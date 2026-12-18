@@ -122,3 +122,25 @@ test("Bingo del maestro: tarjeta nueva y selector de verbos con botones", () => 
   assert.deepStrictEqual(a.errors, []);
   a.close();
 });
+
+test("Insights: tarjetas con cabecera e icono, KPIs con icono y texto de alcance", () => {
+  const a = loadApp(); const w = a.w; const d = w.document;
+  if (!w.__UTN_INSIGHTS__) {
+    const sc = d.createElement("script");
+    sc.textContent = fs.readFileSync(path.join(ROOT, "js/admin-insights.js"), "utf8");
+    d.body.appendChild(sc);
+  }
+  assert.ok(w.__UTN_INSIGHTS__, "admin-insights.js cargado");
+  const now = Date.now();
+  const mk = (n, g, days) => ({ id: n, data: { nombre: n, grupo: g, progress: { currentLevelIndex: 0, completedLessons: ["A1-0"], lastActiveDay: new Date(now - days * 86400000).toISOString().slice(0, 10) } } });
+  w.__UTN_INSIGHTS__.setStudents([mk("Ana Lopez", "G1", 0), mk("Beto Ruiz", "G1", 30)], { lastActivityMs: (x) => Date.parse(x.progress.lastActiveDay) });
+  const body = d.getElementById("insights-body");
+  assert.strictEqual(body.querySelectorAll(".ins-kpis .admin-stat-card .asc-ico svg").length, 4, "4 KPIs con icono");
+  assert.ok(body.querySelectorAll(".ins-card > .ins-card-head .ins-card-ico svg").length >= 6, "tarjetas con cabecera");
+  assert.ok(body.querySelector(".ins-card.ins-c-bad") && body.querySelector(".ins-card.ins-c-activity"));
+  assert.ok(body.querySelector(".ins-attn .ins-attn-av"), "avatar en alumnos a revisar");
+  assert.match(d.getElementById("ins-scope").textContent, /Viewing all groups · 2 students/);
+  assert.ok(d.getElementById("insights-refresh") && d.querySelector("#admin-view-insights .ins-toolbar"));
+  assert.deepStrictEqual(a.errors, []);
+  a.close();
+});

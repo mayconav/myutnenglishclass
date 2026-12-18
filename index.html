@@ -256,11 +256,12 @@
         <h2>Insights</h2>
         <p class="lead">See where the group is getting stuck and who needs a nudge, built from the progress students already save.</p>
       </div>
-      <div class="admin-toolbar">
+      <div class="admin-toolbar ins-toolbar">
         <select id="insights-group" class="modal-input admin-group-filter" aria-label="Filter insights by group">
           <option value="">All groups</option>
         </select>
-        <button type="button" class="btn-mini" id="insights-refresh">Refresh data</button>
+        <button type="button" class="btn-mini admin-export-btn" id="insights-refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12a9 9 0 0 0-15.5-6.2L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 15.5 6.2L21 16"/><path d="M16 16h5v5"/></svg> Refresh data</button>
+        <p class="admin-count" id="ins-scope" aria-live="polite"></p>
       </div>
       <p class="hw-msg ins-assign-msg" id="ins-assign-msg" role="status" aria-live="polite"></p>
       <div id="insights-homework" class="ins-homework"></div>

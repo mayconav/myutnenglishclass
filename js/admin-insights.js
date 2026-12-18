@@ -233,9 +233,24 @@
     var w = Math.max(0, Math.min(100, valuePct));
     return '<span class="ins-bar"><span class="ins-bar-fill ins-tone-' + tone + '" style="width:' + w.toFixed(0) + '%"></span></span>';
   }
-  function card(title, hint, body) {
-    return '<section class="ins-card"><h3 class="ins-card-title">' + title + '</h3>' +
-      (hint ? '<p class="ins-card-hint">' + hint + '</p>' : "") + body + '</section>';
+  /* Iconos de las tarjetas (trazo, 24x24) */
+  var INS_ICON = {
+    quiz: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1 1-1.1 1.8"/><path d="M12 17h.01"/></svg>',
+    verbs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>',
+    score: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>',
+    check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="m16 11 2 2 4-4"/></svg>',
+    levels: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
+    chart: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v3"/><path d="M12 9v9"/><path d="M17 5v13"/></svg>',
+    users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9"/><path d="M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+    pulse: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>',
+    book: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>'
+  };
+  /* tone = color de la tarjeta (bad, verbs, quiz, attn, levels, activity); icon = clave de INS_ICON */
+  function card(title, hint, body, tone, icon) {
+    return '<section class="ins-card ins-c-' + (tone || "levels") + '"><header class="ins-card-head"><span class="ins-card-ico" aria-hidden="true">' + (INS_ICON[icon] || INS_ICON.chart) + '</span>' +
+      '<div class="ins-card-text"><h3 class="ins-card-title">' + title + '</h3>' +
+      (hint ? '<p class="ins-card-hint">' + hint + '</p>' : "") + '</div></header>' + body + '</section>';
   }
   function empty(msg) { return '<p class="ins-empty">' + msg + '</p>'; }
 
@@ -302,10 +317,10 @@
   function renderHtml(r, now) {
     var kpis =
       '<div class="ins-kpis">' +
-      kpi(r.total, "Active students") +
-      kpi(r.activeThisWeek + (r.total ? ' <small>/ ' + r.total + '</small>' : ""), "Active in the last 7 days") +
-      kpi(r.avgLessons.toFixed(1), "Avg. lessons completed") +
-      kpi(r.avgQuizPct === null ? "—" : pct(r.avgQuizPct), "Avg. best quiz score") +
+      kpi(r.total, "Active students", "users", "In this view", r.total ? 1 : null) +
+      kpi(r.activeThisWeek + (r.total ? ' <small>/ ' + r.total + '</small>' : ""), "Active in the last 7 days", "pulse", r.total ? pct((r.activeThisWeek / r.total) * 100) + " of the class" : "No students yet", r.total ? r.activeThisWeek / r.total : null) +
+      kpi(r.avgLessons.toFixed(1), "Avg. lessons completed", "book", "Per student", null) +
+      kpi(r.avgQuizPct === null ? "—" : pct(r.avgQuizPct), "Avg. best quiz score", "trophy", r.avgQuizPct === null ? "No quiz results yet" : "Across graded quizzes", r.avgQuizPct === null ? null : Math.max(0, Math.min(1, r.avgQuizPct / 100))) +
       '</div>';
 
     var verbs = r.hardVerbs.length ? '<ol class="ins-list">' + r.hardVerbs.map(function (v) {
@@ -353,7 +368,7 @@
       }).join("") + '</div>';
 
     var attn = r.attention.length ? '<ul class="ins-attn">' + r.attention.map(function (a) {
-      return '<li><span class="ins-attn-name">' + esc(a.name) + (a.group ? ' <small>' + esc(a.group) + '</small>' : "") + '</span>' +
+      return '<li><span class="ins-attn-av" aria-hidden="true">' + esc(String(a.name || "?").trim().charAt(0).toUpperCase() || "?") + '</span><span class="ins-attn-name">' + esc(a.name) + (a.group ? ' <small>' + esc(a.group) + '</small>' : "") + '</span>' +
         '<span class="ins-chip ins-chip-' + (a.reason === "never" ? "never" : "idle") + '">' +
         (a.reason === "never" ? "Never started" : sinceLabel(a.lastMs, now)) + '</span></li>';
     }).join("") + '</ul>' + (r.attentionTotal > r.attention.length
@@ -361,17 +376,19 @@
       : empty("Everyone has been active this week. 🎉");
 
     return kpis +
-      card("Questions to review in class", "The " + TOP_QUESTIONS + " lesson and grammar quiz questions most students got wrong.", questions) +
+      card("Questions to review in class", "The " + TOP_QUESTIONS + " lesson and grammar quiz questions most students got wrong.", questions, "bad", "quiz") +
       '<div class="ins-grid">' +
-      card("Verbs the group misses most", "Past simple and past participle drills, from every student's practice history.", verbs) +
-      card("Grammar quizzes with the lowest scores", "Average of each student's best score, so real first-try results are usually lower.", quizzes) +
-      card("Students to check in with", "No activity in 7+ days, or never started.", attn) +
-      card("Progress by level", "Students with at least one lesson done at each level.", levels) +
+      card("Verbs the group misses most", "Past simple and past participle drills, from every student's practice history.", verbs, "verbs", "verbs") +
+      card("Grammar quizzes with the lowest scores", "Average of each student's best score, so real first-try results are usually lower.", quizzes, "quiz", "score") +
+      card("Students to check in with", "No activity in 7+ days, or never started.", attn, "attn", "check") +
+      card("Progress by level", "Students with at least one lesson done at each level.", levels, "levels", "levels") +
       '</div>' +
-      card("Daily activity, last " + r.activity.length + " days", "How many students were active each day.", chart);
+      card("Daily activity, last " + r.activity.length + " days", "How many students were active each day.", chart, "activity", "chart");
   }
-  function kpi(value, label) {
-    return '<div class="admin-stat-card"><span class="admin-stat-num">' + value + '</span><span class="admin-stat-label">' + label + '</span></div>';
+  function kpi(value, label, icon, note, ratio) {
+    return '<div class="admin-stat-card"><span class="asc-ico" aria-hidden="true">' + (INS_ICON[icon] || "") + '</span><span class="admin-stat-num">' + value + '</span><span class="admin-stat-label">' + label + '</span>' +
+      '<span class="asc-note">' + (note || "") + '</span>' +
+      (ratio === null || ratio === undefined ? "" : '<i class="asc-meter" aria-hidden="true"><b style="--r:' + ratio.toFixed(2) + '"></b></i>') + '</div>';
   }
 
   /* ---------------- Conexion con el panel ---------------- */
@@ -401,6 +418,11 @@
     host.innerHTML = r.total || students.length
       ? renderHtml(r, now)
       : empty("No students registered yet.");
+    var scope = root.document.getElementById("ins-scope");
+    if (scope) {
+      var gv = sel ? sel.value : "";
+      scope.textContent = "Viewing " + (gv === "__none__" ? "students without a group" : gv ? "group " + gv : "all groups") + " · " + r.total + " student" + (r.total === 1 ? "" : "s");
+    }
     if (root.__UTN_HOMEWORK__) root.__UTN_HOMEWORK__.render(sel ? sel.value : "", students);
   }
   function setStudents(list, h) {
