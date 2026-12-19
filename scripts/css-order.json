@@ -91,5 +91,6 @@
   "css/components/cards-alive.css",
   "css/components/teacher-tower.css",
   "css/components/admin-pro.css",
-  "css/components/english-it.css"
+  "css/components/english-it.css",
+  "css/themes/admin-mobile.css"
 ]

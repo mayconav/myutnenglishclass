@@ -1,0 +1,142 @@
+/* admin-mobile.css — Panel del profesor pensado primero para celular y APK (hasta 620px).
+   Paso 1: barra inferior de 3 destinos, encabezado compacto, la lista de alumnos primero y
+   tarjetas de alumno con botones del tamaño de un dedo.
+   En escritorio no cambia nada. La barra la monta js/app/admin-mobile.js.
+   Va al final de scripts/css-order.json para ganar la cascada. */
+
+.admin-bnav{ display: none; }
+
+@media (max-width: 620px){
+
+  /* ---------- Encabezado: una sola fila, opaca y baja ---------- */
+  #admin-shell .admin-header{
+    background: #0a2563; backdrop-filter: none; -webkit-backdrop-filter: none;
+  }
+  #admin-shell .admin-header-inner{
+    flex-wrap: nowrap; gap: 8px; align-items: center; justify-content: space-between;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 12px 10px;
+  }
+  #admin-shell .admin-header .logo{ min-width: 0; gap: 10px; }
+  #admin-shell .admin-header .logo-mark{ width: 34px; height: 34px; }
+  #admin-shell .admin-header .logo-name{ display: none; }
+  #admin-shell .admin-header .logo-tag{
+    display: block; margin: 0; font-size: 15px; font-weight: 700; letter-spacing: .01em;
+    color: #fff; text-transform: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  /* Las pestañas viven ahora en la barra inferior */
+  #admin-shell #admin-tabbar{ display: none !important; }
+  #admin-shell .student-name-chip{ display: none; }
+  #admin-shell .admin-header-actions{ gap: 6px; flex: none; }
+  #admin-shell .admin-header-actions .icon-btn{ width: 40px; height: 40px; }
+  #admin-shell .ah-live{ padding: 6px 10px; }
+  #admin-shell .ah-live span{ display: none; }
+
+  /* ---------- Contenido: aprovecha el ancho y deja sitio a la barra ---------- */
+  #admin-shell .admin-main{ padding: 14px 14px calc(88px + env(safe-area-inset-bottom, 0px)); }
+  #admin-shell .admin-footer{ display: none; }
+
+  /* Titulares compactos: el espacio de arriba es para la lista, no para el adorno */
+  #admin-shell .admin-main .section-head{
+    min-height: 0; margin: 0 0 12px; padding: 14px 104px 14px 16px; border-radius: 20px;
+  }
+  #admin-shell .admin-main .section-head .lead{ display: none; }
+  #admin-shell .admin-main .section-head h2{ font-size: 24px; line-height: 1.15; margin: 2px 0 0; }
+  #admin-shell .admin-main .section-head .eyebrow{ font-size: 10.5px; margin: 0; letter-spacing: .12em; }
+  #admin-shell .tw-radar{ right: 12px; width: 78px; height: 78px; margin-top: -39px; opacity: .55; }
+
+  #admin-shell #admin-view-bingo .bingo-hint:empty{ display: none; }
+  #admin-shell #admin-view-bingo:not([hidden]){ gap: 12px; }
+
+  /* ---------- Resumen: tira horizontal que se desliza (ya no ocupa media pantalla) ---------- */
+  #admin-shell .admin-stats{
+    display: flex; gap: 10px; margin: 0 -14px 8px; padding: 2px 14px 14px;
+    overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+    scroll-snap-type: x proximity; scroll-padding-left: 14px; scrollbar-width: none;
+  }
+  #admin-shell .admin-stats::-webkit-scrollbar{ display: none; }
+  #admin-shell .admin-stat-card{
+    flex: 0 0 138px; scroll-snap-align: start; padding: 12px 14px; border-radius: 18px; min-height: 0;
+  }
+  #admin-shell .admin-stat-card .admin-stat-num{ font-size: 30px; }
+  #admin-shell .admin-stat-card .admin-stat-label{ margin-top: 4px; font-size: 12px; }
+  #admin-shell .admin-stat-card .asc-note,
+  #admin-shell .admin-stat-card .asc-meter{ display: none; }
+  #admin-shell .admin-stat-card .asc-ico{ width: 28px; height: 28px; right: 10px; top: 10px; border-radius: 9px; }
+  #admin-shell .admin-stat-card .asc-ico svg{ width: 15px; height: 15px; }
+
+  /* ---------- Buscar y filtrar: tres filas cortas ---------- */
+  #admin-shell .admin-toolbar{
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px;
+    grid-template-areas: "s s" "g a" "c e"; align-items: center; margin-bottom: 12px;
+  }
+  #admin-shell .adm-search{ grid-area: s; }
+  #admin-shell #admin-group-filter{ grid-area: g; }
+  #admin-shell #admin-activity-filter{ grid-area: a; }
+  #admin-shell .admin-count{ grid-area: c; margin: 0; font-size: 12.5px; }
+  #admin-shell .admin-export-btn{ grid-area: e; justify-self: end; min-height: 40px; padding: 0 14px; width: auto; }
+  #admin-shell .admin-toolbar .modal-input,
+  #admin-shell .admin-toolbar select.modal-input{ min-height: 44px; font-size: 15px; }
+
+  /* ---------- Alumno = tarjeta compacta de 4 filas ---------- */
+  #admin-shell .admin-table tbody tr{
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 10px;
+    grid-template-areas: "who who" "grp lvl" "prog last" "act act";
+    padding: 14px; margin-bottom: 12px; align-items: center;
+  }
+  #admin-shell .admin-table td{
+    display: block; width: auto; padding: 0; border: 0; text-align: left; min-width: 0;
+  }
+  #admin-shell .admin-table td[data-label]::before{ display: none; }
+  #admin-shell .admin-table td[data-label="Student"]{ grid-area: who; padding: 0; font-size: inherit; color: inherit; }
+  #admin-shell .admin-table td[data-label="Group"]{ grid-area: grp; }
+  #admin-shell .admin-table td[data-label="Level"]{ grid-area: lvl; justify-self: end; }
+  #admin-shell .admin-table td[data-label="Progress"]{ grid-area: prog; }
+  #admin-shell .admin-table td[data-label="Last active"]{ grid-area: last; justify-self: end; text-align: right; font-size: 13px; white-space: nowrap; }
+  #admin-shell .admin-table td.admin-actions{ grid-area: act; padding-top: 2px; }
+  #admin-shell .admin-table td .group-select{ width: 100%; max-width: 100%; min-height: 42px; font-size: 14.5px; }
+  #admin-shell .admin-table td .admin-sub{ display: block; margin-top: 4px; }
+
+  /* Acciones: tres botones iguales, del tamano de un dedo */
+  #admin-shell .admin-table td.admin-actions{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  #admin-shell .admin-table td.admin-actions .ico-btn{
+    min-height: 44px; justify-content: center; padding: 0 8px; font-size: 13.5px; border-radius: 12px;
+  }
+  #admin-shell .admin-table td.admin-actions .ico-btn span{
+    position: static; width: auto; height: auto; overflow: visible; clip: auto;
+  }
+
+  /* ---------- Barra inferior del profesor ---------- */
+  .admin-bnav{
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px;
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 95;
+    padding: 6px max(8px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left));
+    background: var(--surface); border-top: 1px solid var(--border);
+    box-shadow: 0 -8px 22px rgba(10, 20, 40, .12);
+  }
+  .admin-bnav button{
+    position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    min-height: 56px; padding: 6px 4px 4px; border: 0; border-radius: 14px; background: transparent;
+    font-family: var(--font-display); font-size: 12px; font-weight: 600; color: var(--text-secondary);
+    -webkit-tap-highlight-color: transparent; cursor: pointer;
+  }
+  .admin-bnav button .icon{ width: 24px; height: 24px; }
+  .admin-bnav button.active{ color: var(--accent, var(--blue)); }
+  .admin-bnav button.active::before{
+    content: ""; position: absolute; top: -7px; left: 28%; right: 28%; height: 3px;
+    border-radius: 0 0 3px 3px; background: var(--accent-bright, var(--blue));
+  }
+  .admin-bnav button:active{ background: var(--paper); }
+  .admin-bnav button:focus-visible{ outline: 3px solid #F2C230; outline-offset: -3px; }
+
+  /* Con el teclado abierto la barra estorba: se esconde (mobile-shell.js pone body.kb-open) */
+  body.kb-open .admin-bnav{ display: none; }
+
+  /* ---------- Transicion al cambiar de pestaña (deslizar o tocar) ---------- */
+  @media (prefers-reduced-motion: no-preference){
+    @keyframes admIn-l{ from{ opacity: 0; transform: translateX(34px); } to{ opacity: 1; transform: none; } }
+    @keyframes admIn-r{ from{ opacity: 0; transform: translateX(-34px); } to{ opacity: 1; transform: none; } }
+    #admin-shell .adm-in-l{ animation: admIn-l .24s cubic-bezier(.2, .8, .2, 1); }
+    #admin-shell .adm-in-r{ animation: admIn-r .24s cubic-bezier(.2, .8, .2, 1); }
+    .admin-bnav button.active .icon{ animation: bnPop .32s cubic-bezier(.3, 1.6, .5, 1); }
+  }
+}
