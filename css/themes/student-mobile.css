@@ -1,0 +1,109 @@
+/* student-mobile.css — Experiencia del estudiante en celular y APK (hasta 620px). Paso 2.
+   Cajon lateral para lo secundario (perfil, tour, ayuda, tema, salir) y encabezado mas limpio.
+   Lo monta js/app/student-mobile.js. En escritorio no cambia nada.
+   Va al final de scripts/css-order.json para ganar la cascada. */
+
+.sd-backdrop, .sd-drawer{ display: none; }
+
+@media (max-width: 620px){
+
+  /* ---------- Encabezado: con sesion iniciada, solo logo + ayuda + avatar ---------- */
+  body.has-drawer .site-header #theme-toggle,
+  body.has-drawer .site-header #logout-btn{ display: none; }
+  body.has-drawer .site-header .profile-chip{ position: relative; box-shadow: 0 0 0 2px rgba(255,255,255,.28); }
+  /* Puntito que indica que el avatar abre un menu */
+  body.has-drawer .site-header .profile-chip::after{
+    content: ""; position: absolute; right: -3px; bottom: -3px; width: 14px; height: 14px; border-radius: 50%;
+    background: #E8B93A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23061B45' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M5 8h14M5 16h14'/%3E%3C/svg%3E") center / 9px no-repeat;
+    box-shadow: 0 0 0 2px #0a2563;
+  }
+
+  /* ---------- Cajon lateral ---------- */
+  .sd-backdrop{
+    display: block; position: fixed; inset: 0; z-index: 205; background: rgba(4, 12, 34, .55);
+    opacity: 0; visibility: hidden; transition: opacity .26s ease, visibility 0s linear .26s;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sd-drawer{
+    display: flex; flex-direction: column; position: fixed; top: 0; right: 0; bottom: 0; z-index: 210;
+    width: min(86vw, 330px); background: var(--surface); color: var(--text-primary);
+    border-radius: 22px 0 0 22px; box-shadow: -18px 0 44px -16px rgba(4, 12, 34, .55);
+    transform: translateX(104%); visibility: hidden;
+    transition: transform .28s cubic-bezier(.2, .8, .2, 1), visibility 0s linear .28s;
+    padding-bottom: env(safe-area-inset-bottom, 0px); overflow: hidden; overscroll-behavior: contain;
+  }
+  body.sd-open{ overflow: hidden; }
+  body.sd-open .sd-backdrop{ opacity: 1; visibility: visible; transition: opacity .26s ease; }
+  body.sd-open .sd-drawer{ transform: none; visibility: visible; transition: transform .28s cubic-bezier(.2, .8, .2, 1); }
+  .sd-drawer.sd-dragging, .sd-backdrop.sd-dragging{ transition: none !important; }
+
+  .sd-head{
+    position: relative; display: flex; align-items: center; gap: 12px; flex: none;
+    padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 16px;
+    background: linear-gradient(150deg, #071541, #0b2a70 62%, #0c4eb8); color: #fff;
+  }
+  .sd-avatar{
+    flex: none; width: 56px; height: 56px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+    background: #061B45; box-shadow: 0 0 0 3px rgba(255,255,255,.28);
+  }
+  .sd-avatar > *{ width: 100%; height: 100%; display: block; }
+  .sd-avatar svg{ width: 60%; height: 60%; margin: auto; color: #fff; }
+  .sd-who{ min-width: 0; display: flex; flex-direction: column; gap: 3px; flex: 1; }
+  .sd-name{ font-size: 16px; font-weight: 700; line-height: 1.2; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sd-meta{ font-size: 12.5px; color: #D4E0FA; }
+  .sd-close{
+    flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%;
+    background: rgba(255,255,255,.14); color: #fff; cursor: pointer; align-self: flex-start;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sd-close svg{ width: 20px; height: 20px; }
+  .sd-close:active{ background: rgba(255,255,255,.26); }
+
+  .sd-stats{ display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 16px 6px; flex: none; }
+  .sd-chip{
+    display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px;
+    background: var(--paper); border: 1px solid var(--border); min-width: 0;
+  }
+  .sd-chip svg{ width: 22px; height: 22px; flex: none; color: #E0A800; }
+  .sd-chip b{ display: block; font-size: 17px; line-height: 1.1; color: var(--text-primary); }
+  .sd-chip small{ display: block; font-size: 11.5px; color: var(--text-secondary); }
+
+  .sd-list{ display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; overflow-y: auto; flex: 1 1 auto; }
+  .sd-item{
+    display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 0 12px; border: 0; border-radius: 14px;
+    background: transparent; color: var(--text-primary); font: 600 15.5px var(--font-display); text-align: left; text-decoration: none; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sd-item svg{ width: 22px; height: 22px; flex: none; color: var(--blue); }
+  .sd-item:active{ background: var(--paper); }
+  .sd-item:focus-visible, .sd-close:focus-visible, .sd-logout:focus-visible{ outline: 3px solid #F2C230; outline-offset: -3px; }
+  .sd-item .sd-sw{
+    margin-left: auto; flex: none; width: 46px; height: 26px; border-radius: 999px; background: var(--border); position: relative;
+    transition: background .2s;
+  }
+  .sd-item .sd-sw::after{
+    content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff;
+    box-shadow: 0 1px 4px rgba(0,0,0,.3); transition: transform .2s;
+  }
+  .sd-item[aria-checked="true"] .sd-sw{ background: var(--blue); }
+  .sd-item[aria-checked="true"] .sd-sw::after{ transform: translateX(20px); }
+
+  .sd-foot{ flex: none; padding: 8px 14px 14px; border-top: 1px solid var(--border); }
+  .sd-logout{
+    display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 50px; border-radius: 14px;
+    border: 1.5px solid #E5484D; background: transparent; color: #D13A40; font: 700 15.5px var(--font-display); cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sd-logout svg{ width: 20px; height: 20px; }
+  .sd-logout:active{ background: rgba(229, 72, 77, .1); }
+
+  /* Con el cajon abierto no se necesita la barra inferior ni el aviso del chat */
+  body.sd-open .bottom-nav{ pointer-events: none; }
+
+  /* Arrastre de seccion: la pantalla sigue al dedo */
+  .view.swiping{ will-change: transform, opacity; }
+
+  @media (prefers-reduced-motion: reduce){
+    .sd-drawer, .sd-backdrop{ transition-duration: .01s !important; }
+  }
+}
