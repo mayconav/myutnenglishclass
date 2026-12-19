@@ -1,0 +1,10 @@
+/* native-mobile.css — Paso 4. Inclinacion del boarding pass con el giroscopio (lo activa js/app/tilt-motion.js).
+   Reutiliza las variables del efecto del cursor (--rx, --ry, ...). El brillo y el paralaje del cielo ya
+   responden a ellas en boarding-pass-plus.css; aqui solo se anade la inclinacion del pase entero. */
+@media (max-width: 620px) and (prefers-reduced-motion: no-preference){
+  html body .boarding-pass[data-gyro="on"]{
+    transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .12s ease-out;
+    will-change: transform;
+  }
+}
