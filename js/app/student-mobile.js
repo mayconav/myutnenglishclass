@@ -210,7 +210,9 @@
      Al soltar: si pasa del umbral (o es un "flick") sale y entra la siguiente; si no, regresa.
      ================================================================ */
   try { (function () {
-    var NO_SWIPE = "input,textarea,select,[draggable=true],canvas,[data-view=bingo],[data-view=crucigrama],[data-view=sopa],[data-view=memorama],[data-view=examen]";
+    /* Solo se bloquea donde el dedo hace otra cosa: campos de texto, el tablero del crucigrama, la sopa de letras
+       (se arrastra para marcar), la sala de bingo en curso y el examen. Los menus y pantallas de Juegos si deslizan. */
+    var NO_SWIPE = "input,textarea,select,[draggable=true],canvas,#cw-board,#ws-board,#bingo-room-screen:not([hidden]),[data-view=examen]";
     var g = null;
 
     function blocksSwipe(el) {
