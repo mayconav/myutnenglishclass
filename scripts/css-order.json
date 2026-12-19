@@ -93,5 +93,6 @@
   "css/components/admin-pro.css",
   "css/components/english-it.css",
   "css/themes/admin-mobile.css",
-  "css/themes/student-mobile.css"
+  "css/themes/student-mobile.css",
+  "css/themes/home-mobile.css"
 ]

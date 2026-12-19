@@ -1,0 +1,41 @@
+/* home-mobile.css — Portada y barra inferior en celular y APK (hasta 620px). Paso 3.
+   Boarding pass compacto (con boton para ver el pase completo), panel "Your day" mas denso y
+   etiquetas de la barra inferior mas legibles. Lo monta js/app/home-mobile.js.
+   En escritorio no cambia nada. Va al final de scripts/css-order.json. */
+
+.bp-more{ display: none; }
+
+@media (max-width: 620px){
+
+  /* ---------- Boarding pass: compacto por defecto ---------- */
+  html body #boarding-pass .bp-sky{ min-height: 104px; padding-bottom: 28px; }
+  html body #boarding-pass:not(.bp-open) .bp-grid > div:nth-child(n+3),
+  html body #boarding-pass .bp-micro,
+  html body #boarding-pass:not(.bp-open) .bp-micro,
+  html body #boarding-pass:not(.bp-open) .bp-stub{ display: none; }
+  html body #boarding-pass:not(.bp-open) .bp-grid{ padding-bottom: 6px; }
+
+  .bp-more{
+    display: flex; align-items: center; justify-content: center; gap: 8px; width: calc(100% - 28px); margin: 6px 14px 14px;
+    min-height: 44px; border: 1.5px solid var(--border); border-radius: 12px; background: transparent;
+    color: var(--blue); font: 700 14px var(--font-display); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .bp-more:active{ background: var(--paper); }
+  .bp-more svg{ width: 18px; height: 18px; transition: transform .22s; }
+  .boarding-pass.bp-open .bp-more svg{ transform: rotate(180deg); }
+  .bp-more:focus-visible{ outline: 3px solid #F2C230; outline-offset: 2px; }
+
+  /* ---------- "Your day": mas denso ---------- */
+  html body .home-dash{ gap: 10px; padding: 14px; }
+  html body .home-dash .hd-skye{ min-height: 0; }
+  html body .home-dash .hd-stats{ gap: 8px; }
+  html body .home-dash .hd-stat{ padding: 10px 8px 9px; }
+  html body .home-dash .hd-stat-num{ font-size: 24px; }
+  html body .home-dash .hd-stat-label{ font-size: 12px; }
+
+  /* ---------- Barra inferior: etiquetas legibles ---------- */
+  html body .bottom-nav a{ font-size: 11.5px; letter-spacing: -.01em; gap: 3px; padding: 6px 1px 4px; }
+  html body .bottom-nav a .bn-label{ max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  html body .bottom-nav a:not(.active){ color: var(--text-secondary); }
+  html body .bottom-nav a.active{ font-weight: 700; }
+}
