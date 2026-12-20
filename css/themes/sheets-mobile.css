@@ -1,5 +1,5 @@
-/* sheets-mobile.css — Modales del panel del profesor como "hoja inferior" en celular (hasta 620px).
-   Ver progreso del alumno (#admin-view-modal) y Editar grupo (#admin-edit-modal): suben desde abajo,
+/* sheets-mobile.css — Modales como "hoja inferior" en celular (hasta 620px): panel del profesor (ver progreso del
+   alumno y editar grupo), perfil del estudiante y aviso de felicitaciones. Suben desde abajo,
    con asa, ocupan el ancho completo, tienen botones de 48px y se cierran arrastrando hacia abajo.
    Los arrastres los maneja js/app/sheets-mobile.js. En escritorio no cambia nada.
    Va al final de scripts/css-order.json. */
@@ -14,7 +14,7 @@
     max-height: min(90vh, calc(100dvh - 16px)); padding-bottom: env(safe-area-inset-bottom, 0px);
     box-shadow: 0 -18px 44px rgba(4, 12, 34, .45); animation: shUp .3s cubic-bezier(.2, .8, .2, 1);
   }
-  .amodal .sheet-grip{
+  .modal-card .sheet-grip{
     display: block; position: absolute; z-index: 3; top: 8px; left: 50%; width: 42px; height: 5px; margin-left: -21px;
     border-radius: 3px; background: rgba(255, 255, 255, .55);
   }
@@ -26,7 +26,27 @@
   #admin-view-modal .amodal .modal-actions .btn, #admin-edit-modal .amodal .modal-actions .btn{ min-height: 48px; font-size: 15.5px; border-radius: 14px; }
   #admin-edit-modal .amodal .modal-input{ min-height: 48px; font-size: 16px; }   /* 16px: el teclado no hace zoom */
 
-  .amodal.sheet-dragging{ transition: none !important; animation: none !important; }
+
+  /* ---------- Perfil del estudiante y aviso de felicitaciones ---------- */
+  #profile-modal.modal-overlay, #congrats-modal.modal-overlay{ align-items: flex-end; justify-content: center; padding: 0; }
+  #profile-modal.modal-overlay:not([hidden]), #congrats-modal.modal-overlay:not([hidden]){ animation: shFade .22s ease; }
+  #profile-modal .modal-card.pf-card{
+    position: relative; width: 100%; max-width: 100%; border-radius: 26px 26px 0 0;
+    max-height: min(92dvh, calc(100dvh - 12px)); padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -18px 44px rgba(4, 12, 34, .45); animation: shUp .38s cubic-bezier(.2, 1.05, .3, 1);
+  }
+  #profile-modal .pf-hero{ padding-top: 30px; }
+  #profile-modal .modal-input{ min-height: 48px; font-size: 16px; }
+  #profile-modal .modal-actions .btn{ min-height: 48px; font-size: 15.5px; border-radius: 14px; }
+  #profile-modal .photo-actions .btn, #profile-modal .profile-tour-row .btn{ min-height: 44px; }
+  #congrats-modal .modal-card.congrats-card{
+    width: 100%; max-width: 100%; border-radius: 26px 26px 0 0; padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    box-shadow: 0 -18px 44px rgba(4, 12, 34, .45); animation: shUp .55s cubic-bezier(.2, 1.15, .3, 1);
+  }
+  #congrats-modal .modal-actions .btn{ width: 100%; min-height: 50px; font-size: 16px; border-radius: 14px; }
+  #profile-modal .sheet-grip{ background: rgba(8, 30, 90, .28); }
+
+  .sheet-dragging{ transition: none !important; animation: none !important; }
 
   @keyframes shUp{ from{ transform: translateY(100%); } to{ transform: none; } }
   @keyframes shFade{ from{ background: rgba(10, 14, 18, 0); } to{ background: rgba(10, 14, 18, .55); } }

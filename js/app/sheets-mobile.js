@@ -9,21 +9,34 @@
   try {
     var mq = window.matchMedia("(max-width: 620px)");
     var reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    var SHEETS = [["admin-view-modal", "admin-view-x"], ["admin-edit-modal", "admin-edit-x"]];
+    var SC = ".amodal-body, .amodal-scroll";
+    var SHEETS = [
+      { ov: "admin-view-modal", close: "admin-view-x", scroll: SC, drag: true },
+      { ov: "admin-edit-modal", close: "admin-edit-x", scroll: SC, drag: true },
+      { ov: "profile-modal", close: "profile-cancel", scroll: null, drag: true },     // la propia tarjeta se desplaza
+      { ov: "congrats-modal", close: null, scroll: null, drag: false }                 // celebracion: no se descarta arrastrando
+    ];
 
     function tap() { try { if (window.UTNHaptics) window.UTNHaptics.tap(); else if (navigator.vibrate && !reduced.matches) navigator.vibrate(8); } catch (e) {} }
 
-    SHEETS.forEach(function (pair) {
-      var ov = document.getElementById(pair[0]);
-      var closeBtn = document.getElementById(pair[1]);
+    function hap(kind) { try { if (window.UTNHaptics && window.UTNHaptics[kind]) window.UTNHaptics[kind](); } catch (e) {} }
+
+    SHEETS.forEach(function (cfg) {
+      var ov = document.getElementById(cfg.ov);
+      var closeBtn = cfg.close ? document.getElementById(cfg.close) : null;
       var card = ov && ov.querySelector(".modal-card");
-      if (!ov || !closeBtn || !card) return;
+      if (!ov || !card) return;
+      if (!cfg.drag) {                                                                  // solo vibra al aparecer
+        new MutationObserver(function () { if (!ov.hidden) hap("success"); }).observe(ov, { attributes: true, attributeFilter: ["hidden"] });
+        return;
+      }
+      if (!closeBtn) return;
 
       var grip = document.createElement("span");
       grip.className = "sheet-grip"; grip.setAttribute("aria-hidden", "true");
       card.insertBefore(grip, card.firstChild);
 
-      function body() { return card.querySelector(".amodal-body, .amodal-scroll"); }
+      function body() { return (cfg.scroll && card.querySelector(cfg.scroll)) || card; }
       function reset() { card.style.transform = ""; card.style.transition = ""; ov.style.background = ""; card.classList.remove("sheet-dragging"); }
 
       /* Al abrirse otra vez, empieza limpia */
