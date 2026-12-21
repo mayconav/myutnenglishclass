@@ -217,6 +217,7 @@
     /* ---------------- sesion ---------------- */
     var sess = null, overlay = null;
     function hap(kind) { try { if (window.UTNHaptics && window.UTNHaptics[kind]) window.UTNHaptics[kind](); } catch (e) {} }
+    function snd(name) { try { if (window.UTNSound) window.UTNSound.play(name); } catch (e) {} }
 
     function ensureOverlay() {
       if (overlay) return overlay;
@@ -325,6 +326,7 @@
       $("mr-next").addEventListener("click", next);
       setTimeout(function () { try { $("mr-next").focus({ preventScroll: true }); } catch (e) {} }, 60);
       hap(ok ? "tap" : "warn");
+      snd(ok ? "good" : "bad");
       saveProgress(state);
       segs();
       var foot = $("mr-foot"); foot.classList.remove("mr-pop"); void foot.offsetWidth; foot.classList.add("mr-pop");

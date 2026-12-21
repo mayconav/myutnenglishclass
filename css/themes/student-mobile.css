@@ -157,7 +157,7 @@
   .sd-ico .sd-sun{ position: absolute; opacity: 0; transform: rotate(-90deg) scale(.4); }
   .sd-item[aria-checked="true"] .sd-ico .sd-moon{ opacity: 0; transform: rotate(90deg) scale(.4); }
   .sd-item[aria-checked="true"] .sd-ico .sd-sun{ opacity: 1; transform: none; color: #E8B93A; }
-  .sd-item[aria-checked="true"] .sd-ico{ background: rgba(232, 185, 58, .16); }
+  .sd-item[data-act="theme"][aria-checked="true"] .sd-ico{ background: rgba(232, 185, 58, .16); }
   .sd-item .sd-sw{
     margin-left: auto; flex: none; width: 48px; height: 28px; border-radius: 999px; background: var(--border); position: relative;
     transition: background .25s;
@@ -180,7 +180,7 @@
 
   html[data-theme="dark"] .sd-ico{ color: #8DB8FF; background: rgba(120, 170, 255, .14); }
   html[data-theme="dark"] .sd-item:active .sd-ico{ background: rgba(120, 170, 255, .26); }
-  html[data-theme="dark"] .sd-item[aria-checked="true"] .sd-ico{ background: rgba(232, 185, 58, .18); }
+  html[data-theme="dark"] .sd-item[data-act="theme"][aria-checked="true"] .sd-ico{ background: rgba(232, 185, 58, .18); }
 
   body.sd-open .bottom-nav{ pointer-events: none; }
   .view.swiping{ will-change: transform, opacity; }

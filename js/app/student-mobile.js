@@ -38,7 +38,9 @@
 
     var EXTRA = {
       sun: '<svg class="sd-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
-      plane: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>'
+      plane: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>',
+      vibrate: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="3" width="8" height="18" rx="2"/><path d="M4 8v8M20 8v8M1.5 10.5v3M22.5 10.5v3"/></svg>',
+      speaker: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>'
     };
     function tile(svg, extra) { return '<span class="sd-ico">' + svg + (extra || "") + "</span>"; }
     function hap(kind) { try { if (window.UTNHaptics && window.UTNHaptics[kind]) window.UTNHaptics[kind](); } catch (e) {} }
@@ -83,6 +85,8 @@
         item("button", 'type="button" data-act="help"', tile(ICON.help), "Ask Skye for help") +
         item("button", 'type="button" data-act="theme" role="switch" aria-checked="false"',
              tile(ICON.moon.replace("<svg ", '<svg class="sd-moon" '), EXTRA.sun), "Dark mode", '<i class="sd-sw" aria-hidden="true"></i>') +
+        item("button", 'type="button" data-act="haptics" role="switch" aria-checked="true"', tile(EXTRA.vibrate), "Vibration", '<i class="sd-sw" aria-hidden="true"></i>') +
+        item("button", 'type="button" data-act="sound" role="switch" aria-checked="false"', tile(EXTRA.speaker), "Sound effects", '<i class="sd-sw" aria-hidden="true"></i>') +
         (inApp ? "" : item("a", 'href="descargar.html"', tile(ICON.download), "Android app")) +
       "</nav>" +
       '<div class="sd-foot" style="--i:' + n + '"><button type="button" class="sd-logout" data-act="logout">' + ICON.out + "<span>Log out</span></button></div>";
@@ -117,7 +121,14 @@
       $("sd-rank").style.setProperty("--w", Math.max(0, Math.min(100, pct)).toFixed(1) + "%");
       $("sd-streak").setAttribute("data-to", String(num(txt("#xps-streak"))));
       $("sd-xp").setAttribute("data-to", String(num(txt("#xp-strip .rk-xp"))));
-      syncTheme();
+      syncTheme(); syncFx();
+    }
+    function syncFx() {
+      var fx = window.UTNFx;
+      [["haptics", fx ? fx.haptics() : true], ["sound", fx ? fx.sound() : false]].forEach(function (p) {
+        var b = drawer.querySelector('[data-act="' + p[0] + '"]');
+        if (b) b.setAttribute("aria-checked", p[1] ? "true" : "false");
+      });
     }
     function syncTheme() {
       var sw = drawer.querySelector('[data-act="theme"]');
@@ -211,6 +222,14 @@
       var b = e.target.closest("[data-act]");
       if (!b) { if (e.target.closest("a.sd-item")) { hap("select"); closeDrawer(); } return; }
       var act = b.getAttribute("data-act");
+      if (act === "haptics" || act === "sound") {
+        var fx = window.UTNFx;
+        if (fx) {
+          if (act === "haptics") { fx.setHaptics(!fx.haptics()); syncFx(); if (fx.haptics()) hap("tap"); }
+          else { fx.setSound(!fx.sound()); syncFx(); if (fx.sound() && window.UTNSound) window.UTNSound.play("good"); }
+        }
+        return;
+      }
       hap("select");
       if (act === "theme") {
         toggleTheme(b.querySelector(".sd-sw") || b);
