@@ -44,7 +44,8 @@
       weekly: { week: null, xp: 0, mark: null },
       rankOptOut: false,
       rankName: "",
-      tiTests: {}
+      tiTests: {},
+      qReview: {}
     };
   }
 
@@ -101,7 +102,8 @@
           } : base.weekly,
           rankOptOut: !!parsed.rankOptOut,
           rankName: typeof parsed.rankName === "string" ? parsed.rankName.slice(0, 24) : "",
-          tiTests: parsed.tiTests && typeof parsed.tiTests === "object" && !Array.isArray(parsed.tiTests) ? parsed.tiTests : {}
+          tiTests: parsed.tiTests && typeof parsed.tiTests === "object" && !Array.isArray(parsed.tiTests) ? parsed.tiTests : {},
+          qReview: parsed.qReview && typeof parsed.qReview === "object" && !Array.isArray(parsed.qReview) ? parsed.qReview : {}
         };
       }
       /* Migration from previous version (myutn_progress_v1) */
