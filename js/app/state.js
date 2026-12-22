@@ -28,6 +28,7 @@
       lastActiveDay: null,
       daily: null,
       goalDays: 0,
+      missionDays: 0,
       quizBest: {},
       /* Para el profesor: dia en que se completo cada leccion/quiz y preguntas falladas de cada quiz */
       lessonDates: {},
@@ -67,6 +68,7 @@
           lastActiveDay: parsed.lastActiveDay || null,
           daily: parsed.daily && typeof parsed.daily === "object" && Array.isArray(parsed.daily.done) ? parsed.daily : null,
           goalDays: typeof parsed.goalDays === "number" ? parsed.goalDays : 0,
+          missionDays: typeof parsed.missionDays === "number" ? parsed.missionDays : 0,
           quizBest: parsed.quizBest && typeof parsed.quizBest === "object" && !Array.isArray(parsed.quizBest) ? parsed.quizBest : {},
           lessonDates: parsed.lessonDates && typeof parsed.lessonDates === "object" && !Array.isArray(parsed.lessonDates) ? parsed.lessonDates : {},
           quizDates: parsed.quizDates && typeof parsed.quizDates === "object" && !Array.isArray(parsed.quizDates) ? parsed.quizDates : {},
