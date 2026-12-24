@@ -1,0 +1,35 @@
+/* group-goal.css — Meta semanal del grupo (lo monta js/app/group-goal.js). Va al final de scripts/css-order.json. */
+.gg-card{
+  margin: 0 0 16px; padding: 16px; border-radius: 18px; color: #fff;
+  background: linear-gradient(150deg, #071541, #0b2a70 62%, #0c4eb8); box-shadow: 0 10px 26px rgba(8, 30, 90, .28);
+}
+.gg-card[hidden]{ display: none; }
+.gg-top{ display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.gg-eyebrow{ margin: 0 0 4px; font: 700 11.5px var(--font-display); letter-spacing: .1em; text-transform: uppercase; color: #FFD466; }
+.gg-big{ margin: 0; font-size: 15px; color: #D4E0FA; }
+.gg-big b{ font-size: 30px; line-height: 1.1; color: #fff; font-variant-numeric: tabular-nums; }
+.gg-big span{ font-size: 13px; }
+.gg-badge{ flex: none; min-width: 48px; padding: 6px 12px; border-radius: 999px; text-align: center; font: 800 14px var(--font-display); background: rgba(255, 255, 255, .16); color: #fff; }
+.gg-badge.on{ background: #F2C230; color: #061B45; }
+
+.gg-bar{ position: relative; height: 12px; margin: 16px 2px 22px; border-radius: 999px; background: rgba(255, 255, 255, .18); }
+.gg-bar-s{ height: 8px; margin: 6px 0 0; background: var(--border); }
+.gg-fill{ position: absolute; left: 0; top: 0; bottom: 0; border-radius: inherit; background: linear-gradient(90deg, #4fa0ff, #F2C230); transition: width .8s cubic-bezier(.2, .8, .2, 1); }
+.gg-tick{ position: absolute; top: 50%; width: 3px; height: 18px; margin: -9px 0 0 -1.5px; border-radius: 2px; background: rgba(255, 255, 255, .35); }
+.gg-tick span{ position: absolute; top: 20px; left: 50%; transform: translateX(-50%); font: 700 10.5px var(--font-display); color: #AFC2EC; }
+.gg-tick.on{ background: #FFD466; }
+.gg-tick.on span{ color: #FFD466; }
+.gg-sub{ margin: 0 0 4px; font-size: 14px; line-height: 1.45; color: #fff; }
+.gg-sub b{ color: #FFD466; }
+.gg-note{ margin: 0; font-size: 12px; line-height: 1.4; color: #AFC2EC; }
+.gg-card.is-done{ box-shadow: 0 10px 30px rgba(242, 194, 48, .35); }
+
+.gg-mini{ margin: 10px 0 4px; }
+.gg-mini-top{ display: flex; align-items: baseline; justify-content: space-between; gap: 8px; font-size: 12.5px; color: var(--text-secondary); }
+.gg-mini-top b{ color: var(--text-primary); font-variant-numeric: tabular-nums; }
+.gg-mini.is-done .gg-mini-top b{ color: #0c9c61; }
+
+@media (prefers-reduced-motion: no-preference){
+  @keyframes ggGrow{ from{ width: 0; } }
+  .gg-fill{ animation: ggGrow 1s .1s cubic-bezier(.2, .8, .2, 1) both; }
+}
