@@ -1,5 +1,6 @@
 // Chatbot de ayuda. La clave vive en Vercel (GEMINI_API_KEY), nunca en el navegador.
 const crypto = require("crypto");
+const { systemFor } = require("./_scenarios"); // escenarios de role-play (solo ids de una lista cerrada)
 const FIREBASE_KEY = "AIzaSyBDzm1oEEnfkUYGdpnrtqq7MN96ROad_jU"; // clave web pública (js/firebase-config.js)
 const MODEL = "gemini-3.5-flash-lite";
 const DAILY_LIMIT = 20; // debe coincidir con firestore.rules
@@ -142,7 +143,7 @@ module.exports = async (req, res) => {
     const ai = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:streamGenerateContent?alt=sse`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-      body: JSON.stringify({ system_instruction: { parts: [{ text: SYSTEM }] }, contents, generationConfig: { maxOutputTokens: 1200 } })
+      body: JSON.stringify({ system_instruction: { parts: [{ text: systemFor(SYSTEM, req.body) }] }, contents, generationConfig: { maxOutputTokens: 1200 } })
     });
     if (ai.status === 429) return fail(429, "There are many requests right now. Please try again in a minute.");
     if (!ai.ok || !ai.body) { console.error("Gemini", ai.status, await ai.text()); return fail(502, "The assistant could not answer. Please try again."); }

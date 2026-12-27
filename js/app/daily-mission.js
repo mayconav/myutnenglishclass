@@ -12,7 +12,7 @@
   try {
     var MISSION_XP = 5, tries = 0, wired = false;
     var CATS = [
-      { id: "learn", test: /^(lesson|skill|quiz|eit):/ },
+      { id: "learn", test: /^(lesson|skill|quiz|eit|scenario):/ },
       { id: "play", test: /^puzzle:/ },
       { id: "review", test: /^(verb-review|mistakes-review)$/ }
     ];
