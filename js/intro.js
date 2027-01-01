@@ -2,7 +2,9 @@
 (function () {
   "use strict";
   try {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || sessionStorage.getItem("myutn_intro")) return;
+    // Solo en la app instalada: en la web retrasaba la primera pantalla.
+    var enApp = !!window.Capacitor || window.matchMedia("(display-mode: standalone)").matches;
+    if (!enApp || window.matchMedia("(prefers-reduced-motion: reduce)").matches || sessionStorage.getItem("myutn_intro")) return;
     sessionStorage.setItem("myutn_intro", "1");
     var d = document.createElement("div");
     d.className = "intro"; d.setAttribute("aria-hidden", "true");
@@ -10,6 +12,6 @@
     document.body.appendChild(d);
     var done = function () { d.remove(); };
     d.addEventListener("click", done);
-    setTimeout(done, 2100);
+    setTimeout(done, 1400);
   } catch (e) {}
 })();
