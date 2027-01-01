@@ -1,0 +1,23 @@
+/* Generado por scripts/gen-lite-css.js: no editar a mano. */
+html.fx-lite *, html.fx-lite *::before, html.fx-lite *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.fx-lite *:not([class*="spin"]):not([class*="load"]):not([class*="typing"]),
+html.fx-lite *::before, html.fx-lite *::after { animation-iteration-count: 1 !important; }
+html.fx-lite .modal-overlay{background: rgba(10,14,18,0.96)}
+html.fx-lite .puz-win{background: rgba(10,20,45,0.96)}
+:root.fx-lite{--glass-bg: rgba(255,255,255,0.96);--glass-bg-strong: rgba(255,255,255,0.96);--glass-border: rgba(255,255,255,0.96)}
+:root.fx-lite[data-theme="dark"]{--glass-bg: rgba(27,33,42,0.96);--glass-bg-strong: rgba(18,22,29,0.96);--glass-shadow: 0 1px 1px rgba(0,0,0,0.96), 0 22px 44px -14px rgba(0,0,0,0.96)}
+html.fx-lite .site-header{background: linear-gradient(180deg, rgba(12,78,184,0.96), rgba(8,58,138,0.96))}
+html.fx-lite .admin-header{background: linear-gradient(180deg, rgba(12,78,184,0.96), rgba(8,58,138,0.96))}
+html.fx-lite .bingo-winner-banner{background: linear-gradient(135deg, rgba(255,226,140,0.96), rgba(255,255,255,0.96))}
+html.fx-lite .hero-copy .eyebrow{background: rgba(226,20,27,0.96)}
+html.fx-lite .modal-overlay,html.fx-lite .auth-gate{background: rgba(6,27,69,0.96)}
+:root.fx-lite{--ng-glass: rgba(255,255,255,0.96);--ng-glass-strong: rgba(255,255,255,0.96);--ng-nav-glass: linear-gradient(180deg, rgba(10,42,102,0.96), rgba(6,27,69,0.96))}
+:root.fx-lite[data-theme="dark"]{--ng-glass: rgba(20,32,62,0.96);--ng-glass-strong: rgba(14,24,50,0.96);--ng-nav-glass: linear-gradient(180deg, rgba(8,20,50,0.96), rgba(5,15,38,0.96))}
+html.fx-lite .modal-overlay,html.fx-lite .auth-gate{background: rgba(6,27,69,0.96)}
+:root.fx-lite{--gf-panel: rgba(255,255,255,0.96)}
+:root.fx-lite[data-theme="dark"]{--gf-panel: rgba(17,28,56,0.96)}
+html.fx-lite #admin-view-modal,html.fx-lite #admin-edit-modal{background: rgba(4,12,40,0.96)}
+@media (max-width: 620px){
+html.fx-lite .sd-backdrop{background: radial-gradient(120% 90% at 100% 40%, rgba(12, 40, 110, 0.96), rgba(3, 8, 26, 0.96))}
+}
+html.fx-lite .mr-overlay{background: rgba(4, 12, 34, 0.96)}
