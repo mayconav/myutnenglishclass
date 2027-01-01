@@ -118,7 +118,18 @@ function buildSw() {
 const CACHE_LOG = (v) => "caché " + v;
 function order() { return JSON.parse(read("scripts/css-order.json").toString("utf8")); }
 
+/* La portada viaja dentro de index.html para pintarse sin esperar otra descarga.
+   Se edita en partials/inicio.html y luego: npm run build */
+function buildInicio() {
+  const html = read("partials/inicio.html").toString("utf8").trim();
+  const index = read("index.html").toString("utf8");
+  const marcas = /<!-- INICIO:START -->[\s\S]*?<!-- INICIO:END -->/;
+  if (!marcas.test(index)) throw new Error("index.html no tiene los marcadores INICIO");
+  fs.writeFileSync(path.join(ROOT, "index.html"), index.replace(marcas, () => "<!-- INICIO:START -->\n" + html + "\n<!-- INICIO:END -->"));
+}
+
 function run() {
+  buildInicio();
   buildCss();
   buildSw();
 }
