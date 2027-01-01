@@ -147,7 +147,7 @@ function lbPayload() {
   return {
     nombre: lbDisplayName(),
     xp: Math.max(0, Math.round(state.skillsXP || 0)),
-    weekXp: Math.max(0, Math.round(weeklyXpNow())),
+    weekXp: Math.min(2000, Math.max(0, Math.round(weeklyXpNow()))), // mismo tope que firestore.rules
     weekKey: week,
     streak: typeof currentStreak === "function" ? currentStreak() : 0
   };
